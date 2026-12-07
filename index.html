@@ -29,8 +29,8 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .logo{font-size:clamp(26px,6vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1;flex:1;white-space:nowrap}
 .logo .a{color:var(--vi)}.logo .b{color:var(--ko);font-family:'Jua',sans-serif}
 .pill{background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:20px;box-shadow:0 4px 0 #0002;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.gear{width:44px;height:44px;border-radius:50%;background:#fff8;font-size:20px;position:relative}
-.gear.hold{background:var(--sun)}
+.gear{width:48px;height:48px;border-radius:50%;background:var(--card);font-size:22px;box-shadow:0 4px 0 #0002}
+
 #app{max-width:1000px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 </style>
 <svg class="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -45,7 +45,7 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 <div class="logo"><span class="a">Chào!</span> <span class="b">안녕!</span></div>
 <button class="pill" id="me" data-a="who" aria-label="Switch kid"></button>
 <button class="pill" data-a="book" aria-label="Sticker book">⭐ <span id="stars">0</span></button>
-<button class="gear" id="gear" aria-label="Parent settings: press and hold">⚙️</button>
+<button class="gear" id="gear" data-a="gear" aria-label="Settings for grown-ups">⚙️</button>
 </header>
 
 <style>
@@ -83,6 +83,18 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .chk button{min-width:120px;height:88px;border-radius:30px;font-size:44px;box-shadow:0 6px 0 #0003}
 .chk .ok{background:var(--vi);color:#fff;min-width:170px}
 .chk .rp{background:var(--sun)}
+.opts.wait .opt{opacity:.5;transform:scale(.97)}
+.prog i.miss{background:#ff9a9a;box-shadow:0 0 0 3px #fff}
+.qo .emo{font-size:.62em;letter-spacing:-.05em;white-space:nowrap}
+.rstars{font-size:40px;letter-spacing:4px;margin:4px 0}.rstars .dim{filter:grayscale(1);opacity:.3}
+.rline{margin:4px 0;font-weight:700;font-size:17px}
+.crown{font-size:44px;line-height:1;margin-bottom:-12px}
+.kidtabs button{font-size:18px}
+.lab{display:block;font-weight:700;margin:8px 0 4px}
+.inp{width:100%;font:16px/1.3 system-ui,sans-serif;padding:10px 12px;border:2px solid #c9d6e2;border-radius:12px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.inp:focus{outline:3px solid var(--pink);border-color:transparent}
+.hint{margin:6px 0 0;font-size:15px}
+.gate .seg button{min-width:64px;font-size:22px;font-weight:800}
 .ear.mic{border:0;cursor:pointer;color:#fff;font:inherit;font-weight:800;font-size:28px}
 .hear{width:72px;height:72px;border-radius:50%;background:var(--sun);font-size:30px;box-shadow:0 6px 0 #c99a00}
 .msg{margin:0;text-align:center;font-weight:800;font-size:20px;max-width:460px}
@@ -214,19 +226,24 @@ const STORIES=[
 ['🤗','Con yêu mẹ.','엄마 사랑해요.'],
 ['😴⭐','Ngủ ngon!','잘 자요!']]}
 ];
-const STK=['🦄','🐼','🦖','🐙','🦋','🐳','🦊','🐸','🐧','🦁','🐨','🍦','🍩','🚀','🌈','🎈','🧸','🐝','🦀','🐢','🐬','🦒','🍭','🚂','🏰','🎠','🐞','🦜','🌻','👑'];
+const EM=['🦄','🐼','🦖','🐙','🦋','🐳','🦊','🐸','🐧','🦁','🐨','🐯','🐰','🐻','🐶','🐱','🐭','🐹','🐷','🐮','🐵','🐔','🐤','🦆','🦉','🐝','🐞','🐢','🐍','🦕','🐬','🐟','🐠','🦀','🦑','🦒','🦓','🐘','🦛','🦘','🦔','🦥','🦦','🦩','🦚','🦜','🐿️','🦌','🐴','🐑','🍦','🍩','🍭','🍪','🧁','🍓','🍉','🍌','🍎','🍇','🍒','🍑','🍍','🥝','🌽','🥕','🍕','🍔','🍟','🍙','🚀','🚂','🚒','🚓','🚌','🚜','🚁','⛵','🚲','🛸','🎈','🧸','🪁','🎨','🎸','🥁','⚽','🏀','🎠','🏰','🌈','🌻','🌸','🌵','🍄','⭐','🌙','☀️','❄️','👑'];
+const SCOL=['#fff4c2','#ffd6e7','#d6f5ff','#dcffd6','#eadcff','#ffe2c7','#c7fff1','#ffd0d0','#f2f2f2','#e0ecff'];
+const RING=['#ffd23f','#ff4f9a','#13a463','#1e6fff','#ff7417','#a46bff','#00b8d9','#b8b8b8','#8b5a2b','#222'];
+const MAXSTK=10000,PER=3,BOOKPG=48;
+const stk=i=>`<div class="stk" style="background:${SCOL[Math.floor(i/100)%10]};box-shadow:0 4px 0 #0001,0 0 0 5px ${RING[Math.floor(i/1000)%10]}">${EM[i%100]}</div>`;
+const haveStk=k=>Math.min(MAXSTK,Math.floor(k.stars/PER));
 const PRAISE={vi:'Giỏi quá!',ko:'잘했어요!'};
 const M={vi:'🐢',ko:'🐯'};
 const app=document.getElementById('app');
-const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8},{id:'lincoln',name:'Lincoln',av:'🦖',bg:'#8be3b0',ch:2,rate:0.6}];
+const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8,easy:false},{id:'lincoln',name:'Lincoln',av:'🦖',bg:'#8be3b0',ch:2,rate:0.6,easy:true}];
 const AVS=['🦄','🦖','🐼','🐯','🐢','🦊','🐸','🐧','🦁','🐙'];
 let P={cur:'',k:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem('chao-annyeong-kids')||'{}'))}catch(e){}
-KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av},P.k[k.id]||{})});
+KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
 let S=P.k[P.cur]||P.k.lillian;
 const save=()=>{try{localStorage.setItem('chao-annyeong-kids',JSON.stringify(P))}catch(e){}};
 const kid=()=>KIDS.find(k=>k.id===P.cur);
-let V={s:'who',c:0,c2:0,i:0,g:null,startStars:0,set:false,reset:false};
+let V={s:'who',ek:'lillian',bp:-1,c:0,c2:0,i:0,g:null,startStars:0,set:false,reset:false};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const langs=()=>S.lang==='mix'?['vi','ko']:[S.lang];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -267,7 +284,7 @@ const confetti=n=>{const cs=['#ff4f9a','#ffd23f','#13a463','#ff7417','#1e6fff','
 /* ---------- screens ---------- */
 const bar=(back)=>{const c=CATS[V.c];return `<div class="bar"><button class="back" data-a="${back}" aria-label="Back">◀</button><div class="ttl">${c.e} ${c.n}<small>${c.vi} · ${c.ko}</small></div></div>`};
 
-const who=()=>`<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}"><span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>⭐ ${P.k[k.id].stars}</small></button>`).join('')}</div>`;
+const who=()=>{const top=Math.max(...KIDS.map(k=>P.k[k.id].stars));const lead=KIDS.filter(k=>P.k[k.id].stars===top).length===1&&top>0;return `<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}">${lead&&P.k[k.id].stars===top?'<span class="crown">👑</span>':''}<span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>⭐ ${P.k[k.id].stars} · 🏷️ ${haveStk(P.k[k.id])}</small></button>`).join('')}</div>`};
 const home=()=>`<div class="homerow"><button class="storybtn" data-a="stories"><span class="e">📖</span>Stories · Truyện · 이야기</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${c.vi} · ${c.ko}</small></button>`).join('')}</div>`;
 
 const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
@@ -284,26 +301,32 @@ const look=()=>{const c=CATS[V.c],w=c.w[V.i];return bar('cat')+`<div class="look
 
 const sayWord=w=>say(langs().map(l=>[l,word(w,l)]));
 
-/* find it */
-const newFind=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0,tries:0,busy:false};nextQ()};
-const nextQ=()=>{const g=V.g,c=CATS[V.c],t=g.order[g.k];const others=shuf(c.w.map((_,i)=>i).filter(i=>i!==t)).slice(0,S.ch-1);g.t=t;g.opts=shuf([t,...others]);g.l=pick(langs());g.tries=0;g.busy=false;draw();sayQ()};
-const sayQ=()=>{const g=V.g;say([[g.l,word(CATS[V.c].w[g.t],g.l)]])};
-const find=()=>{const g=V.g,c=CATS[V.c];return bar('cat')+`<div class="prompt"><button class="mascot ${g.l}" data-a="replay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button><div class="prog">${g.order.map((_,i)=>`<i class="${i<g.k?'on':''}"></i>`).join('')}</div></div>
-<div class="opts c${S.ch===3?3:2}">${g.opts.map(i=>`<button class="opt" data-a="pick" data-v="${i}">${pic(c.w[i])}</button>`).join('')}</div>`};
-const pickFind=(btn,i)=>{const g=V.g;if(g.busy)return;
-  if(i===g.t){g.busy=true;btn.classList.add('yes');yay();confetti(18);if(g.tries===0){S.stars++;save();upStars()}
-    say([[g.l,PRAISE[g.l]]]);
-    setTimeout(()=>{g.k++;if(g.k>=g.order.length)celebrate();else nextQ()},1700);
-  }else{g.tries++;btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');boo();setTimeout(sayQ,450)}};
+/* find it: listen first, stars only for first-try right answers, graded at the end */
+const markReady=()=>{const o=document.querySelector('.opts');if(o)o.classList.remove('wait')};
+const newFind=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0,tries:0,busy:false,ready:false,res:[]};nextQ()};
+const nextQ=()=>{const g=V.g,c=CATS[V.c],t=g.order[g.k];const others=shuf(c.w.map((_,i)=>i).filter(i=>i!==t)).slice(0,S.ch-1);g.t=t;g.opts=shuf([t,...others]);g.l=pick(langs());g.tries=0;g.busy=false;g.ready=false;draw();const my=tok;sayQ(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})};
+const sayQ=done=>{const g=V.g;say([[g.l,word(CATS[V.c].w[g.t],g.l)]],done)};
+const dots=g=>`<div class="prog">${g.order.map((_,i)=>`<i class="${g.res[i]===true?'on':g.res[i]===false?'miss':''}"></i>`).join('')}</div>`;
+const find=()=>{const g=V.g,c=CATS[V.c];return bar('cat')+`<div class="prompt"><button class="mascot ${g.l}" data-a="replay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button>${dots(g)}</div>
+<div class="opts c${S.ch===3?3:2} ${g.ready?'':'wait'}">${g.opts.map(i=>`<button class="opt" data-a="pick" data-v="${i}">${pic(c.w[i])}</button>`).join('')}</div>`};
+const wrongTap=(btn,g,again)=>{g.tries++;g.ready=false;const o=document.querySelector('.opts');if(o)o.classList.add('wait');btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');boo();const my=tok;setTimeout(()=>{if(my===tok)again(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})},700)};
+const pickFind=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
+  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;btn.classList.add('yes');yay();if(g.tries===0)confetti(14);
+    say([[g.l,g.tries===0?PRAISE[g.l]:word(CATS[V.c].w[g.t],g.l)]]);const my=tok;
+    setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length)finishFind();else nextQ()},1700);
+  }else wrongTap(btn,g,sayQ)};
+const finishFind=()=>{const g=V.g,total=g.order.length,right=g.res.filter(Boolean).length,miss=total-right;
+  const hard=S.ch<=2&&!S.easy,max=hard?2:3,earned=hard?(miss===0?2:miss===1?1:0):(miss===0?3:miss===1?2:miss===2?1:0);
+  award(earned);celebrate({earned,max,line:`${right} of ${total} right on the first try`})};
 
-/* match */
+/* match: stars for remembering, not for flipping everything */
 const newMatch=()=>{const c=CATS[V.c];V.startStars=S.stars;const n=Math.min(c.w.length,S.ch+1);const ids=shuf(c.w.map((_,i)=>i)).slice(0,n);const L=langs();
   const cards=[];ids.forEach(i=>{cards.push({w:i,l:L[0]});cards.push({w:i,l:L[L.length-1]})});
-  V.g={cards:shuf(cards),up:[],done:new Set(),lock:false};draw()};
+  V.g={cards:shuf(cards),up:[],done:new Set(),lock:false,moves:0};draw()};
 const match=()=>{const g=V.g,c=CATS[V.c];const cols=g.cards.length===8?'g4':'';return bar('cat')+`<div class="grid ${cols}">${g.cards.map((k,j)=>{const up=g.up.includes(j),dn=g.done.has(j);return `<button class="mc ${up?'up':''} ${dn?'done':''}" data-a="flip" data-v="${j}" aria-label="Card">${up||dn?pic(c.w[k.w])+`<span class="tag">${M[k.l]}</span>`:'<span class="q">?</span>'}</button>`}).join('')}</div>`};
 const flip=j=>{const g=V.g,c=CATS[V.c];if(g.lock||g.done.has(j)||g.up.includes(j))return;g.up.push(j);draw();const k=g.cards[j];say([[k.l,word(c.w[k.w],k.l)]]);
-  if(g.up.length===2){g.lock=true;const [a,b]=g.up;setTimeout(()=>{if(g.cards[a].w===g.cards[b].w){g.done.add(a);g.done.add(b);yay();confetti(12)}else boo();g.up=[];g.lock=false;draw();
-    if(g.done.size===g.cards.length){S.stars+=2;save();upStars();setTimeout(celebrate,500)}},1300)}};
+  if(g.up.length===2){g.lock=true;g.moves++;const [a,b]=g.up;const my=tok;setTimeout(()=>{if(my!==tok)return;if(g.cards[a].w===g.cards[b].w){g.done.add(a);g.done.add(b);yay();confetti(8)}else boo();g.up=[];g.lock=false;draw();
+    if(g.done.size===g.cards.length){const n=g.cards.length/2,earned=S.easy?(g.moves<=n+2?2:g.moves<=3*n?1:0):(g.moves<=n+1?2:g.moves<=2*n?1:0);award(earned);setTimeout(()=>celebrate({earned,max:2,line:`All pairs in ${g.moves} tries`}),500)}},1300)}};
 
 /* stories */
 const stories=()=>`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">📖 Stories<small>Truyện · 이야기</small></div></div>
@@ -312,6 +335,15 @@ const story=()=>{const s=STORIES[V.c2],pg=s.p[V.i],last=V.i===s.p.length-1;retur
 <button class="page" id="big" data-a="readpg" aria-label="Read page">${pg[0]}</button>
 <div class="bubs">${langs().map(l=>`<button class="bub ${l}" data-a="sayline" data-v="${l}" data-talk="${l}"><span class="m">${M[l]}</span><span class="w" style="font-size:clamp(20px,5vw,26px)">${S.text?(l==='vi'?pg[1]:pg[2]):'🔊'}</span></button>`).join('')}</div>
 <div class="nav"><button data-a="pgprev" aria-label="Previous page" ${V.i===0?'style="visibility:hidden"':''}>◀</button><span>${V.i+1} / ${s.p.length}</span><button data-a="pgnext" aria-label="${last?'The end':'Next page'}">${last?'🎉':'▶'}</button></div></div>`};
+const QUIZ=[['🥛','sữa','우유',['🍎','🚗']],['🦆🦆🦆','ba con vịt','오리 세 마리',['🦆','🦆🦆']],['🍚','cơm','밥',['🍌','⚽']],['🌙','mặt trăng','달',['☀️','🌸']]];
+const newQuiz=()=>{const q=QUIZ[V.c2];V.g={q,opts:shuf([q[0],...q[3]]),l:pick(langs()),tries:0,ready:false,busy:false};draw();const g=V.g,my=tok;sayQuiz(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})};
+const sayQuiz=done=>{const g=V.g;say([[g.l,g.l==='vi'?g.q[1]:g.q[2]]],done)};
+const squiz=()=>{const s=STORIES[V.c2],g=V.g;return `<div class="bar"><button class="back" data-a="stories" aria-label="Back">◀</button><div class="ttl">${s.t}<small>Which one? · Cái nào? · 어느 거예요?</small></div></div>
+<div class="prompt"><button class="mascot ${g.l}" data-a="qreplay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button></div>
+<div class="opts c3 ${g.ready?'':'wait'}">${g.opts.map((o,i)=>`<button class="opt qo" data-a="qpick" data-v="${i}"><span class="emo">${o}</span></button>`).join('')}</div>`};
+const pickQuiz=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
+  if(g.opts[i]===g.q[0]){g.busy=true;btn.classList.add('yes');const earned=g.tries===0?1:0;award(earned);setTimeout(()=>celebrate({earned,max:1,line:earned?'Right on the first try!':'Found it!'}),700)}
+  else wrongTap(btn,g,sayQuiz)};
 const readPage=()=>{const pg=STORIES[V.c2].p[V.i];say(langs().map(l=>[l,l==='vi'?pg[1]:pg[2]]))};
 
 /* say it back: listen, your turn (tap / record / auto-check), compare */
@@ -319,7 +351,7 @@ let tok=0;
 const MIC={rec:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),asr:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
 const TRY='Try again! · Thử lại nha! · 다시 해 봐요!';
 const useMic=()=>!V.noMic&&((S.mic==='rec'&&MIC.rec)||(S.mic==='asr'&&MIC.asr));
-const newEcho=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0};echoQ()};
+const newEcho=()=>{V.noMic=false;const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0};echoQ()};
 const curW=()=>CATS[V.c].w[V.g.order[V.g.k]];
 const echoQ=()=>{const g=V.g,w=curW();g.l=pick(langs());g.ph='listen';g.msg='';g.clip=null;g.heard='';draw();const my=++tok;
   say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;
@@ -327,123 +359,178 @@ const echoQ=()=>{const g=V.g,w=curW();g.l=pick(langs());g.ph='listen';g.msg='';g
     g.ph='turn';draw();tone([880],'sine',.12);
     setTimeout(()=>{if(my!==tok)return;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;g.ph='check';draw()})},3200)})};
 const unlockAC=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}};
-const micFail=()=>{const g=V.g;V.noMic=true;g.msg='🎤 The mic is blocked here, so tap ✅ instead. Use your GitHub link for the mic.';g.ph='check';draw()};
+const MICWHY={NotAllowedError:'Mic permission is off for this site.','not-allowed':'Mic permission is off for this site.','service-not-allowed':'Speech recognition is off. Turn on Dictation, or use Record & play back.','audio-capture':'No microphone found.',NotFoundError:'No microphone found.',NotReadableError:'Another app is using the mic.',SecurityError:'The mic is blocked here (open your GitHub link).',nomr:'This browser can’t record.',nosr:'Speech recognition isn’t available here.'};
+const micFail=why=>{const g=V.g;V.noMic=true;const k=why&&(why.name||why.error||why)||'';g.msg='🎤 '+(MICWHY[k]||'The mic didn’t start.')+' Tap ✅ for now. ('+esc(String(k||'unknown'))+')';g.ph='check';draw()};
 const playClip=(blob,done)=>{const fb=()=>{try{const a=new Audio(URL.createObjectURL(blob));a.onended=()=>done();a.play().catch(()=>done())}catch(e){done()}};
   try{blob.arrayBuffer().then(b=>AC.decodeAudioData(b)).then(buf=>{const src=AC.createBufferSource(),gn=AC.createGain();gn.gain.value=2;src.buffer=buf;src.connect(gn).connect(AC.destination);src.onended=()=>setTimeout(done,250);src.start()}).catch(fb)}catch(e){fb()}};
 const meter=(stream,my)=>{try{const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=512;src.connect(an);const d=new Uint8Array(an.fftSize);
   const loop=()=>{if(my!==tok||V.g.ph!=='rec'){try{src.disconnect()}catch(e){}return}an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const el=document.getElementById('lvl');if(el)el.style.transform='scale('+(1+Math.min(m,90)/70)+')';requestAnimationFrame(loop)};loop()}catch(e){}};
-const startRec=()=>{const g=V.g,w=curW(),my=tok;g.ph='rec';draw();
+const startRec=()=>{const g=V.g,w=curW(),my=tok;g.asrNow=false;g.ph='rec';draw();
   navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
     if(my!==tok){stream.getTracks().forEach(t=>t.stop());return}
-    let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());micFail();return}
+    let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());micFail('nomr');return}
     const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(my!==tok)return;
       g.clip=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});g.ph='play';draw();
-      playClip(g.clip,()=>{if(my!==tok)return;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;g.ph='check';draw()})})};
+      playClip(g.clip,()=>{if(my!==tok)return;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;g.ph=S.mic==='asr'&&MIC.asr&&!V.noMic?'mic2':'check';draw()})})};
     meter(stream,my);mr.start();setTimeout(()=>{try{if(mr.state!=='inactive')mr.stop()}catch(e){}},3000);
-  }).catch(()=>{if(my===tok)micFail()})};
+  }).catch(e=>{if(my===tok)micFail(e)})};
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]};
 const norm=s=>s.toLowerCase().normalize('NFC').replace(/[\s.,!?·:'"\-]/g,'');
 const flat=(s,l)=>l==='vi'?norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d'):norm(s).normalize('NFD');
 const heard=(alts,target,l)=>{const ts=[target];if(l==='vi'){const core=target.replace(/^(con|màu)\s+/,'');if(core!==target)ts.push(core)}
   return alts.some(a=>{const A=flat(a,l);return ts.some(t=>{const T=flat(t,l);if(!T)return false;if(A.includes(T))return true;return 1-lev(A,T)/Math.max(A.length,T.length)>=0.6})})};
-const startAsr=()=>{const g=V.g,w=curW(),my=tok;const R=window.SpeechRecognition||window.webkitSpeechRecognition;let r;
-  try{r=new R()}catch(e){micFail();return}
-  r.lang=g.l==='vi'?'vi-VN':'ko-KR';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;let got=false;
+const startAsr=()=>{const g=V.g,w=curW(),my=tok;const miss=()=>{g.msg=TRY;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my===tok){g.ph='check';draw()}})};const R=window.SpeechRecognition||window.webkitSpeechRecognition;let r;
+  try{r=new R()}catch(e){micFail('nosr');return}
+  g.asrNow=true;r.lang=g.l==='vi'?'vi-VN':'ko-KR';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;let got=false;
   g.ph='rec';draw();
   r.onresult=e=>{got=true;if(my!==tok)return;const alts=[...e.results[0]].map(a=>a.transcript);g.heard=alts[0]||'';
-    if(heard(alts,word(w,g.l),g.l))echoOk();else{g.msg=TRY;g.ph='check';draw()}};
-  r.onerror=e=>{got=true;if(my!==tok)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')micFail();else{g.msg=TRY;g.ph='check';draw()}};
-  r.onend=()=>{if(!got&&my===tok){g.msg=TRY;g.ph='check';draw()}};
-  try{r.start()}catch(e){micFail();return}
+    if(heard(alts,word(w,g.l),g.l))echoOk(true);else miss()};
+  r.onerror=e=>{got=true;if(my!==tok)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')micFail(e.error);else miss()};
+  r.onend=()=>{if(!got&&my===tok){got=true;miss()}};
+  try{r.start()}catch(e){micFail(e)}
   setTimeout(()=>{try{r.stop()}catch(e){}},6000)};
-const micGo=()=>{unlockAC();try{hasTTS&&speechSynthesis.cancel()}catch(e){}if(S.mic==='asr')startAsr();else startRec()};
+const micGo=()=>{unlockAC();try{hasTTS&&speechSynthesis.cancel()}catch(e){}const g=V.g;if(S.mic==='asr'&&(g.ph==='mic2'||!MIC.rec))startAsr();else startRec()};
 const echo=()=>{const g=V.g,w=curW();const prog=`<div class="prog" style="justify-content:center;margin-bottom:12px">${g.order.map((_,i)=>`<i class="${i<g.k?'on':''}"></i>`).join('')}</div>`;
   const txt=S.text?`<div class="bub ${g.l}" style="justify-content:center"><span class="m">${M[g.l]}</span><span><span class="w">${word(w,g.l)}</span>${g.l==='ko'?`<small>${w[3]}</small>`:''}</span></div>`:'';
   let mid,ctl='';
   if(g.ph==='turn')mid=`<div class="ear ${g.l}"><span class="e">👂</span>Your turn! · Đến lượt con! · 따라 해요!</div>`;
   else if(g.ph==='mic')mid=`<button class="ear mic ${g.l}" data-a="micgo"><span class="e">🎤</span>Tap & say it! · Nói nha! · 말해 봐요!</button>`;
-  else if(g.ph==='rec')mid=`<div class="ear ${g.l}" style="animation:none"><span class="e" id="lvl" style="transition:transform .08s">🎙️</span>${S.mic==='asr'?'Listening…':'Recording…'}</div>`;
+  else if(g.ph==='rec')mid=`<div class="ear ${g.l}" style="animation:none"><span class="e" id="lvl" style="transition:transform .08s">🎙️</span>${g.asrNow?'Listening for a ⭐…':'Recording…'}</div>`;
+  else if(g.ph==='mic2')mid=`<button class="ear mic ${g.l}" data-a="micgo"><span class="e">⭐🎤</span>Now say it for a star! · Nói lại nha! · 한 번 더!</button>`;
   else if(g.ph==='play')mid=`<div class="ear ${g.l}" style="animation:none"><span class="e">🧒🔊</span>That's you!</div>`;
   else mid=`<button class="big" data-a="echoagain" aria-label="Hear it">${pic(w)}</button>`;
   if(g.ph==='check')ctl=`${g.msg?`<p class="msg">${g.msg}</p>`:''}${g.heard&&S.text?`<p class="heard">Heard: “${g.heard.replace(/[<>&"]/g,'')}”</p>`:''}<div class="chk"><button class="rp" data-a="echoagain" aria-label="Try again">🔁</button>${g.clip?`<button class="rp" data-a="myclip" aria-label="Hear my voice">🎧</button>`:''}<button class="ok" data-a="echook" aria-label="I said it">✅</button></div>`;
-  else if(g.ph==='listen'||g.ph==='again')ctl=`<div style="height:88px;display:grid;place-items:center;font-size:44px"><span data-talk="${g.l}" class="talk">${M[g.l]}🔊</span></div>`;
+  else if(g.ph==='listen'||g.ph==='again')ctl=`${g.ph==='again'&&g.msg?`<p class="msg">${g.msg}</p>`:''}<div style="height:88px;display:grid;place-items:center;font-size:44px"><span data-talk="${g.l}" class="talk">${M[g.l]}🔊</span></div>`;
   else if(g.ph==='mic')ctl=`<button class="rp hear" data-a="echoagain" aria-label="Hear it again">🔊</button>`;
-  return bar('cat')+prog+`<div class="look">${mid}${g.ph==='listen'||g.ph==='again'||g.ph==='check'||g.ph==='mic'?txt:''}${ctl}</div>`};
-const echoOk=()=>{const g=V.g;tok++;S.stars++;save();upStars();yay();confetti(18);say([[g.l,PRAISE[g.l]]]);g.ph='done';
-  setTimeout(()=>{g.k++;if(g.k>=g.order.length)celebrate();else echoQ()},1500)};
+  else if(g.ph==='mic2')ctl=`<div class="chk"><button class="rp" data-a="myclip" aria-label="Hear my voice">🎧</button><button class="rp" data-a="sayw" aria-label="Hear the word">${M[g.l]}🔊</button></div>`;
+  return bar('cat')+prog+`<div class="look">${mid}${['listen','again','check','mic','mic2'].includes(g.ph)?txt:''}${ctl}</div>`};
+const echoOk=checked=>{const g=V.g;tok++;if(checked){award(1);g.earned=(g.earned||0)+1;confetti(18)}yay();say([[g.l,PRAISE[g.l]]]);g.ph='done';const my=tok;
+  setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length){const auto=S.mic==='asr'&&MIC.asr&&!V.noMic;celebrate(auto?{earned:g.earned||0,max:g.order.length,line:'Stars for words the phone heard right'}:{earned:0,max:0,line:'Practice round. Stars come from Auto-check.'})}else echoQ()},1500)};
 
-/* sticker book */
-const book=()=>{const have=Math.floor(S.stars/5),left=5-S.stars%5;return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${kid().name}'s stickers<small>Sổ dán hình · 스티커 북</small></div></div>
-<div class="book">${STK.map((s,i)=>i<have?`<div class="stk">${s}</div>`:`<div class="stk lock">?</div>`).join('')}</div>
-<p class="note">${have>=STK.length?'All stickers found! 🎉':`⭐ ${left} more for a new sticker`}</p>`};
+/* sticker book: 10,000 stickers, one page at a time */
+const book=()=>{const have=haveStk(S),pages=Math.ceil(MAXSTK/BOOKPG);if(V.bp<0)V.bp=Math.max(0,Math.min(pages-1,Math.floor(Math.max(0,have-1)/BOOKPG)));const p=V.bp,st=p*BOOKPG;
+  const cells=[];for(let i=st;i<Math.min(st+BOOKPG,MAXSTK);i++)cells.push(i<have?stk(i):`<div class="stk lock">?</div>`);
+  const left=PER-S.stars%PER;
+  return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${kid().name}'s stickers<small>${have.toLocaleString()} of ${MAXSTK.toLocaleString()} · Sổ dán hình · 스티커 북</small></div></div>
+<p class="note">${have>=MAXSTK?'Every sticker found! 🎉':`⭐ ${left} more for the next sticker`}</p>
+<div class="book">${cells.join('')}</div>
+<div class="nav" style="justify-content:center;margin-top:16px"><button data-a="bpg" data-v="-1" aria-label="Previous page" ${p===0?'style="visibility:hidden"':''}>◀</button><span>Page ${p+1} / ${pages}</span><button data-a="bpg" data-v="1" aria-label="Next page" ${p>=pages-1?'style="visibility:hidden"':''}>▶</button></div>`};
 
-/* celebrate */
-const celebrate=()=>{const before=Math.floor(V.startStars/5),now=Math.floor(S.stars/5);const fresh=now>before&&now<=STK.length?STK[now-1]:null;confetti(60);yay();
-  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">🎉</div><h2>Giỏi quá, ${kid().name}! 최고!</h2>${fresh?`<div class="stk">${fresh}</div><p style="margin:0;font-weight:800">New sticker!</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
-  document.body.appendChild(ov);say(langs().map(l=>[l,PRAISE[l]]))};
+/* stars */
+const award=n=>{if(!(n>0))return;S.stars+=n;S.t=Date.now();save();upStars();queueSync()};
 
-/* settings */
-const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${S[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
-const settings=()=>{const vs=l=>VO[l]?`✅ ${VO[l].name}`:'❌ not found on this device';return `<div class="set" role="dialog" aria-label="Parent settings"><h2>Settings for ${kid().name}</h2><p style="margin:0">Each kid has their own settings, stars and stickers.</p>
-<h3>Picture</h3>${seg('av',AVS.map(a=>[a,a]))}
+/* celebrate: shows the stars earned and why */
+const celebrate=(r={earned:0,max:0,line:''})=>{const before=Math.min(MAXSTK,Math.floor(V.startStars/PER)),now=haveStk(S);const nNew=now-before;const good=r.earned>0||r.max===0;
+  if(r.earned>0){confetti(60);yay()}else tone([523,659]);
+  const starsRow=r.max>0?`<div class="rstars">${'⭐'.repeat(r.earned)}${'<span class="dim">⭐</span>'.repeat(r.max-r.earned)}</div>`:'';
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">${r.earned>0?'🎉':'💪'}</div><h2>${r.earned>0?`Giỏi quá, ${kid().name}! 최고!`:r.max>0?'Good try! · Cố lên! · 힘내요!':'All done! · Xong rồi! · 끝!'}</h2>${starsRow}<p class="rline">${r.line||''}</p>${r.earned===0&&r.max>0?'<p class="rline">Listen first, then tap. Stars are for right answers!</p>':''}${nNew>0?`${stk(now-1)}<p style="margin:0;font-weight:800">${nNew>1?nNew+' new stickers!':'New sticker!'}</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
+  document.body.appendChild(ov);say(r.earned>0||r.max===0?langs().map(l=>[l,PRAISE[l]]):[['vi','Cố lên!'],['ko','힘내요!']])};
+
+/* sync between devices (Firebase Realtime Database, REST, no SDK) */
+let SY={url:'',code:'',last:0,err:''};
+try{Object.assign(SY,JSON.parse(localStorage.getItem('chao-annyeong-sync')||'{}'))}catch(e){}
+const saveSY=()=>{try{localStorage.setItem('chao-annyeong-sync',JSON.stringify(SY))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=new Uint32Array(20);crypto.getRandomValues(b);return [...b].map(x=>a[x%a.length]).join('').replace(/(.{5})(?!$)/g,'$1-')};
+const syncOn=()=>/^https:\/\/[^\s/]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/.test(SY.url.trim())&&SY.code.length>=16;
+const syncBase=()=>SY.url.trim().replace(/\/+$/,'')+'/families/'+encodeURIComponent(SY.code)+'/kids';
+let syncing=false,syncTimer=null;
+const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200)};
+const syncStat=()=>!SY.url&&!SY.code?'Not set up':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
+const showStat=()=>{const el=document.getElementById('systat');if(el)el.textContent=syncStat()};
+const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
+  try{const r=await fetch(syncBase()+'.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Database said no. Check the rules.':'Error '+r.status);
+    const srv=(await r.json())||{};const push={};let changed=false;
+    for(const k of KIDS){const l=P.k[k.id],s=srv[k.id];const lt=Number(l.t)||0;
+      const st=s&&typeof s==='object'&&Number.isFinite(Number(s.stars))?{stars:Math.max(0,Math.min(100000,Math.floor(Number(s.stars)))),t:Number(s.t)||0}:null;
+      if(st&&(st.t>lt||(st.t===lt&&st.stars>l.stars))){if(l.stars!==st.stars||l.t!==st.t){l.stars=st.stars;l.t=st.t;changed=true}}
+      else if(!st||lt>st.t||l.stars>st.stars)push[k.id]={stars:l.stars,t:lt}}
+    if(Object.keys(push).length){const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok)throw new Error(w.status===401?'Database said no. Check the rules.':'Error '+w.status)}
+    SY.last=Date.now();SY.err='';if(changed){save();upStars();if(V.s==='who'||V.s==='book')draw()}
+  }catch(e){SY.err=e&&e.message&&!/fetch|network|load/i.test(e.message)?e.message:'Can’t reach the database. Sync only works from your GitHub link.'}
+  syncing=false;saveSY();showStat()};
+setInterval(()=>{if(document.visibilityState!=='hidden')sync()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+
+/* parent gate: a sum a 4-year-old can't do */
+const openGate=()=>{closeOv();const a=3+Math.floor(Math.random()*7),b=3+Math.floor(Math.random()*7),ans=a+b;const opts=new Set([ans]);while(opts.size<4)opts.add(ans+pick([-3,-2,-1,1,2,3,10]));
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="set gate" role="dialog" aria-label="Grown-ups only"><h2>Grown-ups only</h2><p style="margin:0 0 12px">What is ${a} + ${b}?</p><div class="seg">${shuf([...opts]).map(n=>`<button data-a="gate" data-v="${n===ans?1:0}">${n}</button>`).join('')}</div><button class="close" data-a="closeset" style="background:#888">Cancel</button></div>`;document.body.appendChild(ov)};
+
+/* settings (per kid, plus device sync) */
+const seg=(k,opts)=>{const K=P.k[V.ek];return `<div class="seg">${opts.map(([v,t])=>`<button class="${K[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`};
+const settings=()=>{const K=P.k[V.ek],kn=KIDS.find(k=>k.id===V.ek).name;const vs=l=>VO[l]?`✅ ${esc(VO[l].name)}`:'❌ not found on this device';return `<div class="set" role="dialog" aria-label="Parent settings"><h2>Settings</h2>
+<div class="seg kidtabs">${KIDS.map(k=>`<button class="${V.ek===k.id?'on':''}" data-a="ek" data-v="${k.id}">${P.k[k.id].av} ${k.name}</button>`).join('')}</div>
+<h3>${kn}'s picture</h3>${seg('av',AVS.map(a=>[a,a]))}
 <h3>Languages</h3>${seg('lang',[['mix','Both mixed 🐢🐯'],['vi','Vietnamese only 🐢'],['ko','Korean only 🐯']])}
 <h3>Pictures in "Find it"</h3>${seg('ch',[[2,'2 (toddler)'],[3,'3'],[4,'4 (big kid)']])}
 <h3>Talking speed</h3>${seg('rate',[[0.6,'Slow'],[0.8,'Gentle'],[1,'Normal']])}
+<h3>Scoring</h3>${seg('easy',[[false,'Normal'],[true,'Easy (little kids)']])}<p class="hint">${K.easy?'Find it: 4 of 6 right earns a star, 5 earns 2, 6 earns 3. Match: more tries allowed.':'Find it with 2 pictures needs 5 of 6 right for a star, because guessing gets half right.'}</p>
 <h3>Show written words</h3>${seg('text',[[true,'On'],[false,'Off']])}
-<h3>Say it back: microphone</h3>${seg('mic',[['tap','No mic (tap ✅)'],['rec','🎤 Record & play back'],['asr','🤖 Auto-check (beta)']])}<p style="margin:6px 0 0">${!MIC.rec&&S.mic==='rec'?'⚠️ This browser can’t record. ':''}${!MIC.asr&&S.mic==='asr'?'⚠️ This browser has no speech recognition. ':''}${S.mic==='asr'?'Auto-check is lenient and only ever gives stars. If it misses, your kid can just try again or you can tap ✅. iPhone needs Siri or Dictation turned on, and the voice clip is sent to Apple or Google to be recognized.':S.mic==='rec'?'Recordings stay on this phone and are thrown away after each word.':''} The mic is blocked inside the Claude app, so use your GitHub link.</p>
-<h3>Voices</h3><div class="vs">🐢 Vietnamese: ${vs('vi')}<br>🐯 Korean: ${vs('ko')}</div>
-<p style="margin:8px 0 0">No sound? Turn the volume up and take the phone off silent. Missing a voice on iPhone: Settings › Accessibility › Spoken Content › Voices, then add Vietnamese and Korean (the Enhanced ones sound best).</p>
-<h3>Stars: ${S.stars}</h3><div class="seg"><button data-a="reset">${V.reset?'Tap again to reset to 0':'Reset stars'}</button></div>
+<h3>Say it back: microphone</h3>${seg('mic',[['tap','No mic (tap ✅)'],['rec','🎤 Record & play back'],['asr','🤖 Auto-check']])}<p class="hint">${K.mic==='asr'&&MIC.rec?'Auto-check: say it once to hear yourself, then once more for the star. ':''}${!MIC.rec&&K.mic==='rec'?'⚠️ This browser can’t record. ':''}${!MIC.asr&&K.mic==='asr'?'⚠️ This browser has no speech recognition. ':''}${K.mic==='asr'?'Gives a star when the phone hears the word. iPad needs Siri or Dictation on, and the clip goes to Apple to be recognized.':'Practice only, no stars. Only Auto-check gives stars here, because the app can’t judge on its own.'} The mic is blocked inside the Claude app.</p>
+<h3>${kn}'s stars: ${K.stars} (${haveStk(K)} stickers)</h3><div class="seg"><button data-a="reset">${V.reset?'Tap again to reset '+kn+' to 0':'Reset '+kn+'’s stars'}</button></div>
+<h3>Sync stars between iPads</h3>
+<label class="lab" for="syurl">Database URL</label><input id="syurl" class="inp" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….firebaseio.com" value="${esc(SY.url)}">
+<label class="lab" for="sycode">Family code (same on every iPad)</label><input id="sycode" class="inp" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tap Make a code on the first iPad" value="${esc(SY.code)}">
+<div class="seg" style="margin-top:8px"><button data-a="mkcode">Make a code</button><button data-a="cpcode">Copy code</button><button data-a="syncnow">Sync now</button></div>
+<p class="hint" id="systat">${esc(syncStat())}</p>
+<h3>Voices on this device</h3><div class="vs">🐢 Vietnamese: ${vs('vi')}<br>🐯 Korean: ${vs('ko')}</div>
+<p class="hint">No sound? Turn the volume up and take it off silent. Missing a voice: Settings › Accessibility › Spoken Content › Voices, then add Vietnamese and Korean.</p>
 <button class="close" data-a="closeset">Done</button></div>`};
-const openSet=()=>{if(V.s==='who'||!kid())return;closeOv();V.reset=false;loadV();const ov=document.createElement('div');ov.className='ov';ov.id='setov';ov.innerHTML=settings();document.body.appendChild(ov)};
-const refreshSet=()=>{const o=document.getElementById('setov');if(o)o.innerHTML=settings()};
+const openSet=()=>{closeOv();V.reset=false;V.ek=P.cur||V.ek;loadV();const ov=document.createElement('div');ov.className='ov';ov.id='setov';ov.innerHTML=settings();document.body.appendChild(ov)};
+const refreshSet=()=>{const o=document.getElementById('setov');if(o){const sc=o.querySelector('.set').scrollTop;o.innerHTML=settings();o.querySelector('.set').scrollTop=sc}};
 const closeOv=()=>document.querySelectorAll('.ov').forEach(o=>o.remove());
+document.addEventListener('input',e=>{if(e.target.id==='syurl'){SY.url=e.target.value.trim();SY.err='';SY.last=0;saveSY();showStat()}else if(e.target.id==='sycode'){SY.code=e.target.value.trim();SY.err='';SY.last=0;saveSY();showStat()}});
 
 /* ---------- render + events ---------- */
 const upStars=()=>{const k=kid(),on=V.s!=='who'&&k;document.getElementById('stars').textContent=on?S.stars:'–';const me=document.getElementById('me');me.innerHTML=on?`<span>${S.av}</span><span class="nm">${k.name}</span>`:'';me.style.visibility=on?'visible':'hidden'};
-const draw=()=>{app.innerHTML=V.s==='who'?who():V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
+const draw=()=>{app.innerHTML=V.s==='squiz'?squiz():V.s==='who'?who():V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
 const go=(s,nd)=>{tok++;try{hasTTS&&speechSynthesis.cancel()}catch(e){}V.s=s;closeOv();if(!nd)draw();try{window.scrollTo(0,0)}catch(e){}};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='cat'){if(v!==undefined){V.c=+v;tone([660,880])}go('cat')}
   else if(a==='home')go('home');
-  else if(a==='book'){if(V.s!=='who')go('book')}
-  else if(a==='who')go('who');
+  else if(a==='book'){if(V.s!=='who'){V.bp=-1;go('book')}}
+  else if(a==='who'){go('who');sync()}
+  else if(a==='gear')openGate();
+  else if(a==='gate'){if(v==='1')openSet();else closeOv()}
+  else if(a==='ek'){V.ek=v;V.reset=false;refreshSet()}
+  else if(a==='mkcode'){if(!SY.code||confirmCode()){SY.code=newCode();SY.err='';SY.last=0;saveSY();refreshSet()}}
+  else if(a==='cpcode'){try{navigator.clipboard.writeText(SY.code).then(()=>{b.textContent='Copied ✓'},()=>{b.textContent='Select and copy the code'})}catch(e){}}
+  else if(a==='syncnow'){SY.err='';showStat();sync()}
+  else if(a==='bpg'){V.bp=Math.max(0,V.bp+(+v));draw();window.scrollTo&&window.scrollTo(0,0)}
+  else if(a==='qreplay')sayQuiz();
+  else if(a==='qpick')pickQuiz(b,+v);
   else if(a==='kid'){P.cur=v;S=P.k[v];save();go('home');const n=kid().name;say([['vi','Xin chào '+n+'!'],['ko','안녕, '+n+'!']]);tone([523,784])}
   else if(a==='look'){V.i=0;go('look');sayWord(CATS[V.c].w[0])}
   else if(a==='find'){go('find',1);newFind()}
   else if(a==='echo'){go('echo',1);newEcho()}
   else if(a==='echoagain'){if(['check','listen','again','mic'].includes(V.g.ph))echoQ()}
   else if(a==='micgo')micGo();
+  else if(a==='sayw'){const g=V.g;say([[g.l,word(curW(),g.l)]])}
   else if(a==='myclip'){unlockAC();if(V.g.clip)playClip(V.g.clip,()=>{})}
-  else if(a==='echook')echoOk();
+  else if(a==='echook')echoOk(false);
   else if(a==='stories')go('stories');
   else if(a==='story'){V.c2=+v;V.i=0;V.startStars=S.stars;go('story');readPage()}
   else if(a==='readpg'){const el=document.getElementById('big');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');readPage()}
   else if(a==='sayline'){const pg=STORIES[V.c2].p[V.i];say([[v,v==='vi'?pg[1]:pg[2]]])}
   else if(a==='pgprev'){if(V.i>0){V.i--;draw();readPage()}}
-  else if(a==='pgnext'){const n=STORIES[V.c2].p.length;if(V.i<n-1){V.i++;draw();readPage()}else{S.stars++;save();upStars();celebrate()}}
+  else if(a==='pgnext'){const n=STORIES[V.c2].p.length;if(V.i<n-1){V.i++;draw();readPage()}else{V.startStars=S.stars;go('squiz',1);newQuiz()}}
   else if(a==='match'){go('match',1);newMatch()}
   else if(a==='both'){const el=document.getElementById('big');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');sayWord(CATS[V.c].w[V.i])}
   else if(a==='say')say([[v,word(CATS[V.c].w[V.i],v)]]);
   else if(a==='prev'||a==='next'){const n=CATS[V.c].w.length;V.i=(V.i+(a==='next'?1:n-1))%n;draw();sayWord(CATS[V.c].w[V.i])}
-  else if(a==='replay')sayQ();
+  else if(a==='replay')sayQ(V.g.ready?undefined:()=>{V.g.ready=true;markReady()});
   else if(a==='pick')pickFind(b,+v);
   else if(a==='flip')flip(+v);
-  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='story'){V.i=0;V.startStars=S.stars;draw();readPage()}else newFind()}
-  else if(a==='set'){const k=b.dataset.k;S[k]=k==='lang'||k==='mic'||k==='av'?v:k==='text'?v==='true':+v;if(k==='mic')V.noMic=false;save();refreshSet()}
-  else if(a==='reset'){if(V.reset){S.stars=0;save();upStars();V.reset=false}else V.reset=true;refreshSet()}
-  else if(a==='closeset'){closeOv();if(V.s==='find')newFind();else if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else draw()}
+  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz'){V.i=0;go('story');readPage()}else newFind()}
+  else if(a==='set'){const k=b.dataset.k,K=P.k[V.ek];K[k]=k==='lang'||k==='mic'||k==='av'?v:k==='text'||k==='easy'?v==='true':+v;if(k==='mic')V.noMic=false;save();upStars();refreshSet()}
+  else if(a==='reset'){if(V.reset){const K=P.k[V.ek];K.stars=0;K.t=Date.now();save();upStars();queueSync();V.reset=false}else V.reset=true;refreshSet()}
+  else if(a==='closeset'){closeOv();if(V.s==='find')newFind();else if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz')newQuiz();else draw()}
 });
-/* parent gate: press and hold the gear */
-const gear=document.getElementById('gear');let gt=null;
-const gOff=()=>{clearTimeout(gt);gear.classList.remove('hold')};
-gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');gt=setTimeout(()=>{gOff();openSet()},900)});
-['pointerup','pointerleave','pointercancel'].forEach(t=>gear.addEventListener(t,gOff));
-gear.addEventListener('contextmenu',e=>e.preventDefault());
-gear.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openSet()});
-draw();
+/* gear opens the grown-ups gate */
+let codeAsk=0;const confirmCode=()=>{if(Date.now()-codeAsk<4000)return true;codeAsk=Date.now();SY.err='Tap Make a code again to replace the current code. Other iPads will need the new one.';showStat();return false};
+draw();sync();
 }
 </script>
 </body>
