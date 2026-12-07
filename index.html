@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chào Annyeong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a children's picture-book game, loud and happy, zero reading needed
+   IDEA   a sticker book on a sunny hill; two animal friends talk: the turtle speaks Vietnamese, the tiger speaks Korean
+   PICTURE the big tappable picture card / answer cards are the picture
+   COLOUR sky blue ground, turtle green (Vietnamese), tiger orange (Korean), sun yellow, pop pink
+   TYPE   Baloo 2 (Latin + Vietnamese) with Jua (Hangul)
+   LAYOUT one-screen app: top bar, then the current game filling the screen; phone first */
+:root{color-scheme:light;--sky:#9fdcff;--ink:#1d2340;--vi:#13a463;--ko:#ff7417;--sun:#ffd23f;--pink:#ff4f9a;--card:#fff;--soft:#eaf7ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#7ccfff,#c9eeff 60%);color:var(--ink);font:18px/1.25 'Baloo 2','Jua',system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.scene{position:fixed;left:0;right:0;bottom:0;height:38vh;width:100%;z-index:-1}
+.top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));max-width:1000px;margin:0 auto}
+.logo{font-size:clamp(26px,6vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1;flex:1;white-space:nowrap}
+.logo .a{color:var(--vi)}.logo .b{color:var(--ko);font-family:'Jua',sans-serif}
+.pill{background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:20px;box-shadow:0 4px 0 #0002;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.gear{width:44px;height:44px;border-radius:50%;background:#fff8;font-size:20px;position:relative}
+.gear.hold{background:var(--sun)}
+#app{max-width:1000px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+</style>
+<svg class="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="#fff" opacity=".85"><ellipse cx="180" cy="90" rx="90" ry="28"/><ellipse cx="230" cy="70" rx="60" ry="30"/><ellipse cx="930" cy="60" rx="80" ry="24"/><ellipse cx="980" cy="45" rx="50" ry="26"/></g>
+<ellipse cx="250" cy="420" rx="520" ry="200" fill="#8fd36a"/>
+<ellipse cx="1000" cy="430" rx="560" ry="210" fill="#6cc24a"/>
+<ellipse cx="600" cy="470" rx="700" ry="190" fill="#4fae3a"/>
+<g fill="#ff4f9a"><circle cx="140" cy="300" r="7"/><circle cx="420" cy="330" r="7"/><circle cx="820" cy="320" r="7"/><circle cx="1080" cy="300" r="7"/></g>
+<g fill="#ffd23f"><circle cx="300" cy="350" r="6"/><circle cx="640" cy="360" r="6"/><circle cx="960" cy="370" r="6"/></g>
+</svg>
+<header class="top">
+<div class="logo"><span class="a">Chào!</span> <span class="b">안녕!</span></div>
+<button class="pill" data-a="book" aria-label="Sticker book">⭐ <span id="stars">0</span></button>
+<button class="gear" id="gear" aria-label="Parent settings: press and hold">⚙️</button>
+</header>
+
+<style>
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px}
+.cat{border-radius:28px;padding:16px 10px 12px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 7px 0 #0003;transition:transform .12s}
+.cat:active{transform:translateY(5px);box-shadow:0 2px 0 #0003}
+.cat .e{font-size:64px;line-height:1}
+.cat small{font-size:14px;font-weight:600;line-height:1.2;text-align:center;opacity:.85}
+.bar{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.back{width:56px;height:56px;border-radius:50%;background:var(--card);font-size:26px;box-shadow:0 4px 0 #0002;flex:none}
+.ttl{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1.05}
+.ttl small{display:block;font-size:15px;font-weight:600;opacity:.7}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.homerow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
+.storybtn{background:var(--ink);color:#fff;border-radius:28px;min-height:96px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:800;font-size:26px;box-shadow:0 7px 0 #0005}
+.storybtn .e{font-size:56px}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.st{border-radius:28px;padding:16px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 7px 0 #0003;font-weight:800;font-size:20px;text-align:center;line-height:1.15}
+.st .e{font-size:54px;letter-spacing:4px}
+.st small{font-weight:600;font-size:15px;opacity:.85}
+.page{background:var(--card);border-radius:40px;width:min(100%,560px);min-height:230px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:20px;font-size:clamp(64px,16vw,104px);box-shadow:0 9px 0 #0002}
+.ear{width:min(100%,380px);aspect-ratio:1.15;border-radius:40px;display:grid;place-items:center;align-content:center;gap:10px;font-weight:800;font-size:30px;color:#fff;box-shadow:0 9px 0 #0003;animation:talk .6s infinite alternate}
+.ear.vi{background:var(--vi)}.ear.ko{background:var(--ko)}
+.ear .e{font-size:110px;line-height:1}
+.chk{display:flex;gap:16px;justify-content:center}
+.chk button{min-width:120px;height:88px;border-radius:30px;font-size:44px;box-shadow:0 6px 0 #0003}
+.chk .ok{background:var(--vi);color:#fff;min-width:170px}
+.chk .rp{background:var(--sun)}
+.ear.mic{border:0;cursor:pointer;color:#fff;font:inherit;font-weight:800;font-size:28px}
+.hear{width:72px;height:72px;border-radius:50%;background:var(--sun);font-size:30px;box-shadow:0 6px 0 #c99a00}
+.msg{margin:0;text-align:center;font-weight:800;font-size:20px;max-width:460px}
+.heard{margin:0;text-align:center;font-size:15px;opacity:.75}
+@media(max-width:900px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mode{background:var(--card);border-radius:30px;padding:22px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 7px 0 #0002;font-weight:800;font-size:22px}
+.mode .e{font-size:72px;line-height:1}
+.strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px;font-size:40px;background:#fff8;border-radius:24px;padding:12px}
+@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}.mode{flex-direction:row;justify-content:center;gap:16px;padding:14px}.mode .e{font-size:56px}}
+</style>
+
+<style>
+.emo{font-size:1em;line-height:1;display:block}
+.sw{display:block;width:1em;height:1em;border-radius:50%;box-shadow:inset -.08em -.08em 0 #0002,0 0 0 .04em #0001}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:.05em;width:1.25em;height:1em}
+.dots i{width:.2em;height:.2em;border-radius:50%;background:var(--pink);box-shadow:inset -.03em -.03em 0 #0003}
+.look{display:grid;gap:16px;justify-items:center}
+.big{background:var(--card);border-radius:40px;width:min(100%,380px);aspect-ratio:1.15;font-size:clamp(120px,32vw,180px);display:grid;place-items:center;box-shadow:0 9px 0 #0002}
+.big.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.08) rotate(-3deg)}}
+.bubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(100%,560px)}
+.bub{border-radius:26px;padding:12px 16px;display:flex;align-items:center;gap:12px;color:#fff;box-shadow:0 6px 0 #0003;min-height:76px;text-align:left}
+.bub.vi{background:var(--vi)}.bub.ko{background:var(--ko)}
+.bub .m{font-size:40px;flex:none}
+.bub .w{font-size:clamp(24px,6vw,32px);font-weight:800;line-height:1}
+.bub.ko .w{font-family:'Jua',sans-serif;font-weight:400}
+.bub small{display:block;font-size:14px;opacity:.9;font-weight:600}
+.bub.talk{animation:talk .5s infinite alternate}
+@keyframes talk{to{transform:scale(1.05)}}
+.nav{display:flex;align-items:center;gap:20px;font-weight:800;font-size:20px}
+.nav button{width:72px;height:72px;border-radius:50%;background:var(--sun);font-size:30px;box-shadow:0 6px 0 #c99a00}
+</style>
+
+<style>
+.prompt{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.mascot{border-radius:99px;padding:8px 22px 8px 12px;font-size:44px;display:flex;align-items:center;gap:8px;color:#fff;box-shadow:0 6px 0 #0003}
+.mascot.vi{background:var(--vi)}.mascot.ko{background:var(--ko)}
+.mascot span{font-size:26px;font-weight:800}
+.mascot.talk{animation:talk .5s infinite alternate}
+.prog{display:flex;gap:6px}
+.prog i{width:18px;height:18px;border-radius:50%;background:#fff9}
+.prog i.on{background:var(--sun);box-shadow:0 0 0 3px #fff}
+.opts{display:grid;gap:14px;max-width:640px;margin:0 auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{background:var(--card);border-radius:32px;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(64px,17vw,110px);box-shadow:0 8px 0 #0002;transition:transform .12s}
+.opt.yes{background:#d9ffd0;transform:scale(1.07);box-shadow:0 0 0 6px var(--vi),0 8px 0 #0002}
+.opt.no{animation:wob .45s}
+@keyframes wob{25%{transform:translateX(-10px) rotate(-4deg)}75%{transform:translateX(10px) rotate(4deg)}}
+@media(max-width:600px){.opts.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.c3 .opt:last-child{grid-column:1/-1;width:50%;justify-self:center}}
+.grid{display:grid;gap:10px;max-width:640px;margin:0 auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mc{aspect-ratio:.82;border-radius:22px;position:relative;font-size:clamp(44px,12vw,72px);display:grid;place-items:center;box-shadow:0 6px 0 #0002;background:repeating-linear-gradient(45deg,var(--pink) 0 14px,#ff76b0 14px 28px);color:#fff;transition:transform .2s}
+.mc.up,.mc.done{background:var(--card);color:var(--ink)}
+.mc.done{opacity:.55;transform:scale(.94)}
+.mc .q{font-size:.6em;font-weight:800}
+.mc .tag{position:absolute;right:6px;bottom:4px;font-size:22px}
+</style>
+
+<style>
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:12px;background:#fffbe6;border-radius:30px;padding:16px;box-shadow:0 8px 0 #0002}
+.stk{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:44px;background:#fff;box-shadow:0 4px 0 #0001,0 0 0 4px var(--sun)}
+.stk.lock{background:#e7e2cf;box-shadow:none;color:#b5ad8f;font-size:30px;font-weight:800}
+.note{text-align:center;font-weight:800;font-size:20px;margin:14px 0}
+.ov{position:fixed;inset:0;background:#1d234099;display:grid;place-items:center;z-index:20;padding:16px}
+.popc{background:var(--card);border-radius:40px;padding:26px 22px;text-align:center;width:min(100%,420px);animation:pop .5s}
+.popc .e{font-size:90px;line-height:1}
+.popc h2{margin:8px 0;font-size:30px;line-height:1.1}
+.popc .stk{width:110px;margin:10px auto;font-size:64px}
+.row{display:flex;gap:14px;justify-content:center;margin-top:14px}
+.row button{width:84px;height:84px;border-radius:50%;background:var(--sun);font-size:38px;box-shadow:0 6px 0 #c99a00}
+.cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:30;animation:fall 1.4s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.set{background:var(--card);border-radius:28px;padding:20px;width:min(100%,520px);max-height:90vh;overflow:auto;font-size:16px;line-height:1.45}
+.set h2{margin:0 0 4px;font-size:26px}
+.set h3{margin:16px 0 6px;font-size:17px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:6px 14px;border-radius:14px;background:var(--soft);font-weight:600;font-size:16px}
+.seg button.on{background:var(--ink);color:#fff}
+.vs{background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:6px}
+.close{margin-top:18px;width:100%;min-height:52px;border-radius:16px;background:var(--vi);color:#fff;font-weight:800;font-size:18px}
+</style>
+
+<main id="app"></main>
+
+<script>
+{
+const CATS=[
+{n:'Animals',vi:'Con vật',ko:'동물',e:'🐶',bg:'#ffd23f',w:[
+['🐶','con chó','강아지','gang-a-ji'],['🐱','con mèo','고양이','go-yang-i'],['🐟','con cá','물고기','mul-go-gi'],['🐦','con chim','새','sae'],['🦆','con vịt','오리','o-ri'],['🐷','con heo','돼지','dwae-ji'],['🐮','con bò','소','so'],['🐯','con hổ','호랑이','ho-rang-i'],['🐘','con voi','코끼리','ko-kki-ri'],['🐰','con thỏ','토끼','to-kki']]},
+{n:'Food',vi:'Đồ ăn',ko:'음식',e:'🍎',bg:'#ff8fb8',w:[
+['🍚','cơm','밥','bap'],['💧','nước','물','mul'],['🥛','sữa','우유','u-yu'],['🍎','táo','사과','sa-gwa'],['🍌','chuối','바나나','ba-na-na'],['🥚','trứng','계란','gye-ran'],['🍜','mì','국수','guk-su'],['🍓','dâu','딸기','ttal-gi'],['🍉','dưa hấu','수박','su-bak'],['🍪','bánh quy','과자','gwa-ja']]},
+{n:'Family',vi:'Gia đình',ko:'가족',e:'👨‍👩‍👧‍👦',bg:'#b9f27c',w:[
+['👩','mẹ','엄마','eom-ma'],['👨','ba','아빠','ap-pa'],['👵','bà','할머니','hal-meo-ni'],['👴','ông','할아버지','ha-ra-beo-ji'],['👶','em bé','아기','a-gi']]},
+{n:'Colors',vi:'Màu sắc',ko:'색깔',e:'🌈',bg:'#a8e6ff',w:[
+[{c:'#e53935'},'màu đỏ','빨간색','ppal-gan-saek'],[{c:'#1e6fff'},'màu xanh dương','파란색','pa-ran-saek'],[{c:'#ffd400'},'màu vàng','노란색','no-ran-saek'],[{c:'#22b14c'},'màu xanh lá','초록색','cho-rok-saek'],[{c:'#222'},'màu đen','검은색','geo-meun-saek'],[{c:'#fff'},'màu trắng','하얀색','ha-yan-saek']]},
+{n:'Numbers',vi:'Số đếm',ko:'숫자',e:'🔢',bg:'#ffb86b',w:[
+[{n:1},'một','하나','ha-na'],[{n:2},'hai','둘','dul'],[{n:3},'ba','셋','set'],[{n:4},'bốn','넷','net'],[{n:5},'năm','다섯','da-seot'],[{n:6},'sáu','여섯','yeo-seot'],[{n:7},'bảy','일곱','il-gop'],[{n:8},'tám','여덟','yeo-deol'],[{n:9},'chín','아홉','a-hop'],[{n:10},'mười','열','yeol']]},
+{n:'My body',vi:'Cơ thể',ko:'몸',e:'👀',bg:'#d6b8ff',w:[
+['👀','mắt','눈','nun'],['👃','mũi','코','ko'],['👄','miệng','입','ip'],['👂','tai','귀','gwi'],['✋','tay','손','son'],['🦶','chân','발','bal']]},
+{n:'Nice words',vi:'Lời hay',ko:'인사',e:'👋',bg:'#ffe58a',w:[
+['👋','xin chào','안녕하세요','an-nyeong-ha-se-yo'],['🙏','cảm ơn','감사합니다','gam-sa-ham-ni-da'],['🙇','xin lỗi','미안해요','mi-an-hae-yo'],['👍','dạ','네','ne'],['🤗','con yêu mẹ','엄마 사랑해요','eom-ma sa-rang-hae-yo'],['🙋','tạm biệt','안녕','an-nyeong']]},
+{n:'Outside',vi:'Bên ngoài',ko:'밖에',e:'🌞',bg:'#8be3b0',w:[
+['☀️','mặt trời','해','hae'],['🌙','mặt trăng','달','dal'],['⭐','ngôi sao','별','byeol'],['🌸','hoa','꽃','kkot'],['🌳','cây','나무','na-mu'],['🌧️','mưa','비','bi']]},
+{n:'My things',vi:'Đồ chơi',ko:'물건',e:'🚗',bg:'#ffa3a3',w:[
+['🚗','xe hơi','자동차','ja-dong-cha'],['⚽','trái banh','공','gong'],['📚','sách','책','chaek'],['🏠','nhà','집','jip'],['🛏️','giường','침대','chim-dae'],['👟','giày','신발','sin-bal']]}
+];
+const STORIES=[
+{t:'Hungry kitty',vi:'Con mèo đói',ko:'배고픈 고양이',e:'🐱🥛',bg:'#ffd23f',p:[
+['🐱','Đây là con mèo.','고양이예요.'],
+['🐱😿','Con mèo đói bụng.','고양이가 배고파요.'],
+['🐱🐟','Con mèo thấy con cá.','고양이가 물고기를 봐요.'],
+['🐱🥛','Con mèo uống sữa.','고양이가 우유를 마셔요.'],
+['😸💕','Con mèo vui quá!','고양이가 기뻐요!']]},
+{t:'Counting ducks',vi:'Đếm vịt',ko:'오리 세기',e:'🦆🦆🦆',bg:'#a8e6ff',p:[
+['🦆','Một con vịt.','오리 한 마리.'],
+['🦆🦆','Hai con vịt.','오리 두 마리.'],
+['🦆🦆🦆','Ba con vịt.','오리 세 마리.'],
+['🌧️🦆🦆🦆','Trời mưa! Vịt vui quá!','비가 와요! 오리가 좋아해요!']]},
+{t:'Lunch at Grandma\'s',vi:'Ăn cơm với bà',ko:'할머니랑 밥 먹어요',e:'👵🍚',bg:'#ff8fb8',p:[
+['👵🏠','Bà ở nhà.','할머니가 집에 있어요.'],
+['👵🍚','Bà nấu cơm.','할머니가 밥을 해요.'],
+['👵🍚👧👦','Ăn cơm đi con!','밥 먹자!'],
+['🙏','Cảm ơn bà!','할머니, 감사합니다!'],
+['😋','Ngon quá!','맛있어요!']]},
+{t:'Good night',vi:'Chúc ngủ ngon',ko:'잘 자요',e:'🌙⭐',bg:'#c3b5ff',p:[
+['🌙⭐','Trời tối rồi.','밤이에요.'],
+['👶🛏️','Em bé đi ngủ.','아기가 자요.'],
+['👩👶','Mẹ nói: ngủ ngon nha con!','엄마가 말해요: 잘 자, 아가!'],
+['🤗','Con yêu mẹ.','엄마 사랑해요.'],
+['😴⭐','Ngủ ngon!','잘 자요!']]}
+];
+const STK=['🦄','🐼','🦖','🐙','🦋','🐳','🦊','🐸','🐧','🦁','🐨','🍦','🍩','🚀','🌈','🎈','🧸','🐝','🦀','🐢','🐬','🦒','🍭','🚂','🏰','🎠','🐞','🦜','🌻','👑'];
+const PRAISE={vi:'Giỏi quá!',ko:'잘했어요!'};
+const M={vi:'🐢',ko:'🐯'};
+const app=document.getElementById('app');
+let S={stars:0,lang:'mix',ch:3,rate:0.8,text:true,mic:'rec'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('chao-annyeong')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('chao-annyeong',JSON.stringify(S))}catch(e){}};
+let V={s:'home',c:0,c2:0,i:0,g:null,startStars:0,set:false,reset:false};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const langs=()=>S.lang==='mix'?['vi','ko']:[S.lang];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pic=w=>{const p=w[0];if(typeof p==='string')return `<span class="emo">${p}</span>`;if(p.c)return `<span class="sw" style="background:${p.c}"></span>`;return `<span class="dots">${'<i></i>'.repeat(p.n)}</span>`};
+const word=(w,l)=>l==='vi'?w[1]:w[2];
+
+/* ---------- voices ---------- */
+const VO={vi:null,ko:null};
+const hasTTS='speechSynthesis' in window;
+const loadV=()=>{if(!hasTTS)return;const vs=speechSynthesis.getVoices();for(const l of ['vi','ko']){const m=vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));VO[l]=m.find(v=>/premium|enhanced|natural/i.test(v.name))||m[0]||null}};
+if(hasTTS){loadV();speechSynthesis.onvoiceschanged=loadV}
+let talkEl=null;
+const say=(list,done)=>{
+  if(!hasTTS){done&&done();return}
+  try{speechSynthesis.cancel()}catch(e){}
+  let i=0;
+  const next=()=>{
+    document.querySelectorAll('.talk').forEach(x=>x.classList.remove('talk'));
+    if(i>=list.length){done&&done();return}
+    const [l,t]=list[i++];
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang=l==='vi'?'vi-VN':'ko-KR';if(VO[l])u.voice=VO[l];u.rate=S.rate;u.pitch=1.1;
+    document.querySelectorAll('[data-talk="'+l+'"]').forEach(x=>x.classList.add('talk'));
+    let ended=false;const fin=()=>{if(ended)return;ended=true;setTimeout(next,220)};
+    u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(2500,t.length*450/S.rate));
+    speechSynthesis.speak(u);
+  };
+  next();
+};
+
+/* ---------- sounds ---------- */
+let AC=null;
+const tone=(fs,type='sine',d=.14)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const t=AC.currentTime+k*d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.6);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}};
+const yay=()=>tone([523,659,784,1047]);
+const boo=()=>tone([220,180],'triangle',.18);
+const confetti=n=>{const cs=['#ff4f9a','#ffd23f','#13a463','#ff7417','#1e6fff','#a46bff'];for(let k=0;k<n;k++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=pick(cs);s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2000)}};
+
+/* ---------- screens ---------- */
+const bar=(back)=>{const c=CATS[V.c];return `<div class="bar"><button class="back" data-a="${back}" aria-label="Back">◀</button><div class="ttl">${c.e} ${c.n}<small>${c.vi} · ${c.ko}</small></div></div>`};
+
+const home=()=>`<div class="homerow"><button class="storybtn" data-a="stories"><span class="e">📖</span>Stories · Truyện · 이야기</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${c.vi} · ${c.ko}</small></button>`).join('')}</div>`;
+
+const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
+<button class="mode" data-a="look"><span class="e">👀</span>Look</button>
+<button class="mode" data-a="find"><span class="e">🔍</span>Find it</button>
+<button class="mode" data-a="match"><span class="e">🃏</span>Match</button>
+<button class="mode" data-a="echo"><span class="e">🗣️</span>Say it back</button></div>
+<div class="strip">${c.w.map(w=>`<span style="font-size:40px">${pic(w)}</span>`).join('')}</div>`};
+
+const look=()=>{const c=CATS[V.c],w=c.w[V.i];return bar('cat')+`<div class="look">
+<button class="big" id="big" data-a="both" aria-label="Say it">${pic(w)}</button>
+<div class="bubs">${langs().map(l=>`<button class="bub ${l}" data-a="say" data-v="${l}" data-talk="${l}"><span class="m">${M[l]}</span><span><span class="w">${S.text?word(w,l):'🔊'}</span>${S.text&&l==='ko'?`<small>${w[3]}</small>`:''}</span></button>`).join('')}</div>
+<div class="nav"><button data-a="prev" aria-label="Previous">◀</button><span>${V.i+1} / ${c.w.length}</span><button data-a="next" aria-label="Next">▶</button></div></div>`};
+
+const sayWord=w=>say(langs().map(l=>[l,word(w,l)]));
+
+/* find it */
+const newFind=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0,tries:0,busy:false};nextQ()};
+const nextQ=()=>{const g=V.g,c=CATS[V.c],t=g.order[g.k];const others=shuf(c.w.map((_,i)=>i).filter(i=>i!==t)).slice(0,S.ch-1);g.t=t;g.opts=shuf([t,...others]);g.l=pick(langs());g.tries=0;g.busy=false;draw();sayQ()};
+const sayQ=()=>{const g=V.g;say([[g.l,word(CATS[V.c].w[g.t],g.l)]])};
+const find=()=>{const g=V.g,c=CATS[V.c];return bar('cat')+`<div class="prompt"><button class="mascot ${g.l}" data-a="replay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button><div class="prog">${g.order.map((_,i)=>`<i class="${i<g.k?'on':''}"></i>`).join('')}</div></div>
+<div class="opts c${S.ch===3?3:2}">${g.opts.map(i=>`<button class="opt" data-a="pick" data-v="${i}">${pic(c.w[i])}</button>`).join('')}</div>`};
+const pickFind=(btn,i)=>{const g=V.g;if(g.busy)return;
+  if(i===g.t){g.busy=true;btn.classList.add('yes');yay();confetti(18);if(g.tries===0){S.stars++;save();upStars()}
+    say([[g.l,PRAISE[g.l]]]);
+    setTimeout(()=>{g.k++;if(g.k>=g.order.length)celebrate();else nextQ()},1700);
+  }else{g.tries++;btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');boo();setTimeout(sayQ,450)}};
+
+/* match */
+const newMatch=()=>{const c=CATS[V.c];V.startStars=S.stars;const n=Math.min(c.w.length,S.ch+1);const ids=shuf(c.w.map((_,i)=>i)).slice(0,n);const L=langs();
+  const cards=[];ids.forEach(i=>{cards.push({w:i,l:L[0]});cards.push({w:i,l:L[L.length-1]})});
+  V.g={cards:shuf(cards),up:[],done:new Set(),lock:false};draw()};
+const match=()=>{const g=V.g,c=CATS[V.c];const cols=g.cards.length===8?'g4':'';return bar('cat')+`<div class="grid ${cols}">${g.cards.map((k,j)=>{const up=g.up.includes(j),dn=g.done.has(j);return `<button class="mc ${up?'up':''} ${dn?'done':''}" data-a="flip" data-v="${j}" aria-label="Card">${up||dn?pic(c.w[k.w])+`<span class="tag">${M[k.l]}</span>`:'<span class="q">?</span>'}</button>`}).join('')}</div>`};
+const flip=j=>{const g=V.g,c=CATS[V.c];if(g.lock||g.done.has(j)||g.up.includes(j))return;g.up.push(j);draw();const k=g.cards[j];say([[k.l,word(c.w[k.w],k.l)]]);
+  if(g.up.length===2){g.lock=true;const [a,b]=g.up;setTimeout(()=>{if(g.cards[a].w===g.cards[b].w){g.done.add(a);g.done.add(b);yay();confetti(12)}else boo();g.up=[];g.lock=false;draw();
+    if(g.done.size===g.cards.length){S.stars+=2;save();upStars();setTimeout(celebrate,500)}},1300)}};
+
+/* stories */
+const stories=()=>`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">📖 Stories<small>Truyện · 이야기</small></div></div>
+<div class="stories">${STORIES.map((s,i)=>`<button class="st" style="background:${s.bg}" data-a="story" data-v="${i}"><span class="e">${s.e}</span>${s.t}<small>${s.vi} · ${s.ko}</small></button>`).join('')}</div>`;
+const story=()=>{const s=STORIES[V.c2],pg=s.p[V.i],last=V.i===s.p.length-1;return `<div class="bar"><button class="back" data-a="stories" aria-label="Back">◀</button><div class="ttl">${s.t}<small>${s.vi} · ${s.ko}</small></div></div><div class="look">
+<button class="page" id="big" data-a="readpg" aria-label="Read page">${pg[0]}</button>
+<div class="bubs">${langs().map(l=>`<button class="bub ${l}" data-a="sayline" data-v="${l}" data-talk="${l}"><span class="m">${M[l]}</span><span class="w" style="font-size:clamp(20px,5vw,26px)">${S.text?(l==='vi'?pg[1]:pg[2]):'🔊'}</span></button>`).join('')}</div>
+<div class="nav"><button data-a="pgprev" aria-label="Previous page" ${V.i===0?'style="visibility:hidden"':''}>◀</button><span>${V.i+1} / ${s.p.length}</span><button data-a="pgnext" aria-label="${last?'The end':'Next page'}">${last?'🎉':'▶'}</button></div></div>`};
+const readPage=()=>{const pg=STORIES[V.c2].p[V.i];say(langs().map(l=>[l,l==='vi'?pg[1]:pg[2]]))};
+
+/* say it back: listen, your turn (tap / record / auto-check), compare */
+let tok=0;
+const MIC={rec:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),asr:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
+const TRY='Try again! · Thử lại nha! · 다시 해 봐요!';
+const useMic=()=>!V.noMic&&((S.mic==='rec'&&MIC.rec)||(S.mic==='asr'&&MIC.asr));
+const newEcho=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0};echoQ()};
+const curW=()=>CATS[V.c].w[V.g.order[V.g.k]];
+const echoQ=()=>{const g=V.g,w=curW();g.l=pick(langs());g.ph='listen';g.msg='';g.clip=null;g.heard='';draw();const my=++tok;
+  say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;
+    if(useMic()){g.ph='mic';draw();return}
+    g.ph='turn';draw();tone([880],'sine',.12);
+    setTimeout(()=>{if(my!==tok)return;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;g.ph='check';draw()})},3200)})};
+const unlockAC=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}};
+const micFail=()=>{const g=V.g;V.noMic=true;g.msg='🎤 The mic is blocked here, so tap ✅ instead. Use your GitHub link for the mic.';g.ph='check';draw()};
+const playClip=(blob,done)=>{const fb=()=>{try{const a=new Audio(URL.createObjectURL(blob));a.onended=()=>done();a.play().catch(()=>done())}catch(e){done()}};
+  try{blob.arrayBuffer().then(b=>AC.decodeAudioData(b)).then(buf=>{const src=AC.createBufferSource(),gn=AC.createGain();gn.gain.value=2;src.buffer=buf;src.connect(gn).connect(AC.destination);src.onended=()=>setTimeout(done,250);src.start()}).catch(fb)}catch(e){fb()}};
+const meter=(stream,my)=>{try{const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=512;src.connect(an);const d=new Uint8Array(an.fftSize);
+  const loop=()=>{if(my!==tok||V.g.ph!=='rec'){try{src.disconnect()}catch(e){}return}an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const el=document.getElementById('lvl');if(el)el.style.transform='scale('+(1+Math.min(m,90)/70)+')';requestAnimationFrame(loop)};loop()}catch(e){}};
+const startRec=()=>{const g=V.g,w=curW(),my=tok;g.ph='rec';draw();
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    if(my!==tok){stream.getTracks().forEach(t=>t.stop());return}
+    let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());micFail();return}
+    const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(my!==tok)return;
+      g.clip=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});g.ph='play';draw();
+      playClip(g.clip,()=>{if(my!==tok)return;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;g.ph='check';draw()})})};
+    meter(stream,my);mr.start();setTimeout(()=>{try{if(mr.state!=='inactive')mr.stop()}catch(e){}},3000);
+  }).catch(()=>{if(my===tok)micFail()})};
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]};
+const norm=s=>s.toLowerCase().normalize('NFC').replace(/[\s.,!?·:'"\-]/g,'');
+const flat=(s,l)=>l==='vi'?norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d'):norm(s).normalize('NFD');
+const heard=(alts,target,l)=>{const ts=[target];if(l==='vi'){const core=target.replace(/^(con|màu)\s+/,'');if(core!==target)ts.push(core)}
+  return alts.some(a=>{const A=flat(a,l);return ts.some(t=>{const T=flat(t,l);if(!T)return false;if(A.includes(T))return true;return 1-lev(A,T)/Math.max(A.length,T.length)>=0.6})})};
+const startAsr=()=>{const g=V.g,w=curW(),my=tok;const R=window.SpeechRecognition||window.webkitSpeechRecognition;let r;
+  try{r=new R()}catch(e){micFail();return}
+  r.lang=g.l==='vi'?'vi-VN':'ko-KR';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;let got=false;
+  g.ph='rec';draw();
+  r.onresult=e=>{got=true;if(my!==tok)return;const alts=[...e.results[0]].map(a=>a.transcript);g.heard=alts[0]||'';
+    if(heard(alts,word(w,g.l),g.l))echoOk();else{g.msg=TRY;g.ph='check';draw()}};
+  r.onerror=e=>{got=true;if(my!==tok)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')micFail();else{g.msg=TRY;g.ph='check';draw()}};
+  r.onend=()=>{if(!got&&my===tok){g.msg=TRY;g.ph='check';draw()}};
+  try{r.start()}catch(e){micFail();return}
+  setTimeout(()=>{try{r.stop()}catch(e){}},6000)};
+const micGo=()=>{unlockAC();try{hasTTS&&speechSynthesis.cancel()}catch(e){}if(S.mic==='asr')startAsr();else startRec()};
+const echo=()=>{const g=V.g,w=curW();const prog=`<div class="prog" style="justify-content:center;margin-bottom:12px">${g.order.map((_,i)=>`<i class="${i<g.k?'on':''}"></i>`).join('')}</div>`;
+  const txt=S.text?`<div class="bub ${g.l}" style="justify-content:center"><span class="m">${M[g.l]}</span><span><span class="w">${word(w,g.l)}</span>${g.l==='ko'?`<small>${w[3]}</small>`:''}</span></div>`:'';
+  let mid,ctl='';
+  if(g.ph==='turn')mid=`<div class="ear ${g.l}"><span class="e">👂</span>Your turn! · Đến lượt con! · 따라 해요!</div>`;
+  else if(g.ph==='mic')mid=`<button class="ear mic ${g.l}" data-a="micgo"><span class="e">🎤</span>Tap & say it! · Nói nha! · 말해 봐요!</button>`;
+  else if(g.ph==='rec')mid=`<div class="ear ${g.l}" style="animation:none"><span class="e" id="lvl" style="transition:transform .08s">🎙️</span>${S.mic==='asr'?'Listening…':'Recording…'}</div>`;
+  else if(g.ph==='play')mid=`<div class="ear ${g.l}" style="animation:none"><span class="e">🧒🔊</span>That's you!</div>`;
+  else mid=`<button class="big" data-a="echoagain" aria-label="Hear it">${pic(w)}</button>`;
+  if(g.ph==='check')ctl=`${g.msg?`<p class="msg">${g.msg}</p>`:''}${g.heard&&S.text?`<p class="heard">Heard: “${g.heard.replace(/[<>&"]/g,'')}”</p>`:''}<div class="chk"><button class="rp" data-a="echoagain" aria-label="Try again">🔁</button>${g.clip?`<button class="rp" data-a="myclip" aria-label="Hear my voice">🎧</button>`:''}<button class="ok" data-a="echook" aria-label="I said it">✅</button></div>`;
+  else if(g.ph==='listen'||g.ph==='again')ctl=`<div style="height:88px;display:grid;place-items:center;font-size:44px"><span data-talk="${g.l}" class="talk">${M[g.l]}🔊</span></div>`;
+  else if(g.ph==='mic')ctl=`<button class="rp hear" data-a="echoagain" aria-label="Hear it again">🔊</button>`;
+  return bar('cat')+prog+`<div class="look">${mid}${g.ph==='listen'||g.ph==='again'||g.ph==='check'||g.ph==='mic'?txt:''}${ctl}</div>`};
+const echoOk=()=>{const g=V.g;tok++;S.stars++;save();upStars();yay();confetti(18);say([[g.l,PRAISE[g.l]]]);g.ph='done';
+  setTimeout(()=>{g.k++;if(g.k>=g.order.length)celebrate();else echoQ()},1500)};
+
+/* sticker book */
+const book=()=>{const have=Math.floor(S.stars/5),left=5-S.stars%5;return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">Sticker book<small>Sổ dán hình · 스티커 북</small></div></div>
+<div class="book">${STK.map((s,i)=>i<have?`<div class="stk">${s}</div>`:`<div class="stk lock">?</div>`).join('')}</div>
+<p class="note">${have>=STK.length?'All stickers found! 🎉':`⭐ ${left} more for a new sticker`}</p>`};
+
+/* celebrate */
+const celebrate=()=>{const before=Math.floor(V.startStars/5),now=Math.floor(S.stars/5);const fresh=now>before&&now<=STK.length?STK[now-1]:null;confetti(60);yay();
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">🎉</div><h2>Giỏi quá! 최고!</h2>${fresh?`<div class="stk">${fresh}</div><p style="margin:0;font-weight:800">New sticker!</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
+  document.body.appendChild(ov);say(langs().map(l=>[l,PRAISE[l]]))};
+
+/* settings */
+const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${S[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+const settings=()=>{const vs=l=>VO[l]?`✅ ${VO[l].name}`:'❌ not found on this device';return `<div class="set" role="dialog" aria-label="Parent settings"><h2>Parent settings</h2>
+<h3>Languages</h3>${seg('lang',[['mix','Both mixed 🐢🐯'],['vi','Vietnamese only 🐢'],['ko','Korean only 🐯']])}
+<h3>Pictures in "Find it"</h3>${seg('ch',[[2,'2 (toddler)'],[3,'3'],[4,'4 (big kid)']])}
+<h3>Talking speed</h3>${seg('rate',[[0.6,'Slow'],[0.8,'Gentle'],[1,'Normal']])}
+<h3>Show written words</h3>${seg('text',[[true,'On'],[false,'Off']])}
+<h3>Say it back: microphone</h3>${seg('mic',[['tap','No mic (tap ✅)'],['rec','🎤 Record & play back'],['asr','🤖 Auto-check (beta)']])}<p style="margin:6px 0 0">${!MIC.rec&&S.mic==='rec'?'⚠️ This browser can’t record. ':''}${!MIC.asr&&S.mic==='asr'?'⚠️ This browser has no speech recognition. ':''}${S.mic==='asr'?'Auto-check is lenient and only ever gives stars. If it misses, your kid can just try again or you can tap ✅. iPhone needs Siri or Dictation turned on, and the voice clip is sent to Apple or Google to be recognized.':S.mic==='rec'?'Recordings stay on this phone and are thrown away after each word.':''} The mic is blocked inside the Claude app, so use your GitHub link.</p>
+<h3>Voices</h3><div class="vs">🐢 Vietnamese: ${vs('vi')}<br>🐯 Korean: ${vs('ko')}</div>
+<p style="margin:8px 0 0">No sound? Turn the volume up and take the phone off silent. Missing a voice on iPhone: Settings › Accessibility › Spoken Content › Voices, then add Vietnamese and Korean (the Enhanced ones sound best).</p>
+<h3>Stars: ${S.stars}</h3><div class="seg"><button data-a="reset">${V.reset?'Tap again to reset to 0':'Reset stars'}</button></div>
+<button class="close" data-a="closeset">Done</button></div>`};
+const openSet=()=>{closeOv();V.reset=false;loadV();const ov=document.createElement('div');ov.className='ov';ov.id='setov';ov.innerHTML=settings();document.body.appendChild(ov)};
+const refreshSet=()=>{const o=document.getElementById('setov');if(o)o.innerHTML=settings()};
+const closeOv=()=>document.querySelectorAll('.ov').forEach(o=>o.remove());
+
+/* ---------- render + events ---------- */
+const upStars=()=>{document.getElementById('stars').textContent=S.stars};
+const draw=()=>{app.innerHTML=V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
+const go=(s,nd)=>{tok++;try{hasTTS&&speechSynthesis.cancel()}catch(e){}V.s=s;closeOv();if(!nd)draw();try{window.scrollTo(0,0)}catch(e){}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==='cat'){if(v!==undefined){V.c=+v;tone([660,880])}go('cat')}
+  else if(a==='home')go('home');
+  else if(a==='book')go('book');
+  else if(a==='look'){V.i=0;go('look');sayWord(CATS[V.c].w[0])}
+  else if(a==='find'){go('find',1);newFind()}
+  else if(a==='echo'){go('echo',1);newEcho()}
+  else if(a==='echoagain'){if(['check','listen','again','mic'].includes(V.g.ph))echoQ()}
+  else if(a==='micgo')micGo();
+  else if(a==='myclip'){unlockAC();if(V.g.clip)playClip(V.g.clip,()=>{})}
+  else if(a==='echook')echoOk();
+  else if(a==='stories')go('stories');
+  else if(a==='story'){V.c2=+v;V.i=0;V.startStars=S.stars;go('story');readPage()}
+  else if(a==='readpg'){const el=document.getElementById('big');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');readPage()}
+  else if(a==='sayline'){const pg=STORIES[V.c2].p[V.i];say([[v,v==='vi'?pg[1]:pg[2]]])}
+  else if(a==='pgprev'){if(V.i>0){V.i--;draw();readPage()}}
+  else if(a==='pgnext'){const n=STORIES[V.c2].p.length;if(V.i<n-1){V.i++;draw();readPage()}else{S.stars++;save();upStars();celebrate()}}
+  else if(a==='match'){go('match',1);newMatch()}
+  else if(a==='both'){const el=document.getElementById('big');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');sayWord(CATS[V.c].w[V.i])}
+  else if(a==='say')say([[v,word(CATS[V.c].w[V.i],v)]]);
+  else if(a==='prev'||a==='next'){const n=CATS[V.c].w.length;V.i=(V.i+(a==='next'?1:n-1))%n;draw();sayWord(CATS[V.c].w[V.i])}
+  else if(a==='replay')sayQ();
+  else if(a==='pick')pickFind(b,+v);
+  else if(a==='flip')flip(+v);
+  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='story'){V.i=0;V.startStars=S.stars;draw();readPage()}else newFind()}
+  else if(a==='set'){const k=b.dataset.k;S[k]=k==='lang'||k==='mic'?v:k==='text'?v==='true':+v;if(k==='mic')V.noMic=false;save();refreshSet()}
+  else if(a==='reset'){if(V.reset){S.stars=0;save();upStars();V.reset=false}else V.reset=true;refreshSet()}
+  else if(a==='closeset'){closeOv();if(V.s==='find')newFind();else if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else draw()}
+});
+/* parent gate: press and hold the gear */
+const gear=document.getElementById('gear');let gt=null;
+const gOff=()=>{clearTimeout(gt);gear.classList.remove('hold')};
+gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');gt=setTimeout(()=>{gOff();openSet()},900)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>gear.addEventListener(t,gOff));
+gear.addEventListener('contextmenu',e=>e.preventDefault());
+gear.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openSet()});
+draw();
+}
+</script>
+</body>
