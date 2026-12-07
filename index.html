@@ -43,6 +43,7 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 </svg>
 <header class="top">
 <div class="logo"><span class="a">Chào!</span> <span class="b">안녕!</span></div>
+<button class="pill" id="me" data-a="who" aria-label="Switch kid"></button>
 <button class="pill" data-a="book" aria-label="Sticker book">⭐ <span id="stars">0</span></button>
 <button class="gear" id="gear" aria-label="Parent settings: press and hold">⚙️</button>
 </header>
@@ -58,6 +59,15 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .ttl{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1.05}
 .ttl small{display:block;font-size:15px;font-weight:600;opacity:.7}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin:clamp(12px,6vh,60px) auto 0}
+.kid{border-radius:36px;min-height:clamp(220px,42vh,360px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 9px 0 #0003;transition:transform .12s}
+.kid:active{transform:translateY(6px);box-shadow:0 3px 0 #0003}
+.kid .e{font-size:clamp(90px,24vw,140px);line-height:1}
+.kid b{font-size:clamp(28px,7vw,40px);line-height:1}
+.kid small{font-size:20px;font-weight:800}
+#me{font-size:17px}
+#me span:first-child{font-size:24px}
+@media(max-width:600px){#me .nm{display:none}}
 .homerow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
 .storybtn{background:var(--ink);color:#fff;border-radius:28px;min-height:96px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:800;font-size:26px;box-shadow:0 7px 0 #0005}
 .storybtn .e{font-size:56px}
@@ -208,10 +218,15 @@ const STK=['🦄','🐼','🦖','🐙','🦋','🐳','🦊','🐸','🐧','🦁'
 const PRAISE={vi:'Giỏi quá!',ko:'잘했어요!'};
 const M={vi:'🐢',ko:'🐯'};
 const app=document.getElementById('app');
-let S={stars:0,lang:'mix',ch:3,rate:0.8,text:true,mic:'rec'};
-try{Object.assign(S,JSON.parse(localStorage.getItem('chao-annyeong')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('chao-annyeong',JSON.stringify(S))}catch(e){}};
-let V={s:'home',c:0,c2:0,i:0,g:null,startStars:0,set:false,reset:false};
+const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8},{id:'lincoln',name:'Lincoln',av:'🦖',bg:'#8be3b0',ch:2,rate:0.6}];
+const AVS=['🦄','🦖','🐼','🐯','🐢','🦊','🐸','🐧','🦁','🐙'];
+let P={cur:'',k:{}};
+try{Object.assign(P,JSON.parse(localStorage.getItem('chao-annyeong-kids')||'{}'))}catch(e){}
+KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av},P.k[k.id]||{})});
+let S=P.k[P.cur]||P.k.lillian;
+const save=()=>{try{localStorage.setItem('chao-annyeong-kids',JSON.stringify(P))}catch(e){}};
+const kid=()=>KIDS.find(k=>k.id===P.cur);
+let V={s:'who',c:0,c2:0,i:0,g:null,startStars:0,set:false,reset:false};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const langs=()=>S.lang==='mix'?['vi','ko']:[S.lang];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -252,6 +267,7 @@ const confetti=n=>{const cs=['#ff4f9a','#ffd23f','#13a463','#ff7417','#1e6fff','
 /* ---------- screens ---------- */
 const bar=(back)=>{const c=CATS[V.c];return `<div class="bar"><button class="back" data-a="${back}" aria-label="Back">◀</button><div class="ttl">${c.e} ${c.n}<small>${c.vi} · ${c.ko}</small></div></div>`};
 
+const who=()=>`<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}"><span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>⭐ ${P.k[k.id].stars}</small></button>`).join('')}</div>`;
 const home=()=>`<div class="homerow"><button class="storybtn" data-a="stories"><span class="e">📖</span>Stories · Truyện · 이야기</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${c.vi} · ${c.ko}</small></button>`).join('')}</div>`;
 
 const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
@@ -358,18 +374,19 @@ const echoOk=()=>{const g=V.g;tok++;S.stars++;save();upStars();yay();confetti(18
   setTimeout(()=>{g.k++;if(g.k>=g.order.length)celebrate();else echoQ()},1500)};
 
 /* sticker book */
-const book=()=>{const have=Math.floor(S.stars/5),left=5-S.stars%5;return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">Sticker book<small>Sổ dán hình · 스티커 북</small></div></div>
+const book=()=>{const have=Math.floor(S.stars/5),left=5-S.stars%5;return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${kid().name}'s stickers<small>Sổ dán hình · 스티커 북</small></div></div>
 <div class="book">${STK.map((s,i)=>i<have?`<div class="stk">${s}</div>`:`<div class="stk lock">?</div>`).join('')}</div>
 <p class="note">${have>=STK.length?'All stickers found! 🎉':`⭐ ${left} more for a new sticker`}</p>`};
 
 /* celebrate */
 const celebrate=()=>{const before=Math.floor(V.startStars/5),now=Math.floor(S.stars/5);const fresh=now>before&&now<=STK.length?STK[now-1]:null;confetti(60);yay();
-  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">🎉</div><h2>Giỏi quá! 최고!</h2>${fresh?`<div class="stk">${fresh}</div><p style="margin:0;font-weight:800">New sticker!</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">🎉</div><h2>Giỏi quá, ${kid().name}! 최고!</h2>${fresh?`<div class="stk">${fresh}</div><p style="margin:0;font-weight:800">New sticker!</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
   document.body.appendChild(ov);say(langs().map(l=>[l,PRAISE[l]]))};
 
 /* settings */
 const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${S[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
-const settings=()=>{const vs=l=>VO[l]?`✅ ${VO[l].name}`:'❌ not found on this device';return `<div class="set" role="dialog" aria-label="Parent settings"><h2>Parent settings</h2>
+const settings=()=>{const vs=l=>VO[l]?`✅ ${VO[l].name}`:'❌ not found on this device';return `<div class="set" role="dialog" aria-label="Parent settings"><h2>Settings for ${kid().name}</h2><p style="margin:0">Each kid has their own settings, stars and stickers.</p>
+<h3>Picture</h3>${seg('av',AVS.map(a=>[a,a]))}
 <h3>Languages</h3>${seg('lang',[['mix','Both mixed 🐢🐯'],['vi','Vietnamese only 🐢'],['ko','Korean only 🐯']])}
 <h3>Pictures in "Find it"</h3>${seg('ch',[[2,'2 (toddler)'],[3,'3'],[4,'4 (big kid)']])}
 <h3>Talking speed</h3>${seg('rate',[[0.6,'Slow'],[0.8,'Gentle'],[1,'Normal']])}
@@ -379,19 +396,21 @@ const settings=()=>{const vs=l=>VO[l]?`✅ ${VO[l].name}`:'❌ not found on this
 <p style="margin:8px 0 0">No sound? Turn the volume up and take the phone off silent. Missing a voice on iPhone: Settings › Accessibility › Spoken Content › Voices, then add Vietnamese and Korean (the Enhanced ones sound best).</p>
 <h3>Stars: ${S.stars}</h3><div class="seg"><button data-a="reset">${V.reset?'Tap again to reset to 0':'Reset stars'}</button></div>
 <button class="close" data-a="closeset">Done</button></div>`};
-const openSet=()=>{closeOv();V.reset=false;loadV();const ov=document.createElement('div');ov.className='ov';ov.id='setov';ov.innerHTML=settings();document.body.appendChild(ov)};
+const openSet=()=>{if(V.s==='who'||!kid())return;closeOv();V.reset=false;loadV();const ov=document.createElement('div');ov.className='ov';ov.id='setov';ov.innerHTML=settings();document.body.appendChild(ov)};
 const refreshSet=()=>{const o=document.getElementById('setov');if(o)o.innerHTML=settings()};
 const closeOv=()=>document.querySelectorAll('.ov').forEach(o=>o.remove());
 
 /* ---------- render + events ---------- */
-const upStars=()=>{document.getElementById('stars').textContent=S.stars};
-const draw=()=>{app.innerHTML=V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
+const upStars=()=>{const k=kid(),on=V.s!=='who'&&k;document.getElementById('stars').textContent=on?S.stars:'–';const me=document.getElementById('me');me.innerHTML=on?`<span>${S.av}</span><span class="nm">${k.name}</span>`:'';me.style.visibility=on?'visible':'hidden'};
+const draw=()=>{app.innerHTML=V.s==='who'?who():V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
 const go=(s,nd)=>{tok++;try{hasTTS&&speechSynthesis.cancel()}catch(e){}V.s=s;closeOv();if(!nd)draw();try{window.scrollTo(0,0)}catch(e){}};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='cat'){if(v!==undefined){V.c=+v;tone([660,880])}go('cat')}
   else if(a==='home')go('home');
-  else if(a==='book')go('book');
+  else if(a==='book'){if(V.s!=='who')go('book')}
+  else if(a==='who')go('who');
+  else if(a==='kid'){P.cur=v;S=P.k[v];save();go('home');const n=kid().name;say([['vi','Xin chào '+n+'!'],['ko','안녕, '+n+'!']]);tone([523,784])}
   else if(a==='look'){V.i=0;go('look');sayWord(CATS[V.c].w[0])}
   else if(a==='find'){go('find',1);newFind()}
   else if(a==='echo'){go('echo',1);newEcho()}
@@ -413,7 +432,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='pick')pickFind(b,+v);
   else if(a==='flip')flip(+v);
   else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='story'){V.i=0;V.startStars=S.stars;draw();readPage()}else newFind()}
-  else if(a==='set'){const k=b.dataset.k;S[k]=k==='lang'||k==='mic'?v:k==='text'?v==='true':+v;if(k==='mic')V.noMic=false;save();refreshSet()}
+  else if(a==='set'){const k=b.dataset.k;S[k]=k==='lang'||k==='mic'||k==='av'?v:k==='text'?v==='true':+v;if(k==='mic')V.noMic=false;save();refreshSet()}
   else if(a==='reset'){if(V.reset){S.stars=0;save();upStars();V.reset=false}else V.reset=true;refreshSet()}
   else if(a==='closeset'){closeOv();if(V.s==='find')newFind();else if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else draw()}
 });
