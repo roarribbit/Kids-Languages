@@ -513,7 +513,7 @@ const syncOn=()=>/^https:\/\/[^\s/]+\.(firebaseio\.com|firebasedatabase\.app)\/?
 const syncBase=()=>SY.url.trim().replace(/\/+$/,'')+'/families/'+encodeURIComponent(SY.code);
 let syncing=false,syncTimer=null;
 const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200)};
-const syncStat=()=>!SY.code?'Add a family code: tap Make a code on the first iPad, then type the same code on the other.':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
+const syncStat=()=>navigator.onLine===false?'📴 Offline. Stars are saved on this iPad and will sync when you’re back online.':!SY.code?'Add a family code: tap Make a code on the first iPad, then type the same code on the other.':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
 const showStat=()=>{const el=document.getElementById('systat');if(el)el.textContent=syncStat()};
 const num=(x,hi)=>{const v=Math.floor(Number(x));return Number.isFinite(v)?Math.max(0,Math.min(hi,v)):0};
 const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
@@ -528,7 +528,7 @@ const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
     else if(!sj||J.t>(Number(sj.t)||0))push.jar={base:J.base,goal:J.goal,t:J.t};
     if(Object.keys(push).length){const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok)throw new Error(w.status===401?'Database said no. Update the rules (new rules file).':'Error '+w.status)}
     SY.last=Date.now();SY.err='';if(changed){save();upStars();if(['who','book','home','jar','pet','play'].includes(V.s))draw()}
-  }catch(e){SY.err=e&&e.message&&!/fetch|network|load/i.test(e.message)?e.message:'Can’t reach the database. Sync only works from your GitHub link.'}
+  }catch(e){SY.err=e&&e.message&&!/fetch|network|load/i.test(e.message)?e.message:/github\.io$/.test(location.hostname)?'Can’t reach the database right now. Stars are saved and will sync later.':'Can’t reach the database. Sync only works from your GitHub link.'}
   syncing=false;saveSY();showStat()};
 setInterval(()=>{if(document.visibilityState!=='hidden')sync()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
@@ -756,6 +756,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 /* gear opens the grown-ups gate */
 let codeAsk=0;const confirmCode=()=>{if(Date.now()-codeAsk<4000)return true;codeAsk=Date.now();SY.err='Tap Make a code again to replace the current code. Other iPads will need the new one.';showStat();return false};
 draw();sync();
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+window.addEventListener('online',()=>{SY.err='';sync()});window.addEventListener('offline',showStat);
 }
 </script>
 </body>
