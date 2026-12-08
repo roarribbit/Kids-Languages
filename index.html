@@ -46,7 +46,7 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 <header class="top">
 <div class="logo"><span class="a">Chào!</span> <span class="b">안녕!</span></div>
 <button class="pill" id="me" data-a="who" aria-label="Switch kid"></button>
-<button class="pill" data-a="book" aria-label="Sticker book">⭐ <span id="stars">0</span></button>
+<button class="pill" data-a="play" aria-label="Stars to spend">⭐ <span id="stars">0</span></button>
 <button class="gear" id="gear" data-a="gear" aria-label="Settings for grown-ups">⚙️</button>
 </header>
 
@@ -70,6 +70,34 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 #me{font-size:17px}
 #me span:first-child{font-size:24px}
 @media(max-width:600px){#me .nm{display:none}}
+.gu{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#ffd23f;color:#1d2340;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #0002}
+.needs{background:#ffd23f;border-radius:32px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 7px 0 #c99a00;text-align:center}
+.needs .e{font-size:84px;line-height:1}.needs b{font-size:32px}.needs span:last-child{font-size:20px;font-weight:700}
+.fun{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;margin-top:16px;margin-bottom:14px}
+.fb{border-radius:26px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:19px;box-shadow:0 6px 0 #0003;color:var(--ink)}
+.fb .e{font-size:48px;line-height:1}.fb .jar{height:52px;width:auto}
+.ear.go{animation:talk .35s infinite alternate}
+.hunt .q{font-size:.7em}
+.petbox{background:radial-gradient(circle at 50% 75%,#fff 0 45%,#ffe9a8 46% 60%,transparent 61%);border-radius:40px;width:min(100%,380px);aspect-ratio:1.1;display:grid;place-items:center;position:relative}
+.petbox .acc{position:absolute;top:8%;font-size:56px}
+.pf{line-height:1;display:block}.bounce{animation:pop .45s}
+.grow{display:flex;gap:8px}.grow i{width:38px;height:12px;border-radius:6px;background:#fff9}.grow i.on{background:var(--vi)}
+.buy{min-height:64px;padding:8px 26px;border-radius:22px;background:var(--sun);font-weight:800;font-size:22px;box-shadow:0 6px 0 #c99a00}
+.buy.sm{min-height:52px;font-size:18px;padding:6px 18px}
+.buy:disabled{opacity:.45;box-shadow:none}
+.mypets{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:40px}.mypets span{position:relative}.mypets b{position:absolute;top:-14px;right:-6px;font-size:18px}
+.stage{position:relative;width:100%;max-width:820px;margin:0 auto;aspect-ratio:4/3;border-radius:28px;overflow:hidden;box-shadow:0 8px 0 #0002;touch-action:none}
+.gnd{position:absolute;left:-10%;right:-10%;bottom:-18%;height:48%;border-radius:50% 50% 0 0}
+.deco{position:absolute;font-size:clamp(34px,9vw,64px);transform:translate(-50%,-50%);opacity:.9;pointer-events:none}
+.tod{position:absolute;inset:0;pointer-events:none}
+.ps{position:absolute;transform:translate(-50%,-50%);font-size:clamp(34px,8vw,58px);line-height:1;cursor:grab;touch-action:none;z-index:2;filter:drop-shadow(0 3px 0 #0003)}
+.tray{display:flex;gap:10px;overflow-x:auto;padding:10px 4px 14px;scroll-snap-type:x proximity}
+.ti{flex:none;width:72px;background:none;scroll-snap-align:start}.ti .stk{font-size:36px}
+.jarmini{display:flex;align-items:center;gap:12px;margin:18px auto 0;background:#fff;border-radius:24px;padding:10px 20px;box-shadow:0 6px 0 #0002;font-size:18px;text-align:left}
+.bigjar{display:grid;place-items:center}.bigjar.full{animation:talk .6s infinite alternate}
+.reward{background:#fff;border-radius:22px;padding:14px 18px;text-align:center;font-size:19px;max-width:520px;box-shadow:0 5px 0 #0002}
+.reward small{display:block;font-size:17px;margin-top:4px}
+.jarmsg{font-weight:800;font-size:20px;background:#fff3c4;border-radius:14px;padding:8px}
 .homerow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
 .storybtn{background:var(--ink);color:#fff;border-radius:28px;min-height:96px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:800;font-size:26px;box-shadow:0 7px 0 #0005}
 .storybtn .e{font-size:56px}
@@ -229,6 +257,13 @@ const STORIES=[
 ['😴⭐','Ngủ ngon!','잘 자요!']]}
 ];
 const EM=['🦄','🐼','🦖','🐙','🦋','🐳','🦊','🐸','🐧','🦁','🐨','🐯','🐰','🐻','🐶','🐱','🐭','🐹','🐷','🐮','🐵','🐔','🐤','🦆','🦉','🐝','🐞','🐢','🐍','🦕','🐬','🐟','🐠','🦀','🦑','🦒','🦓','🐘','🦛','🦘','🦔','🦥','🦦','🦩','🦚','🦜','🐿️','🦌','🐴','🐑','🍦','🍩','🍭','🍪','🧁','🍓','🍉','🍌','🍎','🍇','🍒','🍑','🍍','🥝','🌽','🥕','🍕','🍔','🍟','🍙','🚀','🚂','🚒','🚓','🚌','🚜','🚁','⛵','🚲','🛸','🎈','🧸','🪁','🎨','🎸','🥁','⚽','🏀','🎠','🏰','🌈','🌻','🌸','🌵','🍄','⭐','🌙','☀️','❄️','👑'];
+const EMN='kỳ lân|유니콘;gấu trúc|판다;khủng long|공룡;bạch tuộc|문어;con bướm|나비;cá voi|고래;con cáo|여우;con ếch|개구리;chim cánh cụt|펭귄;sư tử|사자;gấu túi|코알라;con hổ|호랑이;con thỏ|토끼;con gấu|곰;con chó|강아지;con mèo|고양이;con chuột|쥐;chuột hamster|햄스터;con heo|돼지;con bò|소;con khỉ|원숭이;con gà|닭;gà con|병아리;con vịt|오리;con cú|부엉이;con ong|벌;bọ rùa|무당벌레;con rùa|거북이;con rắn|뱀;khủng long cổ dài|공룡;cá heo|돌고래;con cá|물고기;cá cảnh|열대어;con cua|게;con mực|오징어;hươu cao cổ|기린;ngựa vằn|얼룩말;con voi|코끼리;hà mã|하마;chuột túi|캥거루;con nhím|고슴도치;con lười|나무늘보;rái cá|수달;hồng hạc|홍학;con công|공작;con vẹt|앵무새;con sóc|다람쥐;con nai|사슴;con ngựa|말;con cừu|양;kem|아이스크림;bánh donut|도넛;kẹo mút|막대사탕;bánh quy|쿠키;bánh cupcake|컵케이크;dâu|딸기;dưa hấu|수박;chuối|바나나;táo|사과;nho|포도;anh đào|체리;đào|복숭아;thơm|파인애플;kiwi|키위;bắp|옥수수;cà rốt|당근;pizza|피자;hamburger|햄버거;khoai tây chiên|감자튀김;cơm nắm|주먹밥;tên lửa|로켓;xe lửa|기차;xe cứu hỏa|소방차;xe cảnh sát|경찰차;xe buýt|버스;máy cày|트랙터;trực thăng|헬리콥터;thuyền buồm|돛단배;xe đạp|자전거;đĩa bay|비행접시;bong bóng|풍선;gấu bông|곰인형;con diều|연;màu vẽ|물감;đàn ghi-ta|기타;cái trống|북;trái banh|축구공;bóng rổ|농구공;ngựa gỗ|회전목마;lâu đài|성;cầu vồng|무지개;hoa hướng dương|해바라기;hoa|꽃;xương rồng|선인장;cây nấm|버섯;ngôi sao|별;mặt trăng|달;mặt trời|해;bông tuyết|눈송이;vương miện|왕관'.split(';').map(x=>x.split('|'));
+const MOVES=[['🦘','Nhảy lên!','점프!'],['👏','Vỗ tay!','박수!'],['👃','Chạm mũi!','코 만져요!'],['🌀','Xoay vòng!','빙글빙글 돌아요!'],['🪑','Ngồi xuống!','앉아요!'],['🧍','Đứng lên!','일어나요!'],['🙆','Chạm đầu!','머리 만져요!'],['👋','Vẫy tay!','손 흔들어요!'],['🦶','Dậm chân!','발 굴러요!'],['🙌','Giơ tay lên!','손 들어요!']];
+const HOMEFIND=[['🍎','trái táo','사과'],['🍌','trái chuối','바나나'],['👟','giày','신발'],['📚','sách','책'],['⚽','trái banh','공'],['🥄','cái muỗng','숟가락'],['🧦','vớ','양말'],['🪥','bàn chải đánh răng','칫솔'],['🧸','gấu bông','곰인형'],['🥤','cái ly','컵'],['🧢','cái nón','모자'],['🚗','xe hơi','자동차'],['🖍️','bút màu','크레파스']];
+const PETS=[{n:'Chick',vi:'Gà con',ko:'병아리',f:['🥚','🐣','🐥','🐤','🐔']},{n:'Dragon',vi:'Rồng',ko:'용',f:['🥚','🦎','🐊','🐉','🐲']},{n:'Bunny',vi:'Thỏ',ko:'토끼',f:['🥚','🐰','🐰','🐇','🐇']},{n:'Tiger',vi:'Hổ',ko:'호랑이',f:['🥚','🐱','🐯','🐯','🐅']},{n:'Turtle',vi:'Rùa',ko:'거북이',f:['🥚','🐢','🐢','🐢','🐢']},{n:'Unicorn',vi:'Kỳ lân',ko:'유니콘',f:['🥚','🐴','🐴','🦄','🦄']},{n:'Penguin',vi:'Chim cánh cụt',ko:'펭귄',f:['🥚','🐧','🐧','🐧','🐧']},{n:'Dino',vi:'Khủng long',ko:'공룡',f:['🥚','🦎','🦕','🦕','🦖']}];
+const FEED=[5,10,15,20],NEWPET=25,PAGECOST=10,MAXPAGES=200,PERPAGE=50;
+const THEMES=[{n:'Farm',vi:'Nông trại',ko:'농장',sky:['#8fd3ff','#dff5ff'],gr:'#7cc45a',d:['🏡','🌳','🌻','🚜']},{n:'Ocean',vi:'Biển',ko:'바다',sky:['#4fb3ff','#1f6fd1'],gr:'#f2d49b',d:['🪸','🐚','🌊','🪨']},{n:'Space',vi:'Vũ trụ',ko:'우주',sky:['#0b1033','#3a2a7a'],gr:'#8c86b8',d:['🪐','🌍','✨','☄️']},{n:'Jungle',vi:'Rừng',ko:'정글',sky:['#9be7b0','#2f9e5b'],gr:'#3f7f2f',d:['🌴','🌿','🍃','🌺']},{n:'Beach',vi:'Bãi biển',ko:'해변',sky:['#7fd6ff','#bff0ff'],gr:'#ffe2a1',d:['🏖️','🌴','🐚','⛱️']},{n:'Snow',vi:'Tuyết',ko:'눈',sky:['#cfe8ff','#ffffff'],gr:'#f4f9ff',d:['⛄','🌲','❄️','🏔️']},{n:'City',vi:'Thành phố',ko:'도시',sky:['#ffd9a8','#9ad1ff'],gr:'#9aa3ad',d:['🏙️','🏢','🚦','🌉']},{n:'Castle',vi:'Lâu đài',ko:'성',sky:['#d9c8ff','#ffe9f6'],gr:'#9bd77f',d:['🏰','🚩','🌈','🌷']},{n:'Candy',vi:'Kẹo',ko:'사탕 나라',sky:['#ffc6e6','#fff0b3'],gr:'#ff9ccf',d:['🍬','🍭','🧁','🍫']},{n:'Garden',vi:'Khu vườn',ko:'정원',sky:['#bfefff','#fffbe0'],gr:'#86d45d',d:['🌷','🌼','🐌','🪴']},{n:'Desert',vi:'Sa mạc',ko:'사막',sky:['#ffcf8a','#fff3d6'],gr:'#e9b86b',d:['🌵','🐪','🏜️','☀️']},{n:'Sky',vi:'Bầu trời',ko:'하늘',sky:['#6ec3ff','#e6f7ff'],gr:'#ffffff',d:['☁️','🎈','🌈','🪁']}];
+const TOD=[['',''],['Sunset','rgba(255,120,60,.22)'],['Night','rgba(10,20,70,.45)'],['Spring','rgba(255,170,220,.15)'],['Rainy','rgba(80,100,130,.25)']];
 const SCOL=['#fff4c2','#ffd6e7','#d6f5ff','#dcffd6','#eadcff','#ffe2c7','#c7fff1','#ffd0d0','#f2f2f2','#e0ecff'];
 const RING=['#ffd23f','#ff4f9a','#13a463','#1e6fff','#ff7417','#a46bff','#00b8d9','#b8b8b8','#8b5a2b','#222'];
 const MAXSTK=10000,PER=3,BOOKPG=48;
@@ -241,7 +276,9 @@ const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8,ea
 const AVS=['🦄','🦖','🐼','🐯','🐢','🦊','🐸','🐧','🦁','🐙'];
 let P={cur:'',k:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem('chao-annyeong-kids')||'{}'))}catch(e){}
-KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
+const newJar=!P.jar;P.jar=Object.assign({base:0,goal:30,t:0},P.jar||{});
+KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,spent:0,ws:{},pets:[{sp:0,st:0}],pages:1,pl:{},lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
+if(newJar){P.jar.base=KIDS.reduce((a,k)=>a+P.k[k.id].stars,0);P.jar.t=Date.now()}
 let S=P.k[P.cur]||P.k.lillian;
 const save=()=>{try{localStorage.setItem('chao-annyeong-kids',JSON.stringify(P))}catch(e){}};
 const kid=()=>KIDS.find(k=>k.id===P.cur);
@@ -286,8 +323,8 @@ const confetti=n=>{const cs=['#ff4f9a','#ffd23f','#13a463','#ff7417','#1e6fff','
 /* ---------- screens ---------- */
 const bar=(back)=>{const c=CATS[V.c];return `<div class="bar"><button class="back" data-a="${back}" aria-label="Back">◀</button><div class="ttl">${c.e} ${c.n}<small>${c.vi} · ${c.ko}</small></div></div>`};
 
-const who=()=>{const top=Math.max(...KIDS.map(k=>P.k[k.id].stars));const lead=KIDS.filter(k=>P.k[k.id].stars===top).length===1&&top>0;return `<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}">${lead&&P.k[k.id].stars===top?'<span class="crown">👑</span>':''}<span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>⭐ ${P.k[k.id].stars} · 🏷️ ${haveStk(P.k[k.id])}</small></button>`).join('')}</div>`};
-const home=()=>`<div class="homerow"><button class="storybtn" data-a="stories"><span class="e">📖</span>Stories · Truyện · 이야기</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${c.vi} · ${c.ko}</small></button>`).join('')}</div>`;
+const who=()=>{const top=Math.max(...KIDS.map(k=>P.k[k.id].stars));const lead=KIDS.filter(k=>P.k[k.id].stars===top).length===1&&top>0;return `<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}">${lead&&P.k[k.id].stars===top?'<span class="crown">👑</span>':''}<span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>⭐ ${P.k[k.id].stars} · 🏷️ ${haveStk(P.k[k.id])}</small></button>`).join('')}</div>${jarMini()}`};
+const home=()=>`<div class="fun"><button class="fb" style="background:#1d2340;color:#fff" data-a="stories"><span class="e">📖</span>Stories</button><button class="fb" style="background:#ff7417;color:#fff" data-a="moves"><span class="e">🦘</span>Move!</button><button class="fb" style="background:#13a463;color:#fff;position:relative" data-a="hunt"><span class="gu">👨‍👩‍👧 Needs grown-up</span><span class="e">🔎</span>Find at home</button><button class="fb" style="background:#fff" data-a="pet"><span class="e">${petFace(S.pets[S.pets.length-1])}</span>My pet</button><button class="fb" style="background:#fff" data-a="play"><span class="e">🎨</span>Stickers</button><button class="fb" style="background:#fff" data-a="jar">${jarSvg(64)}Family jar</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${c.vi} · ${c.ko}</small></button>`).join('')}</div>`;
 
 const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
 <button class="mode" data-a="look"><span class="e">👀</span>Look</button>
@@ -303,9 +340,17 @@ const look=()=>{const c=CATS[V.c],w=c.w[V.i];return bar('cat')+`<div class="look
 
 const sayWord=w=>say(langs().map(l=>[l,word(w,l)]));
 
+/* practice memory: weak words come back more often */
+const wk=(c,i)=>c+':'+i;
+const boxOf=(c,i)=>{const b=S.ws[wk(c,i)];return b===undefined?1:b};
+const learn=(c,i,ok)=>{const b=boxOf(c,i);S.ws[wk(c,i)]=ok?Math.min(4,b+1):0;save()};
+const WEIGHT=[6,4,3,2,1];
+const pickWords=(c,n)=>{const pool=CATS[c].w.map((_,i)=>i),out=[];while(out.length<n&&pool.length){let tot=0;const ws=pool.map(i=>{const w=WEIGHT[boxOf(c,i)];tot+=w;return w});let r=Math.random()*tot,j=0;while(j<ws.length-1&&(r-=ws[j])>0)j++;out.push(pool.splice(j,1)[0])}return out};
+const weakList=K=>Object.entries(K.ws||{}).filter(([k,b])=>b===0).map(([k])=>{const [c,i]=k.split(':').map(Number);return CATS[c]&&CATS[c].w[i]}).filter(Boolean).slice(0,12);
+
 /* find it: listen first, stars only for first-try right answers, graded at the end */
 const markReady=()=>{const o=document.querySelector('.opts');if(o)o.classList.remove('wait')};
-const newFind=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0,tries:0,busy:false,ready:false,res:[]};nextQ()};
+const newFind=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:pickWords(V.c,6),k:0,tries:0,busy:false,ready:false,res:[]};nextQ()};
 const nextQ=()=>{const g=V.g,c=CATS[V.c],t=g.order[g.k];const others=shuf(c.w.map((_,i)=>i).filter(i=>i!==t)).slice(0,S.ch-1);g.t=t;g.opts=shuf([t,...others]);g.l=pick(langs());g.tries=0;g.busy=false;g.ready=false;draw();const my=tok;sayQ(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})};
 const sayQ=done=>{const g=V.g;say([[g.l,word(CATS[V.c].w[g.t],g.l)]],done)};
 const dots=g=>`<div class="prog">${g.order.map((_,i)=>`<i class="${g.res[i]===true?'on':g.res[i]===false?'miss':''}"></i>`).join('')}</div>`;
@@ -313,7 +358,7 @@ const find=()=>{const g=V.g,c=CATS[V.c];return bar('cat')+`<div class="prompt"><
 <div class="opts c${S.ch===3?3:2} ${g.ready?'':'wait'}">${g.opts.map(i=>`<button class="opt" data-a="pick" data-v="${i}">${pic(c.w[i])}</button>`).join('')}</div>`};
 const wrongTap=(btn,g,again)=>{g.tries++;g.ready=false;const o=document.querySelector('.opts');if(o)o.classList.add('wait');btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');boo();const my=tok;setTimeout(()=>{if(my===tok)again(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})},700)};
 const pickFind=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
-  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;btn.classList.add('yes');yay();if(g.tries===0)confetti(14);
+  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;learn(V.c,g.t,g.tries===0);btn.classList.add('yes');yay();if(g.tries===0)confetti(14);
     say([[g.l,g.tries===0?PRAISE[g.l]:word(CATS[V.c].w[g.t],g.l)]]);const my=tok;
     setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length)finishFind();else nextQ()},1700);
   }else wrongTap(btn,g,sayQ)};
@@ -322,7 +367,7 @@ const finishFind=()=>{const g=V.g,total=g.order.length,right=g.res.filter(Boolea
   award(earned);celebrate({earned,max,line:`${right} of ${total} right on the first try`})};
 
 /* match: stars for remembering, not for flipping everything */
-const newMatch=()=>{const c=CATS[V.c];V.startStars=S.stars;const n=Math.min(c.w.length,S.ch+1);const ids=shuf(c.w.map((_,i)=>i)).slice(0,n);const L=langs();
+const newMatch=()=>{const c=CATS[V.c];V.startStars=S.stars;const n=Math.min(c.w.length,S.ch+1);const ids=pickWords(V.c,n);const L=langs();
   const cards=[];ids.forEach(i=>{cards.push({w:i,l:L[0]});cards.push({w:i,l:L[L.length-1]})});
   V.g={cards:shuf(cards),up:[],done:new Set(),lock:false,moves:0};draw()};
 const match=()=>{const g=V.g,c=CATS[V.c];const cols=g.cards.length===8?'g4':'';return bar('cat')+`<div class="grid ${cols}">${g.cards.map((k,j)=>{const up=g.up.includes(j),dn=g.done.has(j);return `<button class="mc ${up?'up':''} ${dn?'done':''}" data-a="flip" data-v="${j}" aria-label="Card">${up||dn?pic(c.w[k.w])+`<span class="tag">${M[k.l]}</span>`:'<span class="q">?</span>'}</button>`}).join('')}</div>`};
@@ -353,7 +398,7 @@ let tok=0;
 const MIC={rec:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),asr:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
 const TRY='Try again! · Thử lại nha! · 다시 해 봐요!';
 const useMic=()=>!V.noMic&&((S.mic==='rec'&&MIC.rec)||(S.mic==='asr'&&MIC.asr));
-const newEcho=()=>{V.noMic=false;const c=CATS[V.c];V.startStars=S.stars;V.g={order:shuf(c.w.map((_,i)=>i)).slice(0,6),k:0};echoQ()};
+const newEcho=()=>{V.noMic=false;const c=CATS[V.c];V.startStars=S.stars;V.g={order:pickWords(V.c,6),k:0};echoQ()};
 const curW=()=>CATS[V.c].w[V.g.order[V.g.k]];
 const echoQ=()=>{const g=V.g,w=curW();g.l=pick(langs());g.ph='listen';g.msg='';g.clip=null;g.heard='';draw();const my=++tok;
   say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;
@@ -387,7 +432,7 @@ const startAsr=()=>{const g=V.g,w=curW(),my=tok;const miss=()=>{g.msg=TRY;g.ph='
   g.asrNow=true;r.lang=g.l==='vi'?'vi-VN':'ko-KR';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;let got=false;
   g.ph='rec';draw();
   r.onresult=e=>{got=true;if(my!==tok)return;const alts=[...e.results[0]].map(a=>a.transcript);g.heard=alts[0]||'';
-    if(heard(alts,word(w,g.l),g.l))echoOk(true);else miss()};
+    const ok=heard(alts,word(w,g.l),g.l);learn(V.c,g.order[g.k],ok);if(ok)echoOk(true);else miss()};
   r.onerror=e=>{got=true;if(my!==tok)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')micFail(e.error);else miss()};
   r.onend=()=>{if(!got&&my===tok){got=true;miss()}};
   try{r.start()}catch(e){micFail(e)}
@@ -420,13 +465,18 @@ const book=()=>{const have=haveStk(S),pages=Math.ceil(MAXSTK/BOOKPG);if(V.bp<0)V
 <div class="nav" style="justify-content:center;margin-top:16px"><button data-a="bpg" data-v="-1" aria-label="Previous page" ${p===0?'style="visibility:hidden"':''}>◀</button><span>Page ${p+1} / ${pages}</span><button data-a="bpg" data-v="1" aria-label="Next page" ${p>=pages-1?'style="visibility:hidden"':''}>▶</button></div>`};
 
 /* stars */
+const wallet=K=>Math.max(0,(K||S).stars-((K||S).spent||0));
+const jarFill=()=>Math.max(0,KIDS.reduce((a,k)=>a+P.k[k.id].stars,0)-P.jar.base);
+const jarFull=()=>jarFill()>=P.jar.goal;
 const award=n=>{if(!(n>0))return;S.stars+=n;S.t=Date.now();save();upStars();queueSync()};
+const spend=n=>{if(wallet()<n)return false;S.spent=(S.spent||0)+n;S.t=Date.now();save();upStars();queueSync();return true};
 
 /* celebrate: shows the stars earned and why */
 const celebrate=(r={earned:0,max:0,line:''})=>{const before=Math.min(MAXSTK,Math.floor(V.startStars/PER)),now=haveStk(S);const nNew=now-before;const good=r.earned>0||r.max===0;
   if(r.earned>0){confetti(60);yay()}else tone([523,659]);
   const starsRow=r.max>0?`<div class="rstars">${'⭐'.repeat(r.earned)}${'<span class="dim">⭐</span>'.repeat(r.max-r.earned)}</div>`:'';
   const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">${r.earned>0?'🎉':'💪'}</div><h2>${r.earned>0?`Giỏi quá, ${kid().name}! 최고!`:r.max>0?'Good try! · Cố lên! · 힘내요!':'All done! · Xong rồi! · 끝!'}</h2>${starsRow}<p class="rline">${r.line||''}</p>${r.earned===0&&r.max>0?'<p class="rline">Listen first, then tap. Stars are for right answers!</p>':''}${nNew>0?`${stk(now-1)}<p style="margin:0;font-weight:800">${nNew>1?nNew+' new stickers!':'New sticker!'}</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
+  const jl=jarFull()&&P.jarSeen!==P.jar.base;if(jl){P.jarSeen=P.jar.base;save();ov.querySelector('.row').insertAdjacentHTML('beforebegin','<p class="jarmsg">🫙 The family jar is full! Piggyback time! 🐷</p>')}
   document.body.appendChild(ov);say(r.earned>0||r.max===0?langs().map(l=>[l,PRAISE[l]]):[['vi','Cố lên!'],['ko','힘내요!']])};
 
 /* sync between devices (Firebase Realtime Database, REST, no SDK) */
@@ -436,28 +486,33 @@ const saveSY=()=>{try{localStorage.setItem('chao-annyeong-sync',JSON.stringify(S
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=new Uint32Array(20);crypto.getRandomValues(b);return [...b].map(x=>a[x%a.length]).join('').replace(/(.{5})(?!$)/g,'$1-')};
 const syncOn=()=>/^https:\/\/[^\s/]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/.test(SY.url.trim())&&SY.code.length>=16;
-const syncBase=()=>SY.url.trim().replace(/\/+$/,'')+'/families/'+encodeURIComponent(SY.code)+'/kids';
+const syncBase=()=>SY.url.trim().replace(/\/+$/,'')+'/families/'+encodeURIComponent(SY.code);
 let syncing=false,syncTimer=null;
 const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200)};
 const syncStat=()=>!SY.url&&!SY.code?'Not set up':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
 const showStat=()=>{const el=document.getElementById('systat');if(el)el.textContent=syncStat()};
+const num=(x,hi)=>{const v=Math.floor(Number(x));return Number.isFinite(v)?Math.max(0,Math.min(hi,v)):0};
 const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
   try{const r=await fetch(syncBase()+'.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Database said no. Check the rules.':'Error '+r.status);
-    const srv=(await r.json())||{};const push={};let changed=false;
+    const all=(await r.json())||{},srv=all.kids||{};const push={};let changed=false;
     for(const k of KIDS){const l=P.k[k.id],s=srv[k.id];const lt=Number(l.t)||0;
-      const st=s&&typeof s==='object'&&Number.isFinite(Number(s.stars))?{stars:Math.max(0,Math.min(100000,Math.floor(Number(s.stars)))),t:Number(s.t)||0}:null;
-      if(st&&(st.t>lt||(st.t===lt&&st.stars>l.stars))){if(l.stars!==st.stars||l.t!==st.t){l.stars=st.stars;l.t=st.t;changed=true}}
-      else if(!st||lt>st.t||l.stars>st.stars)push[k.id]={stars:l.stars,t:lt}}
-    if(Object.keys(push).length){const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok)throw new Error(w.status===401?'Database said no. Check the rules.':'Error '+w.status)}
-    SY.last=Date.now();SY.err='';if(changed){save();upStars();if(V.s==='who'||V.s==='book')draw()}
+      const st=s&&typeof s==='object'&&Number.isFinite(Number(s.stars))?{stars:num(s.stars,100000),spent:num(s.spent,100000),t:Number(s.t)||0}:null;
+      if(st&&(st.t>lt||(st.t===lt&&st.stars>l.stars))){if(l.stars!==st.stars||l.t!==st.t||(l.spent||0)!==st.spent){l.stars=st.stars;l.spent=st.spent;l.t=st.t;changed=true}}
+      else if(!st||lt>st.t||l.stars>st.stars)push['kids/'+k.id]={stars:l.stars,spent:l.spent||0,t:lt}}
+    const sj=all.jar,J=P.jar;
+    if(sj&&typeof sj==='object'&&(Number(sj.t)||0)>J.t){J.base=num(sj.base,10000000);J.goal=num(sj.goal,1000)||30;J.t=Number(sj.t)||0;changed=true}
+    else if(!sj||J.t>(Number(sj.t)||0))push.jar={base:J.base,goal:J.goal,t:J.t};
+    if(Object.keys(push).length){const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok)throw new Error(w.status===401?'Database said no. Update the rules (new rules file).':'Error '+w.status)}
+    SY.last=Date.now();SY.err='';if(changed){save();upStars();if(['who','book','home','jar','pet','play'].includes(V.s))draw()}
   }catch(e){SY.err=e&&e.message&&!/fetch|network|load/i.test(e.message)?e.message:'Can’t reach the database. Sync only works from your GitHub link.'}
   syncing=false;saveSY();showStat()};
 setInterval(()=>{if(document.visibilityState!=='hidden')sync()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 
 /* parent gate: a sum a 4-year-old can't do */
-const openGate=()=>{closeOv();const a=3+Math.floor(Math.random()*7),b=3+Math.floor(Math.random()*7),ans=a+b;const opts=new Set([ans]);while(opts.size<4)opts.add(ans+pick([-3,-2,-1,1,2,3,10]));
-  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="set gate" role="dialog" aria-label="Grown-ups only"><h2>Grown-ups only</h2><p style="margin:0 0 12px">What is ${a} + ${b}?</p><div class="seg">${shuf([...opts]).map(n=>`<button data-a="gate" data-v="${n===ans?1:0}">${n}</button>`).join('')}</div><button class="close" data-a="closeset" style="background:#888">Cancel</button></div>`;document.body.appendChild(ov)};
+let gateDo=null;
+const openGate=(then,q)=>{gateDo=then||openSet;closeOv();const a=3+Math.floor(Math.random()*7),b=3+Math.floor(Math.random()*7),ans=a+b;const opts=new Set([ans]);while(opts.size<4)opts.add(ans+pick([-3,-2,-1,1,2,3,10]));
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="set gate" role="dialog" aria-label="Grown-ups only"><h2>Grown-ups only</h2>${q?`<p style="margin:0 0 6px">${q}</p>`:''}<p style="margin:0 0 12px">What is ${a} + ${b}?</p><div class="seg">${shuf([...opts]).map(n=>`<button data-a="gate" data-v="${n===ans?1:0}">${n}</button>`).join('')}</div><button class="close" data-a="closeset" style="background:#888">Cancel</button></div>`;document.body.appendChild(ov)};
 
 /* settings (per kid, plus device sync) */
 const seg=(k,opts)=>{const K=P.k[V.ek];return `<div class="seg">${opts.map(([v,t])=>`<button class="${K[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`};
@@ -467,10 +522,12 @@ const settings=()=>{const K=P.k[V.ek],kn=KIDS.find(k=>k.id===V.ek).name;const vs
 <h3>Languages</h3>${seg('lang',[['mix','Both mixed 🐢🐯'],['vi','Vietnamese only 🐢'],['ko','Korean only 🐯']])}
 <h3>Pictures in "Find it"</h3>${seg('ch',[[2,'2 (toddler)'],[3,'3'],[4,'4 (big kid)']])}
 <h3>Talking speed</h3>${seg('rate',[[0.6,'Slow'],[0.8,'Gentle'],[1,'Normal']])}
+<h3>Family star jar</h3><p class="hint" style="margin-top:0">Both kids' stars fill it. When it's full: a 5-minute piggyback ride for each kid.</p><div class="seg">${[20,30,50,100].map(n=>`<button class="${P.jar.goal===n?'on':''}" data-a="jargoal" data-v="${n}">${n} ⭐</button>`).join('')}</div>
+<h3>${kn} needs practice on</h3><p class="hint" style="margin-top:0;font-size:24px">${weakList(K).map(w=>pic(w).replace('class="emo"','class="emo" style="display:inline-block"')).join(' ')||'<span style="font-size:15px">Nothing yet. Missed words show up here and come back more often in games.</span>'}</p>
 <h3>Scoring</h3>${seg('easy',[[false,'Normal'],[true,'Easy (little kids)']])}<p class="hint">${K.easy?'Find it: 4 of 6 right earns a star, 5 earns 2, 6 earns 3. Match: more tries allowed.':'Find it with 2 pictures needs 5 of 6 right for a star, because guessing gets half right.'}</p>
 <h3>Show written words</h3>${seg('text',[[true,'On'],[false,'Off']])}
 <h3>Say it back: microphone</h3>${seg('mic',[['tap','No mic (tap ✅)'],['rec','🎤 Record & play back'],['asr','🤖 Auto-check']])}<p class="hint">${K.mic==='asr'&&MIC.rec?'Auto-check: say it once to hear yourself, then once more for the star. ':''}${!MIC.rec&&K.mic==='rec'?'⚠️ This browser can’t record. ':''}${!MIC.asr&&K.mic==='asr'?'⚠️ This browser has no speech recognition. ':''}${K.mic==='asr'?'Gives a star when the phone hears the word. iPad needs Siri or Dictation on, and the clip goes to Apple to be recognized.':'Practice only, no stars. Only Auto-check gives stars here, because the app can’t judge on its own.'} The mic is blocked inside the Claude app.</p>
-<h3>${kn}'s stars: ${K.stars} (${haveStk(K)} stickers)</h3><div class="seg"><button data-a="reset">${V.reset?'Tap again to reset '+kn+' to 0':'Reset '+kn+'’s stars'}</button></div>
+<h3>${kn}'s stars: ${K.stars} earned, ${wallet(K)} to spend (${haveStk(K)} stickers)</h3><div class="seg"><button data-a="reset">${V.reset?'Tap again to reset '+kn+' to 0':'Reset '+kn+'’s stars'}</button></div>
 <h3>Sync stars between iPads</h3>
 <label class="lab" for="syurl">Database URL</label><input id="syurl" class="inp" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….firebaseio.com" value="${esc(SY.url)}">
 <label class="lab" for="sycode">Family code (same on every iPad)</label><input id="sycode" class="inp" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tap Make a code on the first iPad" value="${esc(SY.code)}">
@@ -484,9 +541,80 @@ const refreshSet=()=>{const o=document.getElementById('setov');if(o){const sc=o.
 const closeOv=()=>document.querySelectorAll('.ov').forEach(o=>o.remove());
 document.addEventListener('input',e=>{if(e.target.id==='syurl'){SY.url=e.target.value.trim();SY.err='';SY.last=0;saveSY();showStat()}else if(e.target.id==='sycode'){SY.code=e.target.value.trim();SY.err='';SY.last=0;saveSY();showStat()}});
 
+/* move! : hear the action, do it, then show which one you did */
+const newMoves=()=>{V.startStars=S.stars;V.g={order:shuf(MOVES.map((_,i)=>i)).slice(0,6),k:0,res:[],ph:'hear',tries:0,ready:false,busy:false};moveQ()};
+const moveQ=()=>{const g=V.g;g.l=pick(langs());g.ph='hear';g.tries=0;g.busy=false;g.ready=false;g.t=g.order[g.k];draw();const my=tok;
+  say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]],()=>{if(my!==tok)return;g.ph='do';draw();setTimeout(()=>{if(my!==tok)return;g.ph='pick';const o=shuf(MOVES.map((_,i)=>i).filter(i=>i!==g.t)).slice(0,2);g.opts=shuf([g.t,...o]);g.ready=true;draw()},4000)})};
+const moves=()=>{const g=V.g,m=MOVES[g.t];const head=`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">🦘 Move!<small>Vận động · 움직여요</small></div></div><div class="prompt"><button class="mascot ${g.l}" data-a="mreplay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button>${dots(g)}</div>`;
+  if(g.ph==='hear')return head+`<div class="look"><div class="ear ${g.l}"><span class="e">👂</span>Listen! · Nghe nè! · 잘 들어요!</div></div>`;
+  if(g.ph==='do')return head+`<div class="look"><div class="ear ${g.l} go"><span class="e">💃</span>Do it now! · Làm đi! · 해 봐요!</div></div>`;
+  return head+`<p class="note">What did you do? · Con làm gì? · 뭐 했어요?</p><div class="opts c3">${g.opts.map(i=>`<button class="opt" data-a="mpick" data-v="${i}"><span class="emo">${MOVES[i][0]}</span></button>`).join('')}</div>`};
+const pickMove=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
+  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;btn.classList.add('yes');yay();say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]]);const my=tok;setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length){const right=g.res.filter(Boolean).length,miss=g.order.length-right,earned=miss===0?3:miss===1?2:miss===2?1:0;award(earned);celebrate({earned,max:3,line:`${right} of ${g.order.length} moves right`})}else moveQ()},1600)}
+  else wrongTap(btn,g,done=>say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]],done))};
+
+/* find at home: go fetch real things; a grown-up confirms how many */
+const newHunt=()=>{V.startStars=S.stars;V.g={items:shuf(HOMEFIND.map((_,i)=>i)).slice(0,3),k:0,shown:false,hints:0};huntQ()};
+const huntQ=()=>{const g=V.g;g.l=pick(langs());g.shown=false;draw();sayHunt()};
+const sayHunt=()=>{const g=V.g,it=HOMEFIND[g.items[g.k]];say(g.l==='vi'?[['vi','Đi tìm '+it[1]+'!']]:[['ko',it[2]+' 찾아 와요!']])};
+const hunt=()=>{const g=V.g,it=HOMEFIND[g.items[g.k]];return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">🔎 Find at home<small>Đi tìm · 찾아 와요 · ${g.k+1} / ${g.items.length}</small></div></div>
+<div class="prompt"><button class="mascot ${g.l}" data-a="hreplay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button></div>
+<div class="look"><div class="big hunt">${g.shown?`<span class="emo">${it[0]}</span>`:'<span class="q">❓</span>'}</div>
+${g.shown?`${S.text?`<div class="bub ${g.l}" style="justify-content:center"><span class="m">${M[g.l]}</span><span class="w">${g.l==='vi'?it[1]:it[2]}</span></div>`:''}<button class="close" style="max-width:360px" data-a="hnext">${g.k+1<g.items.length?'Next ▶':'Done ✔'}</button>`:`<div class="chk"><button class="rp" data-a="hhint" aria-label="Show a hint">💡</button><button class="ok" data-a="hfound" aria-label="I found it">🙋</button></div>`}</div>`};
+const huntDone=()=>{const g=V.g,n=g.items.length;openGate(()=>{const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="set gate"><h2>How many did they really find?</h2><p class="hint">One star for each thing they brought back.</p><div class="seg">${Array.from({length:n+1},(_,i)=>`<button data-a="hcount" data-v="${i}">${i}</button>`).join('')}</div></div>`;document.body.appendChild(ov)},'Find at home is finished.')};
+
+const huntIntro=()=>`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">🔎 Find at home<small>Đi tìm · 찾아 와요</small></div></div>
+<div class="look"><div class="needs"><span class="e">👨‍👩‍👧</span><b>Needs a grown-up!</b><span>Gọi ba mẹ nha! · 엄마 아빠 불러요!</span></div>
+<p class="rline" style="text-align:center;max-width:520px">Grown-ups: your kid fetches 3 real things around the house. At the end you'll answer a quick sum and tap how many they really found. That's how they get stars.</p>
+<button class="buy" data-a="huntgo">Grown-up is here! Start ▶</button></div>`;
+
+/* pet that grows */
+const petFace=p=>PETS[p.sp%PETS.length].f[p.st];
+const pet=()=>{const p=S.pets[S.pets.length-1],sp=PETS[p.sp%PETS.length],max=p.st>=FEED.length,cost=max?NEWPET:FEED[p.st],w=wallet();
+  return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${kid().name}'s ${sp.n}<small>${sp.vi} · ${sp.ko}</small></div></div>
+<div class="look"><button class="petbox" data-a="pettap" aria-label="Pet"><span class="acc">${max?'👑':p.st===3?'🎀':''}</span><span class="pf" style="font-size:${[90,110,140,170,200][p.st]}px">${petFace(p)}</span></button>
+<div class="grow">${FEED.map((_,i)=>`<i class="${i<p.st?'on':''}"></i>`).join('')}</div>
+${max?`<p class="note">All grown up! 👑</p><button class="buy" data-a="newpet" ${w<cost?'disabled':''}>🥚 New egg · ⭐ ${cost}</button>`:`<button class="buy" data-a="feed" ${w<cost?'disabled':''}>🍎 Feed · ⭐ ${cost}</button>`}
+<p class="hint" style="text-align:center">${w<cost?`⭐ ${cost-w} more stars needed`:'You have ⭐ '+w}</p>
+${S.pets.length>1?`<div class="mypets">${S.pets.slice(0,-1).map(q=>`<span>${petFace(q)}<b>👑</b></span>`).join('')}</div>`:''}</div>`};
+const petTalk=()=>{const p=S.pets[S.pets.length-1],sp=PETS[p.sp%PETS.length];say(langs().map(l=>[l,l==='vi'?sp.vi+'!':sp.ko+'!']))};
+
+/* sticker playground: themed pages, bought with stars */
+const pgTheme=i=>({...THEMES[i%THEMES.length],tod:TOD[Math.floor(i/THEMES.length)%TOD.length],v:Math.floor(i/THEMES.length)+1});
+const placed=()=>{const set=new Set();for(const k in S.pl)for(const q of S.pl[k])set.add(q[0]);return set};
+const play=()=>{const pg=Math.min(V.pg||0,S.pages-1);V.pg=pg;const th=pgTheme(pg),items=S.pl[pg]||[],have=haveStk(S),used=placed();const tray=[];for(let i=have-1;i>=0&&tray.length<60;i--)if(!used.has(i))tray.push(i);
+  const free=have-used.size,last=pg===S.pages-1,canBuy=S.pages<MAXPAGES,w=wallet();
+  return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${th.n}${th.v>1?' '+th.v:''}<small>${th.vi} · ${th.ko} · page ${pg+1} of ${S.pages}</small></div></div>
+<div class="stage" id="stage" style="background:linear-gradient(${th.sky[0]},${th.sky[1]})"><div class="gnd" style="background:${th.gr}"></div>${th.d.map((d,i)=>`<span class="deco" style="left:${[12,78,40,62][i]}%;top:${[58,52,18,70][i]}%">${d}</span>`).join('')}${th.tod[1]?`<div class="tod" style="background:${th.tod[1]}"></div>`:''}
+${items.map((q,j)=>`<span class="ps" data-j="${j}" style="left:${q[1]}%;top:${q[2]}%">${EM[q[0]%100]}</span>`).join('')}</div>
+<p class="hint" style="text-align:center">Tap a sticker to hear it. Drag it to move. Drag it off the bottom to put it back.</p>
+<div class="tray">${tray.map(i=>`<button class="ti" data-a="place" data-v="${i}">${stk(i)}</button>`).join('')||`<span class="hint">No free stickers. Earn ⭐ to get more!</span>`}</div>
+${free>tray.length?`<p class="hint">+${free-tray.length} more stickers</p>`:''}
+<div class="nav" style="justify-content:center;margin-top:12px"><button data-a="ppg" data-v="-1" aria-label="Previous page" ${pg===0?'style="visibility:hidden"':''}>◀</button>${last&&canBuy?`<button class="buy sm" data-a="buypage" ${w<PAGECOST?'disabled':''}>📄 New page · ⭐ ${PAGECOST}</button>`:''}<button data-a="ppg" data-v="1" aria-label="Next page" ${last?'style="visibility:hidden"':''}>▶</button></div>
+<p style="text-align:center"><button class="buy sm" style="background:#fff" data-a="book">📒 All my stickers (${have})</button></p>`};
+const stName=id=>EMN[id%100];
+let drag=null;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.ps');if(!el||V.s!=='play')return;e.preventDefault();const st=document.getElementById('stage').getBoundingClientRect();drag={el,j:+el.dataset.j,st,x0:e.clientX,y0:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const d=drag;if(Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0)>6)d.moved=true;if(!d.moved)return;const x=(e.clientX-d.st.left)/d.st.width*100,y=(e.clientY-d.st.top)/d.st.height*100;d.el.style.left=Math.max(2,Math.min(98,x))+'%';d.el.style.top=Math.min(115,Math.max(2,y))+'%';d.x=x;d.y=y});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const arr=S.pl[V.pg]||[];const q=arr[d.j];if(!q)return;
+  if(!d.moved){d.el.classList.remove('bounce');void d.el.offsetWidth;d.el.classList.add('bounce');const n=stName(q[0]);say(langs().map(l=>[l,l==='vi'?n[0]:n[1]]));return}
+  if(d.y>100){arr.splice(d.j,1);tone([660,440]);save();draw();return}
+  q[1]=Math.round(Math.max(2,Math.min(98,d.x))*10)/10;q[2]=Math.round(Math.max(2,Math.min(98,d.y))*10)/10;save()});
+document.addEventListener('pointercancel',()=>{drag=null});
+
+/* family star jar */
+const jarSvg=h=>{const f=Math.min(1,jarFill()/P.jar.goal),H=150*f;return `<svg class="jar" viewBox="0 0 120 170" height="${h}" aria-hidden="true"><defs><clipPath id="jc${h}"><path d="M22 40 Q14 52 14 70 V150 Q14 164 30 164 H90 Q106 164 106 150 V70 Q106 52 98 40 Z"/></clipPath></defs><rect x="30" y="8" width="60" height="22" rx="6" fill="#c98b4a"/><g clip-path="url(#jc${h})"><rect x="0" y="0" width="120" height="170" fill="#e9f7ff"/><rect x="0" y="${164-H}" width="120" height="${H+6}" fill="#ffd23f"/>${f>0?Array.from({length:Math.ceil(f*9)},(_,i)=>`<text x="${22+(i*29)%78}" y="${160-((i*17)%Math.max(12,H-6))}" font-size="16">⭐</text>`).join(''):''}</g><path d="M22 40 Q14 52 14 70 V150 Q14 164 30 164 H90 Q106 164 106 150 V70 Q106 52 98 40 Z" fill="none" stroke="#1d2340" stroke-width="5"/><rect x="24" y="30" width="72" height="12" rx="5" fill="#1d2340"/></svg>`};
+const jarMini=()=>`<button class="jarmini" data-a="jar">${jarSvg(70)}<span><b>Family jar</b><br>⭐ ${Math.min(jarFill(),P.jar.goal)} / ${P.jar.goal}${jarFull()?' · Full! 🐷':''}</span></button>`;
+const jar=()=>{const f=jarFill(),g=P.jar.goal,full=f>=g;return `<div class="bar"><button class="back" data-a="${P.cur?'home':'who'}" aria-label="Back">◀</button><div class="ttl">Family star jar<small>Hũ sao · 별 항아리</small></div></div>
+<div class="look"><div class="bigjar${full?' full':''}">${jarSvg(260)}</div><p class="note" style="font-size:28px">⭐ ${Math.min(f,g)} / ${g}</p>
+<p class="rline" style="text-align:center">${KIDS.map(k=>`${P.k[k.id].av} ${k.name}`).join(' + ')} fill it together.</p>
+<div class="reward">🐷 When it's full: a <b>5-minute piggyback ride</b> for each kid from Mommy or Daddy!<br><small>Cõng 5 phút! · 어부바 5분!</small></div>
+${full?`<button class="buy" data-a="jardone">✅ We did the rides! Start a new jar</button>`:`<p class="hint" style="text-align:center">${g-f} more stars to go!</p>`}</div>`};
+const jarDone=()=>openGate(()=>{const J=P.jar;J.base+=J.goal;J.t=Date.now();save();queueSync();go('jar');confetti(40);yay()},'Did everyone get their piggyback ride?');
+
 /* ---------- render + events ---------- */
-const upStars=()=>{const k=kid(),on=V.s!=='who'&&k;document.getElementById('stars').textContent=on?S.stars:'–';const me=document.getElementById('me');me.innerHTML=on?`<span>${S.av}</span><span class="nm">${k.name}</span>`:'';me.style.visibility=on?'visible':'hidden'};
-const draw=()=>{app.innerHTML=V.s==='squiz'?squiz():V.s==='who'?who():V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
+const upStars=()=>{const k=kid(),on=V.s!=='who'&&k;document.getElementById('stars').textContent=on?wallet():'–';const me=document.getElementById('me');me.innerHTML=on?`<span>${S.av}</span><span class="nm">${k.name}</span>`:'';me.style.visibility=on?'visible':'hidden'};
+const draw=()=>{app.innerHTML=V.s==='huntintro'?huntIntro():V.s==='moves'?moves():V.s==='hunt'?hunt():V.s==='pet'?pet():V.s==='play'?play():V.s==='jar'?jar():V.s==='squiz'?squiz():V.s==='who'?who():V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
 const go=(s,nd)=>{tok++;try{hasTTS&&speechSynthesis.cancel()}catch(e){}V.s=s;closeOv();if(!nd)draw();try{window.scrollTo(0,0)}catch(e){}};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
@@ -494,8 +622,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='home')go('home');
   else if(a==='book'){if(V.s!=='who'){V.bp=-1;go('book')}}
   else if(a==='who'){go('who');sync()}
-  else if(a==='gear')openGate();
-  else if(a==='gate'){if(v==='1')openSet();else closeOv()}
+  else if(a==='moves'){go('moves',1);newMoves()}
+  else if(a==='mreplay'){const g=V.g;say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]])}
+  else if(a==='mpick')pickMove(b,+v);
+  else if(a==='hunt'){go('huntintro');say([['vi','Gọi ba mẹ nha!'],['ko','엄마 아빠 불러요!']])}
+  else if(a==='huntgo'){go('hunt',1);newHunt()}
+  else if(a==='hreplay')sayHunt();
+  else if(a==='hhint'){V.g.shown=true;V.g.hints++;draw();sayHunt()}
+  else if(a==='hfound'){V.g.shown=true;yay();draw();sayHunt()}
+  else if(a==='hnext'){const g=V.g;g.k++;if(g.k<g.items.length)huntQ();else huntDone()}
+  else if(a==='hcount'){closeOv();const n=+v;award(n);celebrate({earned:n,max:V.g.items.length,line:`Found ${n} of ${V.g.items.length} things`})}
+  else if(a==='pet'){if(P.cur){go('pet');petTalk()}}
+  else if(a==='pettap'){const el=b.querySelector('.pf');el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce');petTalk()}
+  else if(a==='feed'){const p=S.pets[S.pets.length-1];if(p.st<FEED.length&&spend(FEED[p.st])){p.st++;save();draw();yay();confetti(p.st>=FEED.length?50:15);say(langs().map(l=>[l,l==='vi'?'Ngon quá!':'맛있어요!']))}}
+  else if(a==='newpet'){if(spend(NEWPET)){S.pets.push({sp:S.pets.length%PETS.length,st:0});save();draw();yay();confetti(30);petTalk()}}
+  else if(a==='play'){if(P.cur){go('play')}}
+  else if(a==='ppg'){V.pg=Math.max(0,Math.min(S.pages-1,(V.pg||0)+(+v)));draw()}
+  else if(a==='buypage'){if(S.pages<MAXPAGES&&spend(PAGECOST)){S.pages++;V.pg=S.pages-1;save();draw();yay();confetti(20)}}
+  else if(a==='place'){const arr=S.pl[V.pg]||(S.pl[V.pg]=[]);if(arr.length>=PERPAGE){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500);return}const id=+v;if(placed().has(id))return;arr.push([id,Math.round(20+Math.random()*60),Math.round(25+Math.random()*55)]);save();draw();const n=stName(id);tone([880,1175]);say(langs().map(l=>[l,l==='vi'?n[0]:n[1]]))}
+  else if(a==='jar')go('jar');
+  else if(a==='jardone')jarDone();
+  else if(a==='jargoal'){P.jar.goal=+v;P.jar.t=Date.now();save();queueSync();refreshSet()}
+  else if(a==='gear')openGate(openSet);
+  else if(a==='gate'){if(v==='1'){const f=gateDo;gateDo=null;closeOv();f&&f()}else closeOv()}
   else if(a==='ek'){V.ek=v;V.reset=false;refreshSet()}
   else if(a==='mkcode'){if(!SY.code||confirmCode()){SY.code=newCode();SY.err='';SY.last=0;saveSY();refreshSet()}}
   else if(a==='cpcode'){try{navigator.clipboard.writeText(SY.code).then(()=>{b.textContent='Copied ✓'},()=>{b.textContent='Select and copy the code'})}catch(e){}}
@@ -525,9 +674,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='replay')sayQ(V.g.ready?undefined:()=>{V.g.ready=true;markReady()});
   else if(a==='pick')pickFind(b,+v);
   else if(a==='flip')flip(+v);
-  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz'){V.i=0;go('story');readPage()}else newFind()}
+  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz'){V.i=0;go('story');readPage()}else if(V.s==='moves')newMoves();else if(V.s==='hunt')newHunt();else newFind()}
   else if(a==='set'){const k=b.dataset.k,K=P.k[V.ek];K[k]=k==='lang'||k==='mic'||k==='av'?v:k==='text'||k==='easy'?v==='true':+v;if(k==='mic')V.noMic=false;save();upStars();refreshSet()}
-  else if(a==='reset'){if(V.reset){const K=P.k[V.ek];K.stars=0;K.t=Date.now();save();upStars();queueSync();V.reset=false}else V.reset=true;refreshSet()}
+  else if(a==='reset'){if(V.reset){const K=P.k[V.ek];P.jar.base=Math.max(0,P.jar.base-K.stars);P.jar.t=Date.now();K.stars=0;K.spent=0;K.t=Date.now();save();upStars();queueSync();V.reset=false}else V.reset=true;refreshSet()}
   else if(a==='closeset'){closeOv();if(V.s==='find')newFind();else if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz')newQuiz();else draw()}
 });
 /* gear opens the grown-ups gate */
