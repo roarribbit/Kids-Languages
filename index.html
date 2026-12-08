@@ -73,6 +73,20 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .gu{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#ffd23f;color:#1d2340;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #0002}
 .needs{background:#ffd23f;border-radius:32px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 7px 0 #c99a00;text-align:center}
 .needs .e{font-size:84px;line-height:1}.needs b{font-size:32px}.needs span:last-child{font-size:20px;font-weight:700}
+.petbox{overflow:visible}
+.pbub{position:absolute;top:-7%;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:6px 14px;font-size:22px;font-weight:800;white-space:nowrap;box-shadow:0 4px 0 #0002;z-index:3;animation:pop .4s}
+.pfx{position:absolute;font-size:30px;pointer-events:none;animation:floatup 1.3s ease-out forwards;z-index:2}
+@keyframes floatup{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(-50%,-140px) scale(1.2)}}
+.r-laugh{animation:r-laugh .9s}@keyframes r-laugh{10%,30%,50%,70%{transform:rotate(-9deg)}20%,40%,60%,80%{transform:rotate(9deg)}}
+.r-jump{animation:r-jump .9s cubic-bezier(.3,.7,.4,1)}@keyframes r-jump{30%{transform:translateY(-45%) scaleY(1.08)}55%{transform:translateY(0) scaleY(.85)}70%{transform:translateY(-12%)}}
+.r-shout{animation:r-shout .9s}@keyframes r-shout{20%{transform:scale(1.4)}30%,50%,70%{transform:scale(1.4) translateX(-6px)}40%,60%{transform:scale(1.4) translateX(6px)}}
+.r-spin{animation:r-spin 1s ease-in-out}@keyframes r-spin{to{transform:rotate(360deg)}}
+.r-dance{animation:r-dance 1.2s}@keyframes r-dance{20%{transform:translateX(-18%) rotate(-12deg)}40%{transform:translateX(18%) rotate(12deg)}60%{transform:translateX(-18%) rotate(-12deg)}80%{transform:translateX(18%) rotate(12deg)}}
+.r-sleepy{animation:r-sleepy 1.6s ease-in-out}@keyframes r-sleepy{40%{transform:scaleY(.82) rotate(-8deg)}70%{transform:scaleY(.86) rotate(-8deg)}}
+.r-love{animation:r-love 1s}@keyframes r-love{25%,65%{transform:scale(1.18)}45%{transform:scale(1)}}
+.r-hungry{animation:r-hungry 1.1s}@keyframes r-hungry{25%,75%{transform:rotate(-14deg) translateY(6%)}50%{transform:rotate(14deg) translateY(6%)}}
+.r-tickle{animation:r-tickle .8s}@keyframes r-tickle{10%,30%,50%,70%,90%{transform:translateX(-8%) rotate(-4deg)}20%,40%,60%,80%{transform:translateX(8%) rotate(4deg)}}
+.r-sneeze{animation:r-sneeze 1s}@keyframes r-sneeze{40%{transform:scale(.88) rotate(-10deg)}55%{transform:scale(1.25) rotate(8deg) translateX(10%)}}
 .giftbox{font-size:120px;background:none;line-height:1;margin:8px 0}
 .giftbox.shake{animation:wob .3s 3}
 .prize{font-size:90px;line-height:1.1}
@@ -278,12 +292,13 @@ const haveStk=k=>Math.min(MAXSTK,Math.floor(k.stars/PER));
 const PRAISE={vi:'Giỏi quá!',ko:'잘했어요!'};
 const M={vi:'🐢',ko:'🐯'};
 const app=document.getElementById('app');
-const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8,easy:false},{id:'lincoln',name:'Lincoln',av:'🦖',bg:'#8be3b0',ch:2,rate:0.6,easy:true}];
+const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8,easy:false,pet:5},{id:'lincoln',name:'Lincoln',av:'🦖',bg:'#8be3b0',ch:2,rate:0.6,easy:true,pet:7}];
 const AVS=['🦄','🦖','🐼','🐯','🐢','🦊','🐸','🐧','🦁','🐙'];
 let P={cur:'',k:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem('chao-annyeong-kids')||'{}'))}catch(e){}
 const newJar=!P.jar;P.jar=Object.assign({base:0,goal:50,t:0},P.jar||{});
-KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,spent:0,ws:{},pets:[{sp:0,st:0}],pages:1,pl:{},lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
+KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,spent:0,ws:{},pets:[{sp:k.pet,st:0}],pages:1,pl:{},lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
+KIDS.forEach(k=>{const K=P.k[k.id];if(!K.petInit){if(K.pets.length===1&&K.pets[0].sp===0)K.pets[0].sp=k.pet;K.petInit=1}});
 if(newJar){P.jar.base=KIDS.reduce((a,k)=>a+P.k[k.id].stars,0);P.jar.t=Date.now()}
 let S=P.k[P.cur]||P.k.lillian;
 const save=()=>{try{localStorage.setItem('chao-annyeong-kids',JSON.stringify(P))}catch(e){}};
@@ -613,6 +628,26 @@ ${max?`<p class="note">All grown up! 👑</p><button class="buy" data-a="newpet"
 <p class="hint" style="text-align:center">${w<cost?`⭐ ${cost-w} more stars needed`:'You have ⭐ '+w}</p>
 ${(S.hats||[]).length?`<div class="hats">${[...S.hats,'🚫'].map(h=>`<button class="${(S.wear||'🚫')===h?'on':''}" data-a="wear" data-v="${h}" aria-label="Hat">${h}</button>`).join('')}</div>`:''}
 ${S.pets.length>1?`<div class="mypets">${S.pets.slice(0,-1).map(q=>`<span>${petFace(q)}<b>👑</b></span>`).join('')}</div>`:''}</div>`};
+const nextSp=()=>{const own=new Set(S.pets.map(p=>p.sp)),last=S.pets[S.pets.length-1].sp;for(let i=1;i<=PETS.length;i++){const c=(last+i)%PETS.length;if(!own.has(c))return c}return (last+1)%PETS.length};
+const REACT=[
+ {c:'r-laugh',e:'😆',fx:'😂',vi:'Hì hì hì!',ko:'히히히!',snd:[660,880,660,880,990]},
+ {c:'r-jump',e:'🦘',fx:'✨',vi:'Nhảy nè!',ko:'점프!',snd:[392,523,784]},
+ {c:'r-shout',e:'📣',fx:'💥',vi:'Hoan hô!',ko:'만세!',snd:[523,659,784,1047]},
+ {c:'r-spin',e:'🌀',fx:'⭐',vi:'Xoay xoay!',ko:'빙글빙글!',snd:[440,554,659,880]},
+ {c:'r-dance',e:'💃',fx:'🎵',vi:'Nhảy múa nè!',ko:'춤춰요!',snd:[523,659,523,784,659]},
+ {c:'r-sleepy',e:'🥱',fx:'💤',vi:'Buồn ngủ quá!',ko:'졸려요!',snd:[392,330,262]},
+ {c:'r-love',e:'🥰',fx:'💕',vi:'Thương quá!',ko:'사랑해요!',snd:[659,784,1047]},
+ {c:'r-hungry',e:'🤤',fx:'🍎',vi:'Đói bụng quá!',ko:'배고파요!',snd:[330,294,330]},
+ {c:'r-tickle',e:'🤭',fx:'🪶',vi:'Nhột quá!',ko:'간지러워요!',snd:[880,988,880,988,880,988]},
+ {c:'r-sneeze',e:'🤧',fx:'💨',vi:'Hắt xì!',ko:'에취!',snd:[300,600]}];
+let lastReact=-1;
+const petReact=box=>{let n;do{n=Math.floor(Math.random()*REACT.length)}while(n===lastReact&&REACT.length>1);lastReact=n;const r=REACT[n];
+  const pf=box.querySelector('.pf');REACT.forEach(x=>pf.classList.remove(x.c));pf.classList.remove('bounce');void pf.offsetWidth;pf.classList.add(r.c);
+  box.querySelectorAll('.pbub,.pfx').forEach(x=>x.remove());const l=pick(langs());
+  const bub=document.createElement('span');bub.className='pbub';bub.textContent=r.e+' '+(l==='vi'?r.vi:r.ko);box.appendChild(bub);
+  for(let k=0;k<7;k++){const f=document.createElement('span');f.className='pfx';f.textContent=r.fx;f.style.left=(15+Math.random()*70)+'%';f.style.top=(35+Math.random()*35)+'%';f.style.animationDelay=(k*0.08)+'s';box.appendChild(f)}
+  tone(r.snd,'triangle',.1);setTimeout(()=>say([[l,l==='vi'?r.vi:r.ko]]),250);
+  setTimeout(()=>{bub.remove();box.querySelectorAll('.pfx').forEach(x=>x.remove())},1700)};
 const petTalk=()=>{const p=S.pets[S.pets.length-1],sp=PETS[p.sp%PETS.length];say(langs().map(l=>[l,l==='vi'?sp.vi+'!':sp.ko+'!']))};
 
 /* sticker playground: themed pages, bought with stars */
@@ -669,9 +704,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='hnext'){const g=V.g;g.k++;if(g.k<g.items.length)huntQ();else huntDone()}
   else if(a==='hcount'){closeOv();const n=+v;award(n);celebrate({earned:n,max:V.g.items.length,line:`Found ${n} of ${V.g.items.length} things`})}
   else if(a==='pet'){if(P.cur){go('pet');petTalk()}}
-  else if(a==='pettap'){const el=b.querySelector('.pf');el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce');petTalk()}
+  else if(a==='pettap')petReact(b);
   else if(a==='feed'){const p=S.pets[S.pets.length-1];if(p.st<FEED.length&&spend(FEED[p.st])){p.st++;save();draw();yay();confetti(p.st>=FEED.length?50:15);say(langs().map(l=>[l,l==='vi'?'Ngon quá!':'맛있어요!']))}}
-  else if(a==='newpet'){if(spend(NEWPET)){S.pets.push({sp:S.pets.length%PETS.length,st:0});save();draw();yay();confetti(30);petTalk()}}
+  else if(a==='newpet'){if(spend(NEWPET)){S.pets.push({sp:nextSp(),st:0});save();draw();yay();confetti(30);petTalk()}}
   else if(a==='play'){if(P.cur){go('play')}}
   else if(a==='ppg'){V.pg=Math.max(0,Math.min(S.pages-1,(V.pg||0)+(+v)));draw()}
   else if(a==='buypage'){if(S.pages<MAXPAGES&&spend(PAGECOST)){S.pages++;V.pg=S.pages-1;save();draw();yay();confetti(20)}}
