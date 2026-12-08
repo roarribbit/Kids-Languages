@@ -73,6 +73,12 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .gu{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#ffd23f;color:#1d2340;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #0002}
 .needs{background:#ffd23f;border-radius:32px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 7px 0 #c99a00;text-align:center}
 .needs .e{font-size:84px;line-height:1}.needs b{font-size:32px}.needs span:last-child{font-size:20px;font-weight:700}
+.giftbox{font-size:120px;background:none;line-height:1;margin:8px 0}
+.giftbox.shake{animation:wob .3s 3}
+.prize{font-size:90px;line-height:1.1}
+.hats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hats button{width:52px;height:52px;border-radius:14px;background:#fff;font-size:30px;box-shadow:0 3px 0 #0002}
+.hats button.on{outline:4px solid var(--vi)}
 .fun{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;margin-top:16px;margin-bottom:14px}
 .fb{border-radius:26px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:19px;box-shadow:0 6px 0 #0003;color:var(--ink)}
 .fb .e{font-size:48px;line-height:1}.fb .jar{height:52px;width:auto}
@@ -276,7 +282,7 @@ const KIDS=[{id:'lillian',name:'Lillian',av:'🦄',bg:'#ff8fb8',ch:3,rate:0.8,ea
 const AVS=['🦄','🦖','🐼','🐯','🐢','🦊','🐸','🐧','🦁','🐙'];
 let P={cur:'',k:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem('chao-annyeong-kids')||'{}'))}catch(e){}
-const newJar=!P.jar;P.jar=Object.assign({base:0,goal:30,t:0},P.jar||{});
+const newJar=!P.jar;P.jar=Object.assign({base:0,goal:50,t:0},P.jar||{});
 KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,spent:0,ws:{},pets:[{sp:0,st:0}],pages:1,pl:{},lang:'mix',ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
 if(newJar){P.jar.base=KIDS.reduce((a,k)=>a+P.k[k.id].stars,0);P.jar.t=Date.now()}
 let S=P.k[P.cur]||P.k.lillian;
@@ -323,7 +329,7 @@ const confetti=n=>{const cs=['#ff4f9a','#ffd23f','#13a463','#ff7417','#1e6fff','
 /* ---------- screens ---------- */
 const bar=(back)=>{const c=CATS[V.c];return `<div class="bar"><button class="back" data-a="${back}" aria-label="Back">◀</button><div class="ttl">${c.e} ${c.n}<small>${c.vi} · ${c.ko}</small></div></div>`};
 
-const who=()=>{const top=Math.max(...KIDS.map(k=>P.k[k.id].stars));const lead=KIDS.filter(k=>P.k[k.id].stars===top).length===1&&top>0;return `<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}">${lead&&P.k[k.id].stars===top?'<span class="crown">👑</span>':''}<span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>⭐ ${P.k[k.id].stars} · 🏷️ ${haveStk(P.k[k.id])}</small></button>`).join('')}</div>${jarMini()}`};
+const who=()=>`<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}"><span class="e">${P.k[k.id].av}</span><b>${k.name}</b></button>`).join('')}</div>${jarMini()}`;
 const home=()=>`<div class="fun"><button class="fb" style="background:#1d2340;color:#fff" data-a="stories"><span class="e">📖</span>Stories</button><button class="fb" style="background:#ff7417;color:#fff" data-a="moves"><span class="e">🦘</span>Move!</button><button class="fb" style="background:#13a463;color:#fff;position:relative" data-a="hunt"><span class="gu">👨‍👩‍👧 Needs grown-up</span><span class="e">🔎</span>Find at home</button><button class="fb" style="background:#fff" data-a="pet"><span class="e">${petFace(S.pets[S.pets.length-1])}</span>My pet</button><button class="fb" style="background:#fff" data-a="play"><span class="e">🎨</span>Stickers</button><button class="fb" style="background:#fff" data-a="jar">${jarSvg(64)}Family jar</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${c.vi} · ${c.ko}</small></button>`).join('')}</div>`;
 
 const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
@@ -468,14 +474,16 @@ const book=()=>{const have=haveStk(S),pages=Math.ceil(MAXSTK/BOOKPG);if(V.bp<0)V
 const wallet=K=>Math.max(0,(K||S).stars-((K||S).spent||0));
 const jarFill=()=>Math.max(0,KIDS.reduce((a,k)=>a+P.k[k.id].stars,0)-P.jar.base);
 const jarFull=()=>jarFill()>=P.jar.goal;
-const award=n=>{if(!(n>0))return;S.stars+=n;S.t=Date.now();save();upStars();queueSync()};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dbl=()=>S.dbl===today();
+const award=n=>{if(!(n>0))return;if(dbl())n*=2;S.stars+=n;S.t=Date.now();save();upStars();queueSync()};
 const spend=n=>{if(wallet()<n)return false;S.spent=(S.spent||0)+n;S.t=Date.now();save();upStars();queueSync();return true};
 
 /* celebrate: shows the stars earned and why */
 const celebrate=(r={earned:0,max:0,line:''})=>{const before=Math.min(MAXSTK,Math.floor(V.startStars/PER)),now=haveStk(S);const nNew=now-before;const good=r.earned>0||r.max===0;
   if(r.earned>0){confetti(60);yay()}else tone([523,659]);
   const starsRow=r.max>0?`<div class="rstars">${'⭐'.repeat(r.earned)}${'<span class="dim">⭐</span>'.repeat(r.max-r.earned)}</div>`:'';
-  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">${r.earned>0?'🎉':'💪'}</div><h2>${r.earned>0?`Giỏi quá, ${kid().name}! 최고!`:r.max>0?'Good try! · Cố lên! · 힘내요!':'All done! · Xong rồi! · 끝!'}</h2>${starsRow}<p class="rline">${r.line||''}</p>${r.earned===0&&r.max>0?'<p class="rline">Listen first, then tap. Stars are for right answers!</p>':''}${nNew>0?`${stk(now-1)}<p style="margin:0;font-weight:800">${nNew>1?nNew+' new stickers!':'New sticker!'}</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">${r.earned>0?'🎉':'💪'}</div><h2>${r.earned>0?`Giỏi quá, ${kid().name}! 최고!`:r.max>0?'Good try! · Cố lên! · 힘내요!':'All done! · Xong rồi! · 끝!'}</h2>${starsRow}<p class="rline">${r.line||''}${dbl()&&r.earned>0?' · Double stars today! ⭐×2':''}</p>${r.earned===0&&r.max>0?'<p class="rline">Listen first, then tap. Stars are for right answers!</p>':''}${nNew>0?`${stk(now-1)}<p style="margin:0;font-weight:800">${nNew>1?nNew+' new stickers!':'New sticker!'}</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
   const jl=jarFull()&&P.jarSeen!==P.jar.base;if(jl){P.jarSeen=P.jar.base;save();ov.querySelector('.row').insertAdjacentHTML('beforebegin','<p class="jarmsg">🫙 The family jar is full! Piggyback time! 🐷</p>')}
   document.body.appendChild(ov);say(r.earned>0||r.max===0?langs().map(l=>[l,PRAISE[l]]):[['vi','Cố lên!'],['ko','힘내요!']])};
 
@@ -501,7 +509,7 @@ const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
       if(st&&(st.t>lt||(st.t===lt&&st.stars>l.stars))){if(l.stars!==st.stars||l.t!==st.t||(l.spent||0)!==st.spent){l.stars=st.stars;l.spent=st.spent;l.t=st.t;changed=true}}
       else if(!st||lt>st.t||l.stars>st.stars)push['kids/'+k.id]={stars:l.stars,spent:l.spent||0,t:lt}}
     const sj=all.jar,J=P.jar;
-    if(sj&&typeof sj==='object'&&(Number(sj.t)||0)>J.t){J.base=num(sj.base,10000000);J.goal=num(sj.goal,1000)||30;J.t=Number(sj.t)||0;changed=true}
+    if(sj&&typeof sj==='object'&&(Number(sj.t)||0)>J.t){J.base=num(sj.base,10000000);J.goal=num(sj.goal,1000)||50;J.t=Number(sj.t)||0;changed=true}
     else if(!sj||J.t>(Number(sj.t)||0))push.jar={base:J.base,goal:J.goal,t:J.t};
     if(Object.keys(push).length){const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok)throw new Error(w.status===401?'Database said no. Update the rules (new rules file).':'Error '+w.status)}
     SY.last=Date.now();SY.err='';if(changed){save();upStars();if(['who','book','home','jar','pet','play'].includes(V.s))draw()}
@@ -569,14 +577,41 @@ const huntIntro=()=>`<div class="bar"><button class="back" data-a="home" aria-la
 <p class="rline" style="text-align:center;max-width:520px">Grown-ups: your kid fetches 3 real things around the house. At the end you'll answer a quick sum and tap how many they really found. That's how they get stars.</p>
 <button class="buy" data-a="huntgo">Grown-up is here! Start ▶</button></div>`;
 
+/* surprise of the day: one gift box per kid per day */
+const HATS=['🎩','🧢','👒','🎀','🕶️','🎓','⛑️','👓','🌸','🪖'];
+const GIFTS=[
+ {w:3,id:'stars',t:'3 bonus stars to feed your pet!',e:'⭐⭐⭐'},
+ {w:2,id:'treat',t:'A pet treat! Your pet grows a little.',e:'🍰'},
+ {w:2,id:'double',t:'Double stars all day today!',e:'✖️2️⃣'},
+ {w:2,id:'hat',t:'A new hat for your pet!',e:'🎩'},
+ {w:2,id:'jar',t:'5 free stars in the family jar!',e:'🫙'},
+ {w:1,id:'page',t:'A free sticker page!',e:'📄'}];
+const giftDue=()=>P.cur&&S.lastGift!==today();
+const openGiftBox=()=>{closeOv();const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><h2>Surprise of the day!</h2><p class="rline">Bất ngờ! · 깜짝 선물!</p><button class="giftbox" data-a="opengift" aria-label="Open the gift">🎁</button><p class="rline">Tap to open!</p></div>`;document.body.appendChild(ov);say([['vi','Bất ngờ!'],['ko','깜짝 선물!']])};
+const giveGift=()=>{if(S.lastGift===today())return closeOv();S.lastGift=today();
+  let tot=GIFTS.reduce((a,g)=>a+g.w,0),r=Math.random()*tot,g=GIFTS[0];for(const x of GIFTS){if((r-=x.w)<0){g=x;break}}
+  const p=S.pets[S.pets.length-1];let text=g.t,e=g.e;
+  if(g.id==='treat'&&p.st>=FEED.length)g={id:'stars'},text='Your pet is all grown, so here are 5 bonus stars!',e='⭐';
+  if(g.id==='page'&&S.pages>=MAXPAGES)g={id:'stars'},text='5 bonus stars!',e='⭐';
+  if(g.id==='hat'){const left=HATS.filter(h=>!(S.hats||[]).includes(h));if(!left.length){g={id:'stars'};text='5 bonus stars!';e='⭐'}else{const h=pick(left);S.hats=[...(S.hats||[]),h];S.wear=h;e=h;text='A new hat for your pet!'}}
+  if(g.id==='stars'){const n=text.startsWith('3')?3:5;S.stars+=n;S.t=Date.now()}
+  else if(g.id==='treat'){p.st++}
+  else if(g.id==='double'){S.dbl=today()}
+  else if(g.id==='jar'){P.jar.base=Math.max(0,P.jar.base-5);P.jar.t=Date.now()}
+  else if(g.id==='page'){S.pages++}
+  save();upStars();queueSync();confetti(50);yay();
+  const ov=document.querySelector('.ov');if(ov)ov.innerHTML=`<div class="popc"><div class="prize">${e}</div><h2>${text}</h2><p class="rline">Giỏi quá! · 최고!</p><div class="row"><button data-a="giftok" aria-label="Okay">👍</button></div></div>`;
+  say(langs().map(l=>[l,PRAISE[l]]));if(V.s==='home')draw()};
+
 /* pet that grows */
 const petFace=p=>PETS[p.sp%PETS.length].f[p.st];
 const pet=()=>{const p=S.pets[S.pets.length-1],sp=PETS[p.sp%PETS.length],max=p.st>=FEED.length,cost=max?NEWPET:FEED[p.st],w=wallet();
   return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${kid().name}'s ${sp.n}<small>${sp.vi} · ${sp.ko}</small></div></div>
-<div class="look"><button class="petbox" data-a="pettap" aria-label="Pet"><span class="acc">${max?'👑':p.st===3?'🎀':''}</span><span class="pf" style="font-size:${[90,110,140,170,200][p.st]}px">${petFace(p)}</span></button>
+<div class="look"><button class="petbox" data-a="pettap" aria-label="Pet"><span class="acc">${S.wear||(max?'👑':p.st===3?'🎀':'')}</span><span class="pf" style="font-size:${[90,110,140,170,200][p.st]}px">${petFace(p)}</span></button>
 <div class="grow">${FEED.map((_,i)=>`<i class="${i<p.st?'on':''}"></i>`).join('')}</div>
 ${max?`<p class="note">All grown up! 👑</p><button class="buy" data-a="newpet" ${w<cost?'disabled':''}>🥚 New egg · ⭐ ${cost}</button>`:`<button class="buy" data-a="feed" ${w<cost?'disabled':''}>🍎 Feed · ⭐ ${cost}</button>`}
 <p class="hint" style="text-align:center">${w<cost?`⭐ ${cost-w} more stars needed`:'You have ⭐ '+w}</p>
+${(S.hats||[]).length?`<div class="hats">${[...S.hats,'🚫'].map(h=>`<button class="${(S.wear||'🚫')===h?'on':''}" data-a="wear" data-v="${h}" aria-label="Hat">${h}</button>`).join('')}</div>`:''}
 ${S.pets.length>1?`<div class="mypets">${S.pets.slice(0,-1).map(q=>`<span>${petFace(q)}<b>👑</b></span>`).join('')}</div>`:''}</div>`};
 const petTalk=()=>{const p=S.pets[S.pets.length-1],sp=PETS[p.sp%PETS.length];say(langs().map(l=>[l,l==='vi'?sp.vi+'!':sp.ko+'!']))};
 
@@ -614,7 +649,7 @@ ${full?`<button class="buy" data-a="jardone">✅ We did the rides! Start a new j
 const jarDone=()=>openGate(()=>{const J=P.jar;J.base+=J.goal;J.t=Date.now();save();queueSync();go('jar');confetti(40);yay()},'Did everyone get their piggyback ride?');
 
 /* ---------- render + events ---------- */
-const upStars=()=>{const k=kid(),on=V.s!=='who'&&k;document.getElementById('stars').textContent=on?wallet():'–';const me=document.getElementById('me');me.innerHTML=on?`<span>${S.av}</span><span class="nm">${k.name}</span>`:'';me.style.visibility=on?'visible':'hidden'};
+const upStars=()=>{const k=kid(),on=V.s!=='who'&&k;document.getElementById('stars').textContent=on?wallet()+(dbl()?' ×2':''):'–';const me=document.getElementById('me');me.innerHTML=on?`<span>${S.av}</span><span class="nm">${k.name}</span>`:'';me.style.visibility=on?'visible':'hidden'};
 const draw=()=>{app.innerHTML=V.s==='huntintro'?huntIntro():V.s==='moves'?moves():V.s==='hunt'?hunt():V.s==='pet'?pet():V.s==='play'?play():V.s==='jar'?jar():V.s==='squiz'?squiz():V.s==='who'?who():V.s==='home'?home():V.s==='cat'?cat():V.s==='look'?look():V.s==='find'?find():V.s==='match'?match():V.s==='echo'?echo():V.s==='stories'?stories():V.s==='story'?story():book();upStars()};
 const go=(s,nd)=>{tok++;try{hasTTS&&speechSynthesis.cancel()}catch(e){}V.s=s;closeOv();if(!nd)draw();try{window.scrollTo(0,0)}catch(e){}};
 
@@ -653,7 +688,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='bpg'){V.bp=Math.max(0,V.bp+(+v));draw();window.scrollTo&&window.scrollTo(0,0)}
   else if(a==='qreplay')sayQuiz();
   else if(a==='qpick')pickQuiz(b,+v);
-  else if(a==='kid'){P.cur=v;S=P.k[v];save();go('home');const n=kid().name;say([['vi','Xin chào '+n+'!'],['ko','안녕, '+n+'!']]);tone([523,784])}
+  else if(a==='kid'){P.cur=v;S=P.k[v];save();go('home');const n=kid().name;tone([523,784]);say([['vi','Xin chào '+n+'!'],['ko','안녕, '+n+'!']],()=>{if(giftDue()&&V.s==='home'&&!document.querySelector('.ov'))openGiftBox()})}
+  else if(a==='opengift'){b.classList.add('shake');setTimeout(giveGift,900)}
+  else if(a==='giftok')closeOv();
+  else if(a==='wear'){S.wear=v==='🚫'?'':v;save();draw()}
   else if(a==='look'){V.i=0;go('look');sayWord(CATS[V.c].w[0])}
   else if(a==='find'){go('find',1);newFind()}
   else if(a==='echo'){go('echo',1);newEcho()}
