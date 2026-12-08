@@ -1,9 +1,9 @@
-// Offline support for Chào 안녕.
+// Offline support for Chào 안녕 (kids) and Ba Mẹ 공부 (parents).
 // Keeps a copy of the app on the iPad so it opens without internet.
 // With internet it always fetches the newest version first (so updates show up),
 // and falls back to the saved copy when offline or the signal is too slow.
-const CACHE = 'chao-annyeong-v1';
-const CORE = ['./', './index.html', './apple-touch-icon.PNG'];
+const CACHE = 'chao-annyeong-v2';
+const CORE = ['./', './index.html', './apple-touch-icon.PNG', './parents.html', './parents-icon.PNG'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const TIMEOUT_MS = 3500;
 
