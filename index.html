@@ -482,6 +482,7 @@ const celebrate=(r={earned:0,max:0,line:''})=>{const before=Math.min(MAXSTK,Math
 /* sync between devices (Firebase Realtime Database, REST, no SDK) */
 let SY={url:'',code:'',last:0,err:''};
 try{Object.assign(SY,JSON.parse(localStorage.getItem('chao-annyeong-sync')||'{}'))}catch(e){}
+if(!SY.url)SY.url='https://kids-languages-default-rtdb.firebaseio.com';
 const saveSY=()=>{try{localStorage.setItem('chao-annyeong-sync',JSON.stringify(SY))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=new Uint32Array(20);crypto.getRandomValues(b);return [...b].map(x=>a[x%a.length]).join('').replace(/(.{5})(?!$)/g,'$1-')};
@@ -489,7 +490,7 @@ const syncOn=()=>/^https:\/\/[^\s/]+\.(firebaseio\.com|firebasedatabase\.app)\/?
 const syncBase=()=>SY.url.trim().replace(/\/+$/,'')+'/families/'+encodeURIComponent(SY.code);
 let syncing=false,syncTimer=null;
 const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200)};
-const syncStat=()=>!SY.url&&!SY.code?'Not set up':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
+const syncStat=()=>!SY.code?'Add a family code: tap Make a code on the first iPad, then type the same code on the other.':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
 const showStat=()=>{const el=document.getElementById('systat');if(el)el.textContent=syncStat()};
 const num=(x,hi)=>{const v=Math.floor(Number(x));return Number.isFinite(v)?Math.max(0,Math.min(hi,v)):0};
 const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
