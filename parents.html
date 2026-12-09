@@ -87,6 +87,24 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .r-hungry{animation:r-hungry 1.1s}@keyframes r-hungry{25%,75%{transform:rotate(-14deg) translateY(6%)}50%{transform:rotate(14deg) translateY(6%)}}
 .r-tickle{animation:r-tickle .8s}@keyframes r-tickle{10%,30%,50%,70%,90%{transform:translateX(-8%) rotate(-4deg)}20%,40%,60%,80%{transform:translateX(8%) rotate(4deg)}}
 .r-sneeze{animation:r-sneeze 1s}@keyframes r-sneeze{40%{transform:scale(.88) rotate(-10deg)}55%{transform:scale(1.25) rotate(8deg) translateX(10%)}}
+.flystar{position:fixed;z-index:40;font-size:40px;transform:translate(-50%,-50%);pointer-events:none;animation:fly .75s cubic-bezier(.5,-0.3,.7,1) forwards}
+@keyframes fly{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5);opacity:.6}}
+.bump{animation:pop .4s}
+.lives{font-size:24px;letter-spacing:2px;white-space:nowrap}
+.enm{margin:0;font-size:20px;font-weight:700;text-align:center;max-width:520px}
+.turn{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:35;color:#fff;font-weight:800;font-size:26px;padding:14px 26px;border-radius:99px;box-shadow:0 6px 0 #0003;white-space:nowrap;animation:pop .4s;pointer-events:none}
+.turn.vi{background:var(--vi)}.turn.ko{background:var(--ko)}
+.swap{min-height:48px;padding:6px 18px;border-radius:99px;background:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 #0002}
+.newbar{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border-radius:28px;padding:14px 16px 10px;margin:8px 0 14px;box-shadow:0 7px 0 #0003}
+.nbh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.nbh b{font-size:28px;line-height:1}.nbh small{font-size:16px;opacity:.9}
+.spark{font-size:30px;display:inline-block;animation:talk .7s infinite alternate}
+.nbb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.nbt{background:#fff;color:var(--ink);border-radius:20px;min-height:76px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;box-shadow:0 5px 0 #0002;padding:6px 10px;text-align:left;line-height:1.1}
+.nbt .e{font-size:40px;line-height:1}
+.popc .nbt .e{font-size:44px}.popc .nbt{flex-direction:column;text-align:center;gap:4px}.nbt.big1{min-height:90px}
+.nbn{margin:10px 2px 2px;font-weight:700;font-size:16px}
+.newtag{position:absolute;top:-8px;right:-6px;background:#f107a3;color:#fff;font-weight:800;font-size:14px;padding:3px 10px;border-radius:99px;box-shadow:0 3px 0 #0003;transform:rotate(8deg);animation:talk .8s infinite alternate}
+.lockt{background:#ffffff88!important;border:3px dashed #ffffffcc;box-shadow:none!important;color:#1d2340aa}
 .giftbox{font-size:120px;background:none;line-height:1;margin:8px 0}
 .giftbox.shake{animation:wob .3s 3}
 .prize{font-size:90px;line-height:1.1}
@@ -94,7 +112,6 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 .hats button{width:52px;height:52px;border-radius:14px;background:#fff;font-size:30px;box-shadow:0 3px 0 #0002}
 .hats button.on{outline:4px solid var(--vi)}
 .gl{font-family:'Jua','Baloo 2',sans-serif;font-weight:800}
-.enm{margin:0;font-size:20px;font-weight:700;text-align:center;max-width:520px}
 .olab,.mlab{display:block;font-size:13px;line-height:1.2;font-weight:700;margin-top:4px;padding:0 4px;color:var(--ink);text-align:center}
 .opt{align-content:center;justify-items:center}
 .kid small{font-size:18px}
@@ -236,7 +253,6 @@ button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
 
 <script>
 {
-
 const ALLCATS=[
 {n:'Animals',vi:'Con vật',ko:'동물',e:'🐶',bg:'#ffd23f',w:[
 ['🐶','con chó','강아지','gang-a-ji'],['🐱','con mèo','고양이','go-yang-i'],['🐟','con cá','물고기','mul-go-gi'],['🐦','con chim','새','sae'],['🦆','con vịt','오리','o-ri'],['🐷','con heo','돼지','dwae-ji'],['🐮','con bò','소','so'],['🐯','con hổ','호랑이','ho-rang-i'],['🐘','con voi','코끼리','ko-kki-ri'],['🐰','con thỏ','토끼','to-kki']]},
@@ -257,18 +273,9 @@ const ALLCATS=[
 {n:'My things',vi:'Đồ chơi',ko:'물건',e:'🚗',bg:'#ffa3a3',w:[
 ['🚗','xe hơi','자동차','ja-dong-cha'],['⚽','trái banh','공','gong'],['📚','sách','책','chaek'],['🏠','nhà','집','jip'],['🛏️','giường','침대','chim-dae'],['👟','giày','신발','sin-bal']]}
 ];
-// ---------- word and phrase lists (grown-up version) ----------
-// Kids' words: English for each word in the kids' app, in the same order.
-const KIDEN=[
- 'dog','cat','fish','bird','duck','pig','cow','tiger','elephant','rabbit',
- 'rice (cooked)','water','milk','apple','banana','egg','noodles','strawberry','watermelon','cookie',
- 'mom','dad','grandma','grandpa','baby',
- 'red','blue','yellow','green','black','white',
- 'one','two','three','four','five','six','seven','eight','nine','ten',
- 'eyes','nose','mouth','ears','hand','foot',
- 'hello (polite)','thank you','sorry','yes (polite)','I love you, Mom','bye',
- 'sun','moon','star','flower','tree','rain',
- 'car','ball','book','house','bed','shoes'];
+let CATS=ALLCATS;
+const KIDEN=['dog','cat','fish','bird','duck','pig','cow','tiger','elephant','rabbit','rice','water','milk','apple','banana','egg','noodles','strawberry','watermelon','cookie','mom','dad','grandma','grandpa','baby','red','blue','yellow','green','black','white','one','two','three','four','five','six','seven','eight','nine','ten','eyes','nose','mouth','ears','hand','foot','hello','thank you','sorry','yes','I love you, Mommy','bye','sun','moon','star','flower','tree','rain','car','ball','book','house','bed','shoes'];
+{let n=0;ALLCATS.forEach(c=>c.w.forEach(w=>{w[4]=KIDEN[n++]}))}
 const COLORDOT=['🔴','🔵','🟡','🟢','⚫','⚪'];
 
 // Parent phrases: [English, Korean, romanization, Vietnamese]
@@ -359,41 +366,40 @@ const TONES=[
  ['mà','huyền','low and falling gently','but'],['mả','hỏi','dips down, then up','tomb'],
  ['mã','ngã','rising with a catch (in the South, sounds like hỏi)','horse'],['mạ','nặng','short, low and heavy','rice seedling']];
 
-{let n=0;ALLCATS.forEach(c=>c.w.forEach(w=>{w[4]=KIDEN[n++]}));}
 ALLCATS.push({n:'Parent phrases',vi:'Nói với con',ko:'아이에게',e:'👨‍👧',bg:'#ffd6a5',w:PARENT.map(r=>[r[4],r[3],r[1],r[2],r[0]])});
 ALLCATS.push({n:'Conversation',vi:'Trò chuyện',ko:'대화',e:'💬',bg:'#bfe3ff',w:TALK.map(r=>[r[4],r[3],r[1],r[2],r[0]])});
 ALLCATS.push({n:'Hangul letters',vi:'',ko:'한글',e:'가',only:'ko',bg:'#d9d4ff',w:HANGUL.map(h=>[{g:h[0]},'',h[2],h[1],h[3]])});
 ALLCATS.push({n:'Letters',vi:'Chữ cái',ko:'',e:'Ă',only:'vi',bg:'#ffe08a',w:VILET.map(v=>[{g:v[0]},v[2],'','',v[2]+' = '+v[3]+' · '+v[1]])});
 ALLCATS.push({n:'Tones',vi:'Dấu thanh',ko:'',e:'má',only:'vi',bg:'#ffc4c4',w:TONES.map(t=>[{g:t[0]},t[0],'','',t[1]+': '+t[2]+' · “'+t[3]+'”'])});
-let CATS=ALLCATS;
 const STORIES=[
 {t:'Hungry kitty',vi:'Con mèo đói',ko:'배고픈 고양이',e:'🐱🥛',bg:'#ffd23f',p:[
-['🐱','Đây là con mèo.','고양이예요.'],
-['🐱😿','Con mèo đói bụng.','고양이가 배고파요.'],
-['🐱🐟','Con mèo thấy con cá.','고양이가 물고기를 봐요.'],
-['🐱🥛','Con mèo uống sữa.','고양이가 우유를 마셔요.'],
-['😸💕','Con mèo vui quá!','고양이가 기뻐요!']]},
+['🐱','Đây là con mèo.','고양이예요.','This is a cat.'],
+['🐱😿','Con mèo đói bụng.','고양이가 배고파요.','The cat is hungry.'],
+['🐱🐟','Con mèo thấy con cá.','고양이가 물고기를 봐요.','The cat sees a fish.'],
+['🐱🥛','Con mèo uống sữa.','고양이가 우유를 마셔요.','The cat drinks milk.'],
+['😸💕','Con mèo vui quá!','고양이가 기뻐요!','The cat is so happy!']]},
 {t:'Counting ducks',vi:'Đếm vịt',ko:'오리 세기',e:'🦆🦆🦆',bg:'#a8e6ff',p:[
-['🦆','Một con vịt.','오리 한 마리.'],
-['🦆🦆','Hai con vịt.','오리 두 마리.'],
-['🦆🦆🦆','Ba con vịt.','오리 세 마리.'],
-['🌧️🦆🦆🦆','Trời mưa! Vịt vui quá!','비가 와요! 오리가 좋아해요!']]},
+['🦆','Một con vịt.','오리 한 마리.','One duck.'],
+['🦆🦆','Hai con vịt.','오리 두 마리.','Two ducks.'],
+['🦆🦆🦆','Ba con vịt.','오리 세 마리.','Three ducks.'],
+['🌧️🦆🦆🦆','Trời mưa! Vịt vui quá!','비가 와요! 오리가 좋아해요!','It\'s raining! The ducks are so happy!']]},
 {t:'Lunch at Grandma\'s',vi:'Ăn cơm với bà',ko:'할머니랑 밥 먹어요',e:'👵🍚',bg:'#ff8fb8',p:[
-['👵🏠','Bà ở nhà.','할머니가 집에 있어요.'],
-['👵🍚','Bà nấu cơm.','할머니가 밥을 해요.'],
-['👵🍚👧👦','Ăn cơm đi con!','밥 먹자!'],
-['🙏','Cảm ơn bà!','할머니, 감사합니다!'],
-['😋','Ngon quá!','맛있어요!']]},
+['👵🏠','Bà ở nhà.','할머니가 집에 있어요.','Grandma is at home.'],
+['👵🍚','Bà nấu cơm.','할머니가 밥을 해요.','Grandma cooks rice.'],
+['👵🍚👧👦','Ăn cơm đi con!','밥 먹자!','Time to eat, kids!'],
+['🙏','Cảm ơn bà!','할머니, 감사합니다!','Thank you, Grandma!'],
+['😋','Ngon quá!','맛있어요!','So yummy!']]},
 {t:'Good night',vi:'Chúc ngủ ngon',ko:'잘 자요',e:'🌙⭐',bg:'#c3b5ff',p:[
-['🌙⭐','Trời tối rồi.','밤이에요.'],
-['👶🛏️','Em bé đi ngủ.','아기가 자요.'],
-['👩👶','Mẹ nói: ngủ ngon nha con!','엄마가 말해요: 잘 자, 아가!'],
-['🤗','Con yêu mẹ.','엄마 사랑해요.'],
-['😴⭐','Ngủ ngon!','잘 자요!']]}
+['🌙⭐','Trời tối rồi.','밤이에요.','It\'s nighttime.'],
+['👶🛏️','Em bé đi ngủ.','아기가 자요.','The baby goes to sleep.'],
+['👩👶','Mẹ nói: ngủ ngon nha con!','엄마가 말해요: 잘 자, 아가!','Mommy says: good night, sweetie!'],
+['🤗','Con yêu mẹ.','엄마 사랑해요.','I love you, Mommy.'],
+['😴⭐','Ngủ ngon!','잘 자요!','Good night!']]}
 ];
 const EM=['🦄','🐼','🦖','🐙','🦋','🐳','🦊','🐸','🐧','🦁','🐨','🐯','🐰','🐻','🐶','🐱','🐭','🐹','🐷','🐮','🐵','🐔','🐤','🦆','🦉','🐝','🐞','🐢','🐍','🦕','🐬','🐟','🐠','🦀','🦑','🦒','🦓','🐘','🦛','🦘','🦔','🦥','🦦','🦩','🦚','🦜','🐿️','🦌','🐴','🐑','🍦','🍩','🍭','🍪','🧁','🍓','🍉','🍌','🍎','🍇','🍒','🍑','🍍','🥝','🌽','🥕','🍕','🍔','🍟','🍙','🚀','🚂','🚒','🚓','🚌','🚜','🚁','⛵','🚲','🛸','🎈','🧸','🪁','🎨','🎸','🥁','⚽','🏀','🎠','🏰','🌈','🌻','🌸','🌵','🍄','⭐','🌙','☀️','❄️','👑'];
 const EMN='kỳ lân|유니콘;gấu trúc|판다;khủng long|공룡;bạch tuộc|문어;con bướm|나비;cá voi|고래;con cáo|여우;con ếch|개구리;chim cánh cụt|펭귄;sư tử|사자;gấu túi|코알라;con hổ|호랑이;con thỏ|토끼;con gấu|곰;con chó|강아지;con mèo|고양이;con chuột|쥐;chuột hamster|햄스터;con heo|돼지;con bò|소;con khỉ|원숭이;con gà|닭;gà con|병아리;con vịt|오리;con cú|부엉이;con ong|벌;bọ rùa|무당벌레;con rùa|거북이;con rắn|뱀;khủng long cổ dài|공룡;cá heo|돌고래;con cá|물고기;cá cảnh|열대어;con cua|게;con mực|오징어;hươu cao cổ|기린;ngựa vằn|얼룩말;con voi|코끼리;hà mã|하마;chuột túi|캥거루;con nhím|고슴도치;con lười|나무늘보;rái cá|수달;hồng hạc|홍학;con công|공작;con vẹt|앵무새;con sóc|다람쥐;con nai|사슴;con ngựa|말;con cừu|양;kem|아이스크림;bánh donut|도넛;kẹo mút|막대사탕;bánh quy|쿠키;bánh cupcake|컵케이크;dâu|딸기;dưa hấu|수박;chuối|바나나;táo|사과;nho|포도;anh đào|체리;đào|복숭아;thơm|파인애플;kiwi|키위;bắp|옥수수;cà rốt|당근;pizza|피자;hamburger|햄버거;khoai tây chiên|감자튀김;cơm nắm|주먹밥;tên lửa|로켓;xe lửa|기차;xe cứu hỏa|소방차;xe cảnh sát|경찰차;xe buýt|버스;máy cày|트랙터;trực thăng|헬리콥터;thuyền buồm|돛단배;xe đạp|자전거;đĩa bay|비행접시;bong bóng|풍선;gấu bông|곰인형;con diều|연;màu vẽ|물감;đàn ghi-ta|기타;cái trống|북;trái banh|축구공;bóng rổ|농구공;ngựa gỗ|회전목마;lâu đài|성;cầu vồng|무지개;hoa hướng dương|해바라기;hoa|꽃;xương rồng|선인장;cây nấm|버섯;ngôi sao|별;mặt trăng|달;mặt trời|해;bông tuyết|눈송이;vương miện|왕관'.split(';').map(x=>x.split('|'));
 const MOVES=[['🦘','Nhảy lên!','점프!'],['👏','Vỗ tay!','박수!'],['👃','Chạm mũi!','코 만져요!'],['🌀','Xoay vòng!','빙글빙글 돌아요!'],['🪑','Ngồi xuống!','앉아요!'],['🧍','Đứng lên!','일어나요!'],['🙆','Chạm đầu!','머리 만져요!'],['👋','Vẫy tay!','손 흔들어요!'],['🦶','Dậm chân!','발 굴러요!'],['🙌','Giơ tay lên!','손 들어요!']];
+const HOMEEN=['apple','banana','shoes','book','ball','spoon','socks','toothbrush','teddy bear','cup','hat','car','crayons'];
 const HOMEFIND=[['🍎','trái táo','사과'],['🍌','trái chuối','바나나'],['👟','giày','신발'],['📚','sách','책'],['⚽','trái banh','공'],['🥄','cái muỗng','숟가락'],['🧦','vớ','양말'],['🪥','bàn chải đánh răng','칫솔'],['🧸','gấu bông','곰인형'],['🥤','cái ly','컵'],['🧢','cái nón','모자'],['🚗','xe hơi','자동차'],['🖍️','bút màu','크레파스']];
 const PETS=[{n:'Chick',vi:'Gà con',ko:'병아리',f:['🥚','🐣','🐥','🐤','🐔']},{n:'Dragon',vi:'Rồng',ko:'용',f:['🥚','🦎','🐊','🐉','🐲']},{n:'Bunny',vi:'Thỏ',ko:'토끼',f:['🥚','🐰','🐰','🐇','🐇']},{n:'Tiger',vi:'Hổ',ko:'호랑이',f:['🥚','🐱','🐯','🐯','🐅']},{n:'Turtle',vi:'Rùa',ko:'거북이',f:['🥚','🐢','🐢','🐢','🐢']},{n:'Unicorn',vi:'Kỳ lân',ko:'유니콘',f:['🥚','🐴','🐴','🦄','🦄']},{n:'Penguin',vi:'Chim cánh cụt',ko:'펭귄',f:['🥚','🐧','🐧','🐧','🐧']},{n:'Dino',vi:'Khủng long',ko:'공룡',f:['🥚','🦎','🦕','🦕','🦖']}];
 const FEED=[5,10,15,20],NEWPET=25,PAGECOST=10,MAXPAGES=200,PERPAGE=50;
@@ -401,9 +407,11 @@ const THEMES=[{n:'Farm',vi:'Nông trại',ko:'농장',sky:['#8fd3ff','#dff5ff'],
 const TOD=[['',''],['Sunset','rgba(255,120,60,.22)'],['Night','rgba(10,20,70,.45)'],['Spring','rgba(255,170,220,.15)'],['Rainy','rgba(80,100,130,.25)']];
 const SCOL=['#fff4c2','#ffd6e7','#d6f5ff','#dcffd6','#eadcff','#ffe2c7','#c7fff1','#ffd0d0','#f2f2f2','#e0ecff'];
 const RING=['#ffd23f','#ff4f9a','#13a463','#1e6fff','#ff7417','#a46bff','#00b8d9','#b8b8b8','#8b5a2b','#222'];
-const MAXSTK=10000,PER=3,BOOKPG=48;
+const MAXSTK=10000,PER=5,BOOKPG=48;
 const stk=i=>`<div class="stk" style="background:${SCOL[Math.floor(i/100)%10]};box-shadow:0 4px 0 #0001,0 0 0 5px ${RING[Math.floor(i/1000)%10]}">${EM[i%100]}</div>`;
-const haveStk=k=>Math.min(MAXSTK,Math.floor(k.stars/PER));
+const stkFor=(k,st)=>{const cut=k.stkCut===undefined?st:k.stkCut;return Math.min(MAXSTK,Math.floor(Math.min(st,cut)/3)+Math.floor(Math.max(0,st-cut)/PER))};
+const haveStk=k=>stkFor(k,k.stars);
+const toNext=k=>{const cut=k.stkCut||0;return k.stars<cut?3-(k.stars%3):PER-((k.stars-cut)%PER)};
 const PRAISE={vi:'Giỏi quá!',ko:'잘했어요!'};
 const M={vi:'🐢',ko:'🐯'};
 const app=document.getElementById('app');
@@ -413,17 +421,21 @@ let P={cur:'',k:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem('bame-play')||'{}'))}catch(e){}
 const newJar=!P.jar;P.jar=Object.assign({base:0,goal:50,t:0},P.jar||{});
 KIDS.forEach(k=>{P.k[k.id]=Object.assign({stars:0,t:0,spent:0,ws:{},pets:[{sp:k.pet,st:0}],pages:1,pl:{},lang:k.lang,ch:k.ch,rate:k.rate,text:true,mic:'rec',av:k.av,easy:k.easy},P.k[k.id]||{})});
-KIDS.forEach(k=>{const K=P.k[k.id];if(!K.petInit){if(K.pets.length===1&&K.pets[0].sp===0)K.pets[0].sp=k.pet;K.petInit=1}});
+KIDS.forEach(k=>{const K=P.k[k.id];if(K.stkCut===undefined)K.stkCut=K.stars||0;if(!K.turnMig){if(K.lang==='mix')K.lang='round';K.turnMig=1}if(!K.petInit){if(K.pets.length===1&&K.pets[0].sp===0)K.pets[0].sp=k.pet;K.petInit=1}});
 if(newJar){P.jar.base=KIDS.reduce((a,k)=>a+P.k[k.id].stars,0);P.jar.t=Date.now()}
 KIDS.forEach(k=>{P.k[k.id].lang=k.lang});
 let S=P.k[P.cur]||P.k.tuan;
-const useCats=()=>{CATS=ALLCATS.filter(c=>!c.only||c.only===S.lang)};useCats();
+const useCats=()=>{CATS=ALLCATS.filter(c=>!c.only||c.only===S.lang)};
 const save=()=>{try{localStorage.setItem('bame-play',JSON.stringify(P))}catch(e){}};
 const kid=()=>KIDS.find(k=>k.id===P.cur);
 let V={s:'who',ek:'lillian',bp:-1,c:0,c2:0,i:0,g:null,startStars:0,set:false,reset:false};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const langs=()=>[S.lang];
-const sayL=(list,done)=>say(list.filter(x=>x[0]===S.lang),done);
+const sayL=(list,done)=>say(list.filter(x=>x[0]===S.lang||x[0]==='en'),done);
+const newRound=()=>{V.rl=null;return;S.turn=S.turn==='vi'?'ko':'vi';V.rl=S.turn;save();showTurn()};
+const showTurn=()=>{document.querySelectorAll('.turn').forEach(x=>x.remove());const l=V.rl;if(!l)return;const t=document.createElement('div');t.className='turn '+l;t.textContent=l==='vi'?'🐢 Turtle round! · Tiếng Việt':'🐯 Tiger round! · 한국어';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)};
+const ENG=()=>S.eng!==false;
+const sandwich=(l,t,en)=>en&&ENG()?[[l,t],['en',en],[l,t]]:[[l,t]];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const pic=w=>{const p=w[0];if(typeof p==='string')return `<span class="emo">${p}</span>`;if(p.g)return `<span class="emo gl">${p.g}</span>`;if(p.c)return `<span class="sw" style="background:${p.c}"></span>`;return `<span class="dots">${'<i></i>'.repeat(p.n)}</span>`};
 const word=(w,l)=>l==='vi'?w[1]:w[2];
@@ -431,19 +443,21 @@ const word=(w,l)=>l==='vi'?w[1]:w[2];
 /* ---------- voices ---------- */
 const VO={vi:null,ko:null};
 const hasTTS='speechSynthesis' in window;
-const loadV=()=>{if(!hasTTS)return;const vs=speechSynthesis.getVoices();for(const l of ['vi','ko']){const m=vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));VO[l]=m.find(v=>/premium|enhanced|natural/i.test(v.name))||m[0]||null}};
+const loadV=()=>{if(!hasTTS)return;const vs=speechSynthesis.getVoices();for(const l of ['vi','ko','en']){const m=vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));VO[l]=m.find(v=>/premium|enhanced|natural/i.test(v.name))||m[0]||null}};
 if(hasTTS){loadV();speechSynthesis.onvoiceschanged=loadV}
 let talkEl=null;
+let sayTok=0;
 const say=(list,done)=>{
   if(!hasTTS){done&&done();return}
   try{speechSynthesis.cancel()}catch(e){}
-  let i=0;
+  let i=0;const mine=++sayTok;
   const next=()=>{
+    if(mine!==sayTok)return;
     document.querySelectorAll('.talk').forEach(x=>x.classList.remove('talk'));
     if(i>=list.length){done&&done();return}
     const [l,t]=list[i++];
     const u=new SpeechSynthesisUtterance(t);
-    u.lang=l==='vi'?'vi-VN':'ko-KR';if(VO[l])u.voice=VO[l];u.rate=S.rate;u.pitch=1.1;
+    u.lang=l==='vi'?'vi-VN':l==='ko'?'ko-KR':'en-US';if(VO[l])u.voice=VO[l];u.rate=S.rate;u.pitch=1.1;
     document.querySelectorAll('[data-talk="'+l+'"]').forEach(x=>x.classList.add('talk'));
     let ended=false;const fin=()=>{if(ended)return;ended=true;setTimeout(next,220)};
     u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(2500,t.length*450/S.rate));
@@ -463,7 +477,7 @@ const confetti=n=>{const cs=['#ff4f9a','#ffd23f','#13a463','#ff7417','#1e6fff','
 const bar=(back)=>{const c=CATS[V.c];return `<div class="bar"><button class="back" data-a="${back}" aria-label="Back">◀</button><div class="ttl">${c.e} ${c.n}<small>${S.lang==='ko'?c.ko:c.vi}</small></div></div>`};
 
 const who=()=>`<div class="who">${KIDS.map(k=>`<button class="kid" style="background:${k.bg}" data-a="kid" data-v="${k.id}"><span class="e">${P.k[k.id].av}</span><b>${k.name}</b><small>${k.lang==='ko'?'🇰🇷 Korean':'🇻🇳 Vietnamese'}</small></button>`).join('')}</div>`;
-const home=()=>`<div class="fun"><button class="fb" style="background:#1d2340;color:#fff" data-a="stories"><span class="e">📖</span>Stories</button><button class="fb" style="background:#ff7417;color:#fff" data-a="moves"><span class="e">🦘</span>Move!</button><button class="fb" style="background:#13a463;color:#fff" data-a="hunt"><span class="e">🔎</span>Find at home</button><button class="fb" style="background:#fff" data-a="pet"><span class="e">${petFace(S.pets[S.pets.length-1])}</span>My pet</button><button class="fb" style="background:#fff" data-a="play"><span class="e">🎨</span>Stickers</button></div><div class="cats">${CATS.map((c,i)=>`<button class="cat" style="background:${c.bg}" data-a="cat" data-v="${i}"><span class="e">${c.e}</span><small>${c.n}<br>${S.lang==='ko'?c.ko:c.vi}</small></button>`).join('')}</div>`;
+const home=()=>`${newBar()}<div class="fun"><button class="fb" style="background:#1d2340;color:#fff" data-a="stories"><span class="e">📖</span>Stories</button><button class="fb" style="background:#ff7417;color:#fff" data-a="moves"><span class="e">🦘</span>Move!</button><button class="fb" style="background:#13a463;color:#fff" data-a="hunt"><span class="e">🔎</span>Find at home</button><button class="fb" style="background:#fff" data-a="pet"><span class="e">${petFace(S.pets[S.pets.length-1])}</span>My pet</button><button class="fb" style="background:#fff" data-a="play"><span class="e">🎨</span>Stickers</button></div><div class="cats">${CATS.map((c,i)=>isOpen(c)?`<button class="cat" style="background:${c.bg};position:relative" data-a="cat" data-v="${i}">${isNew(c)?'<span class="newtag">NEW</span>':''}<span class="e">${c.e}</span><small>${c.n}<br>${S.lang==='ko'?c.ko:c.vi}</small></button>`:'').join('')}${nextPack()?`<div class="cat lockt"><span class="e">🔒</span><small>New topic<br>on Monday</small></div>`:''}</div>`;
 
 const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
 <button class="mode" data-a="look"><span class="e">👀</span>Look</button>
@@ -475,10 +489,10 @@ const cat=()=>{const c=CATS[V.c];return bar('home')+`<div class="modes">
 const look=()=>{const c=CATS[V.c],w=c.w[V.i];return bar('cat')+`<div class="look">
 <button class="big" id="big" data-a="both" aria-label="Say it">${pic(w)}</button>
 <div class="bubs">${langs().map(l=>`<button class="bub ${l}" data-a="say" data-v="${l}" data-talk="${l}"><span class="m">${M[l]}</span><span><span class="w">${S.text?word(w,l):'🔊'}</span>${S.text&&l==='ko'?`<small>${w[3]}</small>`:''}</span></button>`).join('')}</div>
-${S.text&&w[4]?`<p class="enm">${w[4]}</p>`:''}
+${S.text&&w[4]&&ENG()?`<p class="enm">${w[4]}</p>`:''}${S.lang==='round'?`<button class="swap" data-a="swaplang">${V.rl==='vi'?'🐯 Hear Korean':'🐢 Hear Vietnamese'}</button>`:''}
 <div class="nav"><button data-a="prev" aria-label="Previous">◀</button><span>${V.i+1} / ${c.w.length}</span><button data-a="next" aria-label="Next">▶</button></div></div>`};
 
-const sayWord=w=>say(langs().map(l=>[l,word(w,l)]));
+const sayWord=w=>say(langs().length===1?sandwich(langs()[0],word(w,langs()[0]),w[4]):langs().map(l=>[l,word(w,l)]));
 
 /* practice memory: weak words come back more often */
 const wk=(c,i)=>c+':'+i;
@@ -490,39 +504,138 @@ const weakList=K=>Object.entries(K.ws||{}).filter(([k,b])=>b===0).map(([k])=>{co
 
 /* find it: listen first, stars only for first-try right answers, graded at the end */
 const markReady=()=>{const o=document.querySelector('.opts');if(o)o.classList.remove('wait')};
-const newFind=()=>{const c=CATS[V.c];V.startStars=S.stars;V.g={order:pickWords(V.c,6),k:0,tries:0,busy:false,ready:false,res:[]};nextQ()};
+const newFind=()=>{newRound();const c=CATS[V.c];V.startStars=S.stars;V.g={order:pickWords(V.c,6),k:0,tries:0,busy:false,ready:false,res:[]};nextQ()};
 const nextQ=()=>{const g=V.g,c=CATS[V.c],t=g.order[g.k];const others=shuf(c.w.map((_,i)=>i).filter(i=>i!==t)).slice(0,S.ch-1);g.t=t;g.opts=shuf([t,...others]);g.l=pick(langs());g.tries=0;g.busy=false;g.ready=false;draw();const my=tok;sayQ(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})};
 const sayQ=done=>{const g=V.g;say([[g.l,word(CATS[V.c].w[g.t],g.l)]],done)};
 const dots=g=>`<div class="prog">${g.order.map((_,i)=>`<i class="${g.res[i]===true?'on':g.res[i]===false?'miss':''}"></i>`).join('')}</div>`;
-const find=()=>{const g=V.g,c=CATS[V.c];return bar('cat')+`<div class="prompt"><button class="mascot ${g.l}" data-a="replay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button>${dots(g)}</div>
+/* three strikes: a miss shows and says the right answer, then moves on; 3 misses ends the game */
+const LIVES=()=>3;
+const hearts=g=>`<div class="lives" aria-label="${LIVES()-(g.miss||0)} tries left">${'❤️'.repeat(Math.max(0,LIVES()-(g.miss||0)))}${'🤍'.repeat(Math.min(LIVES(),g.miss||0))}</div>`;
+const missShow=(btn,g,rightSel,l,text,next)=>{g.busy=true;g.miss=(g.miss||0)+1;btn.classList.add('no');const r=document.querySelector(rightSel);if(r)r.classList.add('yes');boo();
+  const h=document.querySelector('.lives');if(h)h.outerHTML=hearts(g);const my=tok;
+  setTimeout(()=>{if(my!==tok)return;say([['en','The correct answer was'],[l,text]],()=>setTimeout(()=>{if(my===tok)next()},700))},450)};
+const find=()=>{const g=V.g,c=CATS[V.c];return bar('cat')+`<div class="prompt"><button class="mascot ${g.l}" data-a="replay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button>${dots(g)}${hearts(g)}</div>
 <div class="opts c${S.ch===3?3:2} ${g.ready?'':'wait'}">${g.opts.map(i=>`<button class="opt" data-a="pick" data-v="${i}">${pic(c.w[i])}${S.text&&c.w[i][4]?`<small class="olab">${c.w[i][4]}</small>`:''}</button>`).join('')}</div>`};
 const wrongTap=(btn,g,again)=>{g.tries++;g.ready=false;const o=document.querySelector('.opts');if(o)o.classList.add('wait');btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');boo();const my=tok;setTimeout(()=>{if(my===tok)again(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})},700)};
 const pickFind=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
-  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;learn(V.c,g.t,g.tries===0);btn.classList.add('yes');yay();if(g.tries===0)confetti(14);
+  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;learn(V.c,g.t,g.tries===0);btn.classList.add('yes');yay();if(g.tries===0){confetti(14);award(1);starFly(btn)}
     say([[g.l,g.tries===0?PRAISE[g.l]:word(CATS[V.c].w[g.t],g.l)]]);const my=tok;
     setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length)finishFind();else nextQ()},1700);
-  }else wrongTap(btn,g,sayQ)};
-const finishFind=()=>{const g=V.g,total=g.order.length,right=g.res.filter(Boolean).length,miss=total-right;
-  const hard=S.ch<=2&&!S.easy,max=hard?2:3,earned=hard?(miss===0?2:miss===1?1:0):(miss===0?3:miss===1?2:miss===2?1:0);
-  award(earned);celebrate({earned,max,line:`${right} of ${total} right on the first try`})};
+  }else{g.res[g.k]=false;learn(V.c,g.t,false);missShow(btn,g,`[data-a=pick][data-v="${g.t}"]`,g.l,word(CATS[V.c].w[g.t],g.l),()=>{g.k++;if(g.miss>=LIVES()||g.k>=g.order.length)finishFind();else nextQ()})}};
+const finishFind=()=>{const g=V.g,over=(g.miss||0)>=LIVES(),total=over?g.res.length:g.order.length,right=g.res.filter(Boolean).length,miss=total-right;
+  const bonus=over?0:roundBonus(miss);award(bonus);
+  celebrate(over?{earned:right,max:Math.max(1,right),line:`${LIVES()} misses, game over! You got ${right} right.`}:{earned:right+bonus,max:total+2,line:`${right} of ${total} right on the first try${bonus?` · +${bonus} bonus!`:''}`})};
 
 /* match: stars for remembering, not for flipping everything */
-const newMatch=()=>{const c=CATS[V.c];V.startStars=S.stars;const n=Math.min(c.w.length,S.ch+1);const ids=pickWords(V.c,n);const L=langs();
+const newMatch=()=>{newRound();const c=CATS[V.c];V.startStars=S.stars;const n=Math.min(c.w.length,S.ch+1);const ids=pickWords(V.c,n);const L=langs();
   const cards=[];ids.forEach(i=>{cards.push({w:i,l:L[0]});cards.push({w:i,l:L[L.length-1]})});
   V.g={cards:shuf(cards),up:[],done:new Set(),lock:false,moves:0};draw()};
 const match=()=>{const g=V.g,c=CATS[V.c];const cols=g.cards.length===8?'g4':'';return bar('cat')+`<div class="grid ${cols}">${g.cards.map((k,j)=>{const up=g.up.includes(j),dn=g.done.has(j);return `<button class="mc ${up?'up':''} ${dn?'done':''}" data-a="flip" data-v="${j}" aria-label="Card">${up||dn?pic(c.w[k.w])+(S.text&&c.w[k.w][4]?`<small class="mlab">${c.w[k.w][4]}</small>`:''):'<span class="q">?</span>'}</button>`}).join('')}</div>`};
 const flip=j=>{const g=V.g,c=CATS[V.c];if(g.lock||g.done.has(j)||g.up.includes(j))return;g.up.push(j);draw();const k=g.cards[j];say([[k.l,word(c.w[k.w],k.l)]]);
   if(g.up.length===2){g.lock=true;g.moves++;const [a,b]=g.up;const my=tok;setTimeout(()=>{if(my!==tok)return;if(g.cards[a].w===g.cards[b].w){g.done.add(a);g.done.add(b);yay();confetti(8)}else boo();g.up=[];g.lock=false;draw();
-    if(g.done.size===g.cards.length){const n=g.cards.length/2,earned=S.easy?(g.moves<=n+2?2:g.moves<=3*n?1:0):(g.moves<=n+1?2:g.moves<=2*n?1:0);award(earned);setTimeout(()=>celebrate({earned,max:2,line:`All pairs in ${g.moves} tries`}),500)}},1300)}};
+    if(g.done.size===g.cards.length){const n=g.cards.length/2,bonus=S.easy?(g.moves<=n+2?2:g.moves<=3*n?1:0):(g.moves<=n+1?2:g.moves<=2*n?1:0),earned=1+bonus;award(earned);setTimeout(()=>celebrate({earned,max:3,line:`All pairs in ${g.moves} tries${bonus?` · +${bonus} memory bonus!`:''}`}),500)}},1300)}};
 
 /* stories */
 const stories=()=>`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">📖 Stories<small>Truyện · 이야기</small></div></div>
-<div class="stories">${STORIES.map((s,i)=>`<button class="st" style="background:${s.bg}" data-a="story" data-v="${i}"><span class="e">${s.e}</span>${s.t}<small>${s.vi} · ${s.ko}</small></button>`).join('')}</div>`;
-const story=()=>{const s=STORIES[V.c2],pg=s.p[V.i],last=V.i===s.p.length-1;return `<div class="bar"><button class="back" data-a="stories" aria-label="Back">◀</button><div class="ttl">${s.t}<small>${s.vi} · ${s.ko}</small></div></div><div class="look">
+<div class="stories">${STORIES.map((s,i)=>isOpen(s)?`<button class="st" style="background:${s.bg};position:relative" data-a="story" data-v="${i}">${isNew(s)?'<span class="newtag">NEW</span>':''}<span class="e">${s.e}</span>${s.t}<small>${S.lang==='ko'?s.ko:s.vi}</small></button>`:'').join('')}${nextPack()?`<div class="st lockt"><span class="e">🔒</span>New story on Monday</div>`:''}</div>`;
+const story=()=>{const s=STORIES[V.c2],pg=s.p[V.i],last=V.i===s.p.length-1;return `<div class="bar"><button class="back" data-a="stories" aria-label="Back">◀</button><div class="ttl">${s.t}<small>${langs().map(l=>l==='vi'?s.vi:s.ko).join(' · ')}</small></div></div><div class="look">
 <button class="page" id="big" data-a="readpg" aria-label="Read page">${pg[0]}</button>
 <div class="bubs">${langs().map(l=>`<button class="bub ${l}" data-a="sayline" data-v="${l}" data-talk="${l}"><span class="m">${M[l]}</span><span class="w" style="font-size:clamp(20px,5vw,26px)">${S.text?(l==='vi'?pg[1]:pg[2]):'🔊'}</span></button>`).join('')}</div>
+${S.text&&ENG()&&pg[3]?`<p class="enm">${pg[3]}</p>`:''}
 <div class="nav"><button data-a="pgprev" aria-label="Previous page" ${V.i===0?'style="visibility:hidden"':''}>◀</button><span>${V.i+1} / ${s.p.length}</span><button data-a="pgnext" aria-label="${last?'The end':'Next page'}">${last?'🎉':'▶'}</button></div></div>`};
 const QUIZ=[['🥛','sữa','우유',['🍎','🚗']],['🦆🦆🦆','ba con vịt','오리 세 마리',['🦆','🦆🦆']],['🍚','cơm','밥',['🍌','⚽']],['🌙','mặt trăng','달',['☀️','🌸']]];
+/* ---------- weekly packs: a new topic + story every Monday ---------- */
+// Week 1 starts Monday Dec 7, 2026. Topic words: [picture, Vietnamese, Korean, romanization, English]
+const PACK_START=Date.UTC(2026,11,7);
+const PACKS=[
+{n:'Feelings',vi:'Cảm xúc',ko:'기분',e:'😊',bg:'#ffd1dc',w:[
+ ['😊','vui','기뻐요','gi-ppeo-yo','happy'],['😢','buồn','슬퍼요','seul-peo-yo','sad'],['😠','giận','화나요','hwa-na-yo','angry'],
+ ['😨','sợ','무서워요','mu-seo-wo-yo','scared'],['😴','buồn ngủ','졸려요','jol-lyeo-yo','sleepy'],['🤒','bệnh','아파요','a-pa-yo','sick']],
+ st:{t:'Feelings day',vi:'Một ngày vui buồn',ko:'기분이 바뀌어요',e:'😢🤗',bg:'#ffd1dc',p:[
+ ['😊','Hôm nay con vui.','오늘 기뻐요.','Today I am happy.'],
+ ['🍦😢','Con làm rơi kem. Buồn quá!','아이스크림을 떨어뜨렸어요. 슬퍼요!','I dropped my ice cream. So sad!'],
+ ['🤗','Mẹ ôm con.','엄마가 안아 줘요.','Mommy gives me a hug.'],
+ ['😊','Con vui lại rồi!','다시 기뻐요!','I am happy again!']],
+ q:['😢','buồn','슬퍼요',['😊','😠']]}},
+{n:'Clothes',vi:'Quần áo',ko:'옷',e:'👕',bg:'#c9f0ff',w:[
+ ['👕','áo','셔츠','syeo-cheu','shirt'],['👖','quần','바지','ba-ji','pants'],['🧦','vớ','양말','yang-mal','socks'],
+ ['🧢','nón','모자','mo-ja','hat'],['🧥','áo khoác','외투','oe-tu','coat'],['👗','đầm','원피스','won-pi-seu','dress']],
+ st:{t:'Getting dressed',vi:'Mặc đồ',ko:'옷 입기',e:'👕🧢',bg:'#c9f0ff',p:[
+ ['👕','Mặc áo vô.','셔츠를 입어요.','Put on a shirt.'],
+ ['👖','Mặc quần vô.','바지를 입어요.','Put on pants.'],
+ ['🧦','Mang vớ vô.','양말을 신어요.','Put on socks.'],
+ ['🧢','Đội nón lên.','모자를 써요.','Put on a hat.'],
+ ['🏃','Đi chơi thôi!','놀러 가요!','Let\'s go play!']],
+ q:['🧢','nón','모자',['👖','🧦']]}},
+{n:'Going places',vi:'Xe cộ',ko:'탈것',e:'✈️',bg:'#d6e4ff',w:[
+ ['🚌','xe buýt','버스','beo-seu','bus'],['🚂','xe lửa','기차','gi-cha','train'],['✈️','máy bay','비행기','bi-haeng-gi','airplane'],
+ ['🚲','xe đạp','자전거','ja-jeon-geo','bike'],['🚒','xe cứu hỏa','소방차','so-bang-cha','fire truck'],['🚢','tàu','배','bae','ship']],
+ st:{t:"Going to Grandma's",vi:'Đi thăm bà',ko:'할머니 집에 가요',e:'✈️👵',bg:'#d6e4ff',p:[
+ ['✈️','Mình đi máy bay.','비행기를 타요.','We take an airplane.'],
+ ['🚂','Rồi đi xe lửa.','그리고 기차를 타요.','Then we take a train.'],
+ ['🚌','Rồi đi xe buýt.','그리고 버스를 타요.','Then we take a bus.'],
+ ['👵🏠','Tới nhà bà rồi!','할머니 집에 왔어요!','We are at Grandma\'s house!']],
+ q:['✈️','máy bay','비행기',['🚌','🚲']]}},
+{n:'More fruit',vi:'Trái cây',ko:'과일',e:'🥭',bg:'#ffe7b3',w:[
+ ['🍊','cam','오렌지','o-ren-ji','orange'],['🍇','nho','포도','po-do','grapes'],['🥭','xoài','망고','mang-go','mango'],
+ ['🍍','thơm','파인애플','pa-in-ae-peul','pineapple'],['🍑','đào','복숭아','bok-sung-a','peach'],['🥥','dừa','코코넛','ko-ko-neot','coconut']],
+ st:{t:'Fruit party',vi:'Tiệc trái cây',ko:'과일 파티',e:'🍊🥭',bg:'#ffe7b3',p:[
+ ['🍊','Con ăn cam.','오렌지를 먹어요.','I eat an orange.'],
+ ['🍇','Con ăn nho.','포도를 먹어요.','I eat grapes.'],
+ ['🥭','Con ăn xoài.','망고를 먹어요.','I eat a mango.'],
+ ['😋','Ngon quá!','맛있어요!','So yummy!']],
+ q:['🥭','xoài','망고',['🍊','🍇']]}},
+{n:'Things I do',vi:'Con làm gì',ko:'뭐 해요',e:'🏃',bg:'#d4f5c9',w:[
+ ['🏃','chạy','뛰어요','ttwi-eo-yo','run'],['🚶','đi bộ','걸어요','geo-reo-yo','walk'],['🍽️','ăn','먹어요','meo-geo-yo','eat'],
+ ['😴','ngủ','자요','ja-yo','sleep'],['🛁','tắm','목욕해요','mo-gyo-kae-yo','take a bath'],['🎨','vẽ','그려요','geu-ryeo-yo','draw']],
+ st:{t:'My day',vi:'Một ngày của con',ko:'나의 하루',e:'🌅🎨',bg:'#d4f5c9',p:[
+ ['🌅','Con thức dậy.','일어나요.','I wake up.'],
+ ['🍽️','Con ăn sáng.','아침을 먹어요.','I eat breakfast.'],
+ ['🎨','Con vẽ hình.','그림을 그려요.','I draw a picture.'],
+ ['😴','Con đi ngủ.','잠을 자요.','I go to sleep.']],
+ q:['🎨','vẽ','그려요',['🏃','😴']]}},
+{n:'In the sea',vi:'Dưới biển',ko:'바다',e:'🐳',bg:'#b8ecff',w:[
+ ['🐙','bạch tuộc','문어','mu-neo','octopus'],['🦀','con cua','게','ge','crab'],['🐳','cá voi','고래','go-rae','whale'],
+ ['🐬','cá heo','돌고래','dol-go-rae','dolphin'],['🦈','cá mập','상어','sang-eo','shark'],['🐢','con rùa','거북이','geo-bu-gi','turtle']],
+ st:{t:'In the sea',vi:'Dưới biển',ko:'바다에서',e:'🌊🐳',bg:'#b8ecff',p:[
+ ['🌊','Đây là biển.','바다예요.','This is the sea.'],
+ ['🐳','Cá voi to quá!','고래가 커요!','The whale is so big!'],
+ ['🦀','Con cua nhỏ xíu.','게가 작아요.','The crab is tiny.'],
+ ['🦈','Cá mập! Bơi mau!','상어다! 빨리 헤엄쳐!','A shark! Swim fast!']],
+ q:['🐳','cá voi','고래',['🦀','🐬']]}},
+{n:'Bugs',vi:'Côn trùng',ko:'곤충',e:'🐞',bg:'#e3f7c4',w:[
+ ['🐝','con ong','벌','beol','bee'],['🦋','con bướm','나비','na-bi','butterfly'],['🐞','bọ rùa','무당벌레','mu-dang-beol-le','ladybug'],
+ ['🐜','con kiến','개미','gae-mi','ant'],['🐌','ốc sên','달팽이','dal-paeng-i','snail'],['🐛','con sâu','애벌레','ae-beol-le','caterpillar']],
+ st:{t:'In the garden',vi:'Trong vườn',ko:'정원에서',e:'🐌🦋',bg:'#e3f7c4',p:[
+ ['🐜','Con kiến đi bộ.','개미가 걸어요.','The ant walks.'],
+ ['🐝','Con ong bay.','벌이 날아요.','The bee flies.'],
+ ['🐌','Ốc sên chậm quá!','달팽이는 느려요!','The snail is so slow!'],
+ ['🦋','Con bướm đẹp quá!','나비가 예뻐요!','The butterfly is so pretty!']],
+ q:['🐌','ốc sên','달팽이',['🐜','🦋']]}},
+{n:'Lunar New Year',vi:'Tết',ko:'설날',e:'🧧',bg:'#ffc2c2',w:[
+ ['🎉','Tết','설날','seol-lal','Lunar New Year'],['🧧','lì xì','세뱃돈','se-baet-don','lucky money'],['🎆','pháo hoa','불꽃놀이','bul-kkot-no-ri','fireworks'],
+ ['🙇','chúc Tết','세배','se-bae','New Year greeting to elders'],['🥳','năm mới','새해','sae-hae','new year']],
+ st:{t:'Happy New Year',vi:'Chúc mừng năm mới',ko:'새해 복 많이 받으세요',e:'🧧🎆',bg:'#ffc2c2',p:[
+ ['🎉','Tết tới rồi!','설날이에요!','It\'s Lunar New Year!'],
+ ['🙇👵👴','Con chúc Tết ông bà.','할머니, 할아버지께 세배해요.','I give New Year wishes to Grandma and Grandpa.'],
+ ['🧧','Con được lì xì!','세뱃돈을 받아요!','I get lucky money!'],
+ ['🎆','Chúc mừng năm mới!','새해 복 많이 받으세요!','Happy New Year!']],
+ q:['🧧','lì xì','세뱃돈',['🎆','🎉']]}}];
+const weekNo=()=>{const d=new Date();const t=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());return Math.floor((t-PACK_START)/(7*86400000))};
+const packsOpen=()=>Math.max(0,Math.min(PACKS.length,weekNo()+1));
+const daysToMonday=()=>{const d=new Date().getDay();return d===1?7:(8-d)%7||7};
+PACKS.forEach((pk,n)=>{ALLCATS.push({n:pk.n,vi:pk.vi,ko:pk.ko,e:pk.e,bg:pk.bg,w:pk.w,wk:n});STORIES.push({...pk.st,wk:n});QUIZ.push(pk.st.q)});
+const isOpen=x=>x.wk===undefined||x.wk<packsOpen();
+const isNew=x=>x.wk!==undefined&&x.wk===packsOpen()-1&&weekNo()<PACKS.length;
+const nextPack=()=>packsOpen()<PACKS.length?PACKS[packsOpen()]:null;
+const newBar=()=>{const n=packsOpen()-1;if(n<0||weekNo()>=PACKS.length)return'';const pk=PACKS[n],ci=CATS.findIndex(c=>c.wk===n),si=STORIES.findIndex(x=>x.wk===n),dd=daysToMonday();
+  return `<div class="newbar"><div class="nbh"><span class="spark">✨</span><b>New this week!</b><small>${S.lang==='ko'?'새로운 거':'Mới'}</small></div>
+<div class="nbb"><button class="nbt" data-a="cat" data-v="${ci}"><span class="e">${pk.e}</span>${pk.n}</button><button class="nbt" data-a="story" data-v="${si}"><span class="e">📖</span>${pk.st.t}</button></div>
+<p class="nbn">${nextPack()?`🔒 Next surprise on Monday${dd>1?` (in ${dd} days)`:' (tomorrow!)'}`:'You opened every weekly surprise! 🎉'}</p></div>`};
+const newWeekDue=()=>P.cur&&packsOpen()>0&&S.seenPack!==packsOpen();
+const openNewWeek=()=>{closeOv();S.seenPack=packsOpen();save();const pk=PACKS[packsOpen()-1];const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="popc"><div class="e">✨</div><h2>New this week!</h2><p class="rline">${S.lang==='ko'?'이번 주 새로운 거!':'Mới tuần này!'}</p><div class="nbb" style="margin:12px 0"><span class="nbt big1"><span class="e">${pk.e}</span>${pk.n}</span><span class="nbt big1"><span class="e">📖</span>${pk.st.t}</span></div><div class="row"><button data-a="newweekok" aria-label="Let's go">👍</button></div></div>`;
+  document.body.appendChild(ov);confetti(50);yay();say(langs().map(l=>[l,l==='vi'?'Có cái mới nè!':'새로운 거 있어요!']))};
 const newQuiz=()=>{const q=QUIZ[V.c2];V.g={q,opts:shuf([q[0],...q[3]]),l:pick(langs()),tries:0,ready:false,busy:false};draw();const g=V.g,my=tok;sayQuiz(()=>{if(my===tok&&V.g===g){g.ready=true;markReady()}})};
 const sayQuiz=done=>{const g=V.g;say([[g.l,g.l==='vi'?g.q[1]:g.q[2]]],done)};
 const squiz=()=>{const s=STORIES[V.c2],g=V.g;return `<div class="bar"><button class="back" data-a="stories" aria-label="Back">◀</button><div class="ttl">${s.t}<small>Which one? · Cái nào? · 어느 거예요?</small></div></div>
@@ -530,26 +643,29 @@ const squiz=()=>{const s=STORIES[V.c2],g=V.g;return `<div class="bar"><button cl
 <div class="opts c3 ${g.ready?'':'wait'}">${g.opts.map((o,i)=>`<button class="opt qo" data-a="qpick" data-v="${i}"><span class="emo">${o}</span></button>`).join('')}</div>`};
 const pickQuiz=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
   if(g.opts[i]===g.q[0]){g.busy=true;btn.classList.add('yes');const earned=g.tries===0?1:0;award(earned);setTimeout(()=>celebrate({earned,max:1,line:earned?'Right on the first try!':'Found it!'}),700)}
-  else wrongTap(btn,g,sayQuiz)};
-const readPage=()=>{const pg=STORIES[V.c2].p[V.i];say(langs().map(l=>[l,l==='vi'?pg[1]:pg[2]]))};
+  else{const ri=g.opts.indexOf(g.q[0]);missShow(btn,g,`[data-a=qpick][data-v="${ri}"]`,g.l,g.l==='vi'?g.q[1]:g.q[2],()=>celebrate({earned:0,max:1,line:'Now you know it for next time!'}))}};
+const readPage=()=>{const pg=STORIES[V.c2].p[V.i],L=langs();say(L.length===1?sandwich(L[0],L[0]==='vi'?pg[1]:pg[2],pg[3]):L.map(l=>[l,l==='vi'?pg[1]:pg[2]]))};
 
 /* say it back: listen, your turn (tap / record / auto-check), compare */
 let tok=0;
 const MIC={rec:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),asr:!!(window.SpeechRecognition||window.webkitSpeechRecognition)};
 const TRY='Try again! · Thử lại nha! · 다시 해 봐요!';
 const useMic=()=>!V.noMic&&((S.mic==='rec'&&MIC.rec)||(S.mic==='asr'&&MIC.asr));
-const newEcho=()=>{V.noMic=false;const c=CATS[V.c];V.startStars=S.stars;V.g={order:pickWords(V.c,6),k:0};echoQ()};
+const newEcho=()=>{newRound();V.noMic=false;const c=CATS[V.c];V.startStars=S.stars;V.g={order:pickWords(V.c,6),k:0};echoQ()};
 const curW=()=>CATS[V.c].w[V.g.order[V.g.k]];
 const echoQ=()=>{const g=V.g,w=curW();g.l=pick(langs());g.ph='listen';g.msg='';g.clip=null;g.heard='';draw();const my=++tok;
-  say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;
+  say(sandwich(g.l,word(w,g.l),w[4]),()=>{if(my!==tok)return;
     if(useMic()){g.ph='mic';draw();return}
     g.ph='turn';draw();tone([880],'sine',.12);
     setTimeout(()=>{if(my!==tok)return;g.ph='again';draw();say([[g.l,word(w,g.l)]],()=>{if(my!==tok)return;g.ph='check';draw()})},3200)})};
 const unlockAC=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}};
 const MICWHY={NotAllowedError:'Mic permission is off for this site.','not-allowed':'Mic permission is off for this site.','service-not-allowed':'Speech recognition is off. Turn on Dictation, or use Record & play back.','audio-capture':'No microphone found.',NotFoundError:'No microphone found.',NotReadableError:'Another app is using the mic.',SecurityError:'The mic is blocked here (open your GitHub link).',nomr:'This browser can’t record.',nosr:'Speech recognition isn’t available here.'};
 const micFail=why=>{const g=V.g;V.noMic=true;const k=why&&(why.name||why.error||why)||'';g.msg='🎤 '+(MICWHY[k]||'The mic didn’t start.')+' Tap ✅ for now. ('+esc(String(k||'unknown'))+')';g.ph='check';draw()};
-const playClip=(blob,done)=>{const fb=()=>{try{const a=new Audio(URL.createObjectURL(blob));a.onended=()=>done();a.play().catch(()=>done())}catch(e){done()}};
-  try{blob.arrayBuffer().then(b=>AC.decodeAudioData(b)).then(buf=>{const src=AC.createBufferSource(),gn=AC.createGain();gn.gain.value=2;src.buffer=buf;src.connect(gn).connect(AC.destination);src.onended=()=>setTimeout(done,250);src.start()}).catch(fb)}catch(e){fb()}};
+let PL=null;const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const unlockPL=()=>{try{if(!PL){PL=new Audio();PL.setAttribute('playsinline','');PL.preload='auto'}PL.src=SILENT;const p=PL.play();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+const playClip=(blob,done)=>{let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(wd);try{PL&&PL.pause()}catch(e){}done()};const wd=setTimeout(end,5000);
+  const viaAC=()=>{if(fin)return;try{unlockAC();if(!AC){end();return}blob.arrayBuffer().then(b=>AC.decodeAudioData(b)).then(buf=>{if(fin)return;const src=AC.createBufferSource(),gn=AC.createGain();gn.gain.value=2;src.buffer=buf;src.connect(gn).connect(AC.destination);src.onended=()=>setTimeout(end,250);src.start();setTimeout(end,buf.duration*1000+900)}).catch(end)}catch(e){end()}};
+  try{const a=PL||new Audio();a.onended=()=>setTimeout(end,250);a.onerror=()=>viaAC();a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0){clearTimeout(wd);setTimeout(end,a.duration*1000+1200)}};a.src=URL.createObjectURL(blob);a.volume=1;const p=a.play();if(p&&p.then)p.then(()=>{},()=>viaAC())}catch(e){viaAC()}};
 const meter=(stream,my)=>{try{const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=512;src.connect(an);const d=new Uint8Array(an.fftSize);
   const loop=()=>{if(my!==tok||V.g.ph!=='rec'){try{src.disconnect()}catch(e){}return}an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const el=document.getElementById('lvl');if(el)el.style.transform='scale('+(1+Math.min(m,90)/70)+')';requestAnimationFrame(loop)};loop()}catch(e){}};
 const startRec=()=>{const g=V.g,w=curW(),my=tok;g.asrNow=false;g.ph='rec';draw();
@@ -577,7 +693,7 @@ const startAsr=()=>{const g=V.g,w=curW(),my=tok;const miss=()=>{g.msg=TRY;g.ph='
   r.onend=()=>{if(!got&&my===tok){got=true;miss()}};
   try{r.start()}catch(e){micFail(e)}
   setTimeout(()=>{try{r.stop()}catch(e){}},6000)};
-const micGo=()=>{unlockAC();try{hasTTS&&speechSynthesis.cancel()}catch(e){}const g=V.g;if(S.mic==='asr'&&(g.ph==='mic2'||!MIC.rec))startAsr();else startRec()};
+const micGo=()=>{unlockAC();unlockPL();try{hasTTS&&speechSynthesis.cancel()}catch(e){}const g=V.g;if(S.mic==='asr'&&(g.ph==='mic2'||!MIC.rec))startAsr();else startRec()};
 const echo=()=>{const g=V.g,w=curW();const prog=`<div class="prog" style="justify-content:center;margin-bottom:12px">${g.order.map((_,i)=>`<i class="${i<g.k?'on':''}"></i>`).join('')}</div>`;
   const txt=S.text?`<div class="bub ${g.l}" style="justify-content:center"><span class="m">${M[g.l]}</span><span><span class="w">${word(w,g.l)}</span>${g.l==='ko'?`<small>${w[3]}</small>`:''}</span></div>`:'';
   let mid,ctl='';
@@ -593,12 +709,12 @@ const echo=()=>{const g=V.g,w=curW();const prog=`<div class="prog" style="justif
   else if(g.ph==='mic2')ctl=`<div class="chk"><button class="rp" data-a="myclip" aria-label="Hear my voice">🎧</button><button class="rp" data-a="sayw" aria-label="Hear the word">${M[g.l]}🔊</button></div>`;
   return bar('cat')+prog+`<div class="look">${mid}${['listen','again','check','mic','mic2'].includes(g.ph)?txt:''}${ctl}</div>`};
 const echoOk=checked=>{const g=V.g;tok++;if(checked){award(1);g.earned=(g.earned||0)+1;confetti(18)}yay();say([[g.l,PRAISE[g.l]]]);g.ph='done';const my=tok;
-  setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length){const auto=S.mic==='asr'&&MIC.asr&&!V.noMic;celebrate(auto?{earned:g.earned||0,max:g.order.length,line:'Stars for words the phone heard right'}:{earned:0,max:0,line:'Practice round. Stars come from Auto-check.'})}else echoQ()},1500)};
+  setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length){const auto=S.mic==='asr'&&MIC.asr&&!V.noMic;celebrate(auto?{earned:g.earned||0,max:g.order.length,line:'Stars for words the phone heard right'}:(award(1),{earned:1,max:1,line:'Great practicing! Auto-check gives a star for every word.'}))}else echoQ()},1500)};
 
 /* sticker book: 10,000 stickers, one page at a time */
 const book=()=>{const have=haveStk(S),pages=Math.ceil(MAXSTK/BOOKPG);if(V.bp<0)V.bp=Math.max(0,Math.min(pages-1,Math.floor(Math.max(0,have-1)/BOOKPG)));const p=V.bp,st=p*BOOKPG;
   const cells=[];for(let i=st;i<Math.min(st+BOOKPG,MAXSTK);i++)cells.push(i<have?stk(i):`<div class="stk lock">?</div>`);
-  const left=PER-S.stars%PER;
+  const left=toNext(S);
   return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">${kid().name}'s stickers<small>${have.toLocaleString()} of ${MAXSTK.toLocaleString()} · Sổ dán hình · 스티커 북</small></div></div>
 <p class="note">${have>=MAXSTK?'Every sticker found! 🎉':`⭐ ${left} more for the next sticker`}</p>
 <div class="book">${cells.join('')}</div>
@@ -610,11 +726,15 @@ const jarFill=()=>Math.max(0,KIDS.reduce((a,k)=>a+P.k[k.id].stars,0)-P.jar.base)
 const jarFull=()=>false;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const dbl=()=>S.dbl===today();
-const award=n=>{if(!(n>0))return;if(dbl())n*=2;S.stars+=n;S.t=Date.now();save();upStars();queueSync()};
+const starFly=from=>{try{const pill=document.getElementById('stars');if(!from||!pill)return;const a=from.getBoundingClientRect(),b=pill.getBoundingClientRect();const st=document.createElement('span');st.className='flystar';st.textContent='⭐';st.style.left=(a.left+a.width/2)+'px';st.style.top=(a.top+a.height/2)+'px';st.style.setProperty('--dx',(b.left+b.width/2-a.left-a.width/2)+'px');st.style.setProperty('--dy',(b.top+b.height/2-a.top-a.height/2)+'px');document.body.appendChild(st);setTimeout(()=>{st.remove();const pl=pill.parentElement;pl.classList.remove('bump');void pl.offsetWidth;pl.classList.add('bump')},750)}catch(e){}};
+const roundBonus=miss=>S.easy?(miss<=1?2:miss<=2?1:0):(miss===0?2:miss===1?1:0);
+const wkKey=()=>'w'+weekNo();
+const wkRec=()=>{S.wk=S.wk||{};const k=wkKey();return S.wk[k]=S.wk[k]||{stars:0,games:0}};
+const award=n=>{if(!(n>0))return;if(dbl())n*=2;wkRec().stars+=n;S.stars+=n;S.t=Date.now();save();upStars();queueSync()};
 const spend=n=>{if(wallet()<n)return false;S.spent=(S.spent||0)+n;S.t=Date.now();save();upStars();queueSync();return true};
 
 /* celebrate: shows the stars earned and why */
-const celebrate=(r={earned:0,max:0,line:''})=>{const before=Math.min(MAXSTK,Math.floor(V.startStars/PER)),now=haveStk(S);const nNew=now-before;const good=r.earned>0||r.max===0;
+const celebrate=(r={earned:0,max:0,line:''})=>{wkRec().games++;save();const before=stkFor(S,V.startStars),now=haveStk(S);const nNew=now-before;const good=r.earned>0||r.max===0;
   if(r.earned>0){confetti(60);yay()}else tone([523,659]);
   const starsRow=r.max>0?`<div class="rstars">${'⭐'.repeat(r.earned)}${'<span class="dim">⭐</span>'.repeat(r.max-r.earned)}</div>`:'';
   const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="popc"><div class="e">${r.earned>0?'🎉':'💪'}</div><h2>${r.earned>0?(S.lang==='ko'?`최고예요, ${kid().name}!`:`Giỏi quá, ${kid().name}!`):r.max>0?(S.lang==='ko'?'Good try! · 힘내요!':'Good try! · Cố lên!'):'All done! · Xong rồi! · 끝!'}</h2>${starsRow}<p class="rline">${r.line||''}${dbl()&&r.earned>0?' · Double stars today! ⭐×2':''}</p>${r.earned===0&&r.max>0?'<p class="rline">Listen first, then tap. Stars are for right answers!</p>':''}${nNew>0?`${stk(now-1)}<p style="margin:0;font-weight:800">${nNew>1?nNew+' new stickers!':'New sticker!'}</p>`:''}<div class="row"><button data-a="again" aria-label="Play again">🔁</button><button data-a="home" aria-label="Home">🏠</button></div></div>`;
@@ -635,9 +755,38 @@ const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200)};
 const syncStat=()=>navigator.onLine===false?'📴 Offline. Stars are saved on this iPad and will sync when you’re back online.':!SY.code?'Add a family code: tap Make a code on the first iPad, then type the same code on the other.':!syncOn()?'⚠️ Check the database URL and code':SY.err?'⚠️ '+SY.err:SY.last?'✅ Synced at '+new Date(SY.last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Connecting…';
 const showStat=()=>{const el=document.getElementById('systat');if(el)el.textContent=syncStat()};
 const num=(x,hi)=>{const v=Math.floor(Number(x));return Number.isFinite(v)?Math.max(0,Math.min(hi,v)):0};
+const hashStr=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
+const isFresh=K=>!(Number(K.t)>0)&&!(K.stars>0)&&(K.pages||1)<=1&&!Object.keys(K.pl||{}).length&&!(K.pets||[]).some(p=>p.st>0);
+const fetchBackup=async id=>{try{const r=await fetch(syncBase()+'/backup/'+id+'.json',{cache:'no-store'});if(!r.ok)return null;const b=await r.json();if(!b||typeof b.d!=='string')return null;return JSON.parse(b.d)}catch(e){return null}};
+const cleanKid=(o,K)=>{const out={...K};if(!o||typeof o!=='object')return out;const n=(x,hi)=>Math.max(0,Math.min(hi,Math.floor(Number(x))||0));
+  for(const f of ['stars','spent','pages','stkCut','seenPack'])if(o[f]!==undefined)out[f]=n(o[f],f==='pages'?MAXPAGES:1e6);
+  if(Number.isFinite(Number(o.t)))out.t=Number(o.t);
+  for(const f of ['lastGift','dbl','turn','lang','mic'])if(typeof o[f]==='string'&&o[f].length<20)out[f]=o[f];
+  for(const f of ['text','easy','eng','petInit','turnMig'])if(typeof o[f]==='boolean'||typeof o[f]==='number')out[f]=o[f];
+  if(AVS.includes(o.av))out.av=o.av;if(typeof o.wear==='string'&&(o.wear===''||HATS.includes(o.wear)))out.wear=o.wear;
+  if(Array.isArray(o.hats))out.hats=o.hats.filter(h=>HATS.includes(h));
+  if(Array.isArray(o.pets)&&o.pets.length)out.pets=o.pets.slice(0,200).map(p=>({sp:n(p&&p.sp,PETS.length-1),st:n(p&&p.st,FEED.length)}));
+  if(o.ws&&typeof o.ws==='object'){out.ws={};for(const k in o.ws)if(/^\d+:\d+$/.test(k))out.ws[k]=n(o.ws[k],4)}
+  if(o.pl&&typeof o.pl==='object'){out.pl={};for(const k in o.pl){if(!/^\d+$/.test(k)||!Array.isArray(o.pl[k]))continue;out.pl[k]=o.pl[k].slice(0,PERPAGE).map(q=>[n(q&&q[0],MAXSTK),Math.max(0,Math.min(100,Number(q&&q[1])||50)),Math.max(0,Math.min(100,Number(q&&q[2])||50))])}}
+  if(o.wk&&typeof o.wk==='object'){out.wk={};for(const k in o.wk)if(/^w-?\d+$/.test(k))out.wk[k]={stars:n(o.wk[k]&&o.wk[k].stars,1e6),games:n(o.wk[k]&&o.wk[k].games,1e6)}}
+  return out};
+const applyBackup=(id,o)=>{P.k[id]=cleanKid(o,P.k[id]);if(P.cur===id)S=P.k[id];save()};
+const wordName=k=>{const [c,i]=k.split(':').map(Number);const w=CATS[c]&&CATS[c].w[i];return w?`${w[4]||''} (${w[1]} / ${w[2]})`:null};
+const buildReport=id=>{const K=P.k[id],k=KIDS.find(x=>x.id===id),cur=(K.wk||{})['w'+weekNo()]||{stars:0,games:0},last=(K.wk||{})['w'+(weekNo()-1)]||{stars:0,games:0};
+  const ws=K.ws||{},learned=Object.keys(ws).filter(x=>ws[x]>=3).map(wordName).filter(Boolean).slice(0,20),practice=Object.keys(ws).filter(x=>ws[x]===0).map(wordName).filter(Boolean).slice(0,20);
+  const p=K.pets[K.pets.length-1],pk=packsOpen()>0?PACKS[packsOpen()-1]:null;
+  return {t:Date.now(),name:k.name,week:weekNo()+1,starsThisWeek:cur.stars,gamesThisWeek:cur.games,starsLastWeek:last.stars,gamesLastWeek:last.games,totalStars:K.stars,stickers:haveStk(K),
+    pet:`${PETS[p.sp%PETS.length].n}, stage ${p.st} of ${FEED.length}`,petsGrown:K.pets.filter(q=>q.st>=FEED.length).length,learned:learned.length?learned:['(none yet)'],practice:practice.length?practice:['(none right now)'],
+    newThisWeek:pk?`${pk.n} topic + "${pk.st.t}" story`:'none',nextWeek:nextPack()?`${nextPack().n} + "${nextPack().st.t}"`:'all 8 weekly packs are open'}};
+let backupMsg='';
+const backupNow=async()=>{const push={};for(const k of KIDS){const d=JSON.stringify(P.k[k.id]);const h=hashStr(d);SY.bh=SY.bh||{};if(SY.bh[k.id]!==h){push['backup/'+k.id]={t:Date.now(),d};push['report/'+k.id]=buildReport(k.id);push._h=push._h||{};push._h[k.id]=h}}
+  if(!Object.keys(push).length)return;const hs=push._h;delete push._h;
+  try{const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok){backupMsg=w.status===401?'⚠️ Backup needs the new database rules (paste the new rules file).':'⚠️ Backup error '+w.status;return}
+    Object.assign(SY.bh,hs);SY.lastBackup=Date.now();backupMsg='';saveSY()}catch(e){}};
 const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
-  try{const r=await fetch(syncBase()+'.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'Database said no. Check the rules.':'Error '+r.status);
-    const all=(await r.json())||{},srv=all.kids||{};const push={};let changed=false;
+  try{const [r,rj]=await Promise.all([fetch(syncBase()+'/kids.json',{cache:'no-store'}),fetch(syncBase()+'/jar.json',{cache:'no-store'})]);if(!r.ok||!rj.ok)throw new Error((r.status===401||rj.status===401)?'Database said no. Check the rules.':'Error '+(r.ok?rj.status:r.status));
+    const all={kids:(await r.json())||{},jar:await rj.json()},srv=all.kids||{};const push={};let changed=false;
+    for(const k of KIDS){if(isFresh(P.k[k.id])){const b=await fetchBackup(k.id);if(b&&b.stars>0){applyBackup(k.id,b);changed=true;SY.restored=(SY.restored||'')+k.name+' '}}}
     for(const k of KIDS){const l=P.k[k.id],s=srv[k.id];const lt=Number(l.t)||0;
       const st=s&&typeof s==='object'&&Number.isFinite(Number(s.stars))?{stars:num(s.stars,100000),spent:num(s.spent,100000),t:Number(s.t)||0}:null;
       if(st&&(st.t>lt||(st.t===lt&&st.stars>l.stars))){if(l.stars!==st.stars||l.t!==st.t||(l.spent||0)!==st.spent){l.stars=st.stars;l.spent=st.spent;l.t=st.t;changed=true}}
@@ -647,6 +796,7 @@ const sync=async()=>{if(!syncOn()||syncing)return;syncing=true;
     else if(!sj||J.t>(Number(sj.t)||0))push.jar={base:J.base,goal:J.goal,t:J.t};
     if(Object.keys(push).length){const w=await fetch(syncBase()+'.json',{method:'PATCH',body:JSON.stringify(push)});if(!w.ok)throw new Error(w.status===401?'Database said no. Update the rules (new rules file).':'Error '+w.status)}
     SY.last=Date.now();SY.err='';if(changed){save();upStars();if(['who','book','home','jar','pet','play'].includes(V.s))draw()}
+    await backupNow();
   }catch(e){SY.err=e&&e.message&&!/fetch|network|load/i.test(e.message)?e.message:/github\.io$/.test(location.hostname)?'Can’t reach the database right now. Stars are saved and will sync later.':'Can’t reach the database. Sync only works from your GitHub link.'}
   syncing=false;saveSY();showStat()};
 setInterval(()=>{if(document.visibilityState!=='hidden')sync()},15000);
@@ -658,10 +808,11 @@ const openGate=(then,q)=>{closeOv();(then||openSet)();return;gateDo=then||openSe
   const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="set gate" role="dialog" aria-label="Grown-ups only"><h2>Grown-ups only</h2>${q?`<p style="margin:0 0 6px">${q}</p>`:''}<p style="margin:0 0 12px">What is ${a} + ${b}?</p><div class="seg">${shuf([...opts]).map(n=>`<button data-a="gate" data-v="${n===ans?1:0}">${n}</button>`).join('')}</div><button class="close" data-a="closeset" style="background:#888">Cancel</button></div>`;document.body.appendChild(ov)};
 
 /* settings (per kid, plus device sync) */
-const seg=(k,opts)=>{const K=P.k[V.ek];return `<div class="seg">${opts.map(([v,t])=>`<button class="${K[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`};
+const seg=(k,opts)=>{const K=P.k[V.ek];if(k==='eng'&&K.eng===undefined)K.eng=true;return `<div class="seg">${opts.map(([v,t])=>`<button class="${K[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`};
 const settings=()=>{const K=P.k[V.ek],kn=KIDS.find(k=>k.id===V.ek).name;const vs=l=>VO[l]?`✅ ${esc(VO[l].name)}`:'❌ not found on this device';return `<div class="set" role="dialog" aria-label="Parent settings"><h2>Settings</h2>
 <div class="seg kidtabs">${KIDS.map(k=>`<button class="${V.ek===k.id?'on':''}" data-a="ek" data-v="${k.id}">${P.k[k.id].av} ${k.name}</button>`).join('')}</div>
 <h3>${kn}'s picture</h3>${seg('av',AVS.map(a=>[a,a]))}
+<h3>English help</h3>${seg('eng',[[true,'On'],[false,'Off']])}<p class="hint">Says the word, then English, then the word again (stories, Look, Say it back, Find at home). Never during Find it questions.</p>
 <h3>Pictures in "Find it"</h3>${seg('ch',[[2,'2'],[3,'3'],[4,'4']])}
 <h3>Talking speed</h3>${seg('rate',[[0.6,'Slow'],[0.8,'Gentle'],[1,'Normal']])}
 <h3>${kn} needs practice on</h3><p class="hint" style="margin-top:0;font-size:24px">${weakList(K).map(w=>pic(w).replace('class="emo"','class="emo" style="display:inline-block"')).join(' ')||'<span style="font-size:15px">Nothing yet. Missed words show up here and come back more often in games.</span>'}</p>
@@ -677,20 +828,23 @@ const closeOv=()=>document.querySelectorAll('.ov').forEach(o=>o.remove());
 document.addEventListener('input',e=>{if(e.target.id==='syurl'){SY.url=e.target.value.trim();SY.err='';SY.last=0;saveSY();showStat()}else if(e.target.id==='sycode'){SY.code=e.target.value.trim();SY.err='';SY.last=0;saveSY();showStat()}});
 
 /* move! : hear the action, do it, then show which one you did */
-const newMoves=()=>{V.startStars=S.stars;V.g={order:shuf(MOVES.map((_,i)=>i)).slice(0,6),k:0,res:[],ph:'hear',tries:0,ready:false,busy:false};moveQ()};
+const newMoves=()=>{newRound();V.startStars=S.stars;V.g={order:shuf(MOVES.map((_,i)=>i)).slice(0,6),k:0,res:[],ph:'hear',tries:0,ready:false,busy:false};moveQ()};
 const moveQ=()=>{const g=V.g;g.l=pick(langs());g.ph='hear';g.tries=0;g.busy=false;g.ready=false;g.t=g.order[g.k];draw();const my=tok;
   say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]],()=>{if(my!==tok)return;g.ph='do';draw();setTimeout(()=>{if(my!==tok)return;g.ph='pick';const o=shuf(MOVES.map((_,i)=>i).filter(i=>i!==g.t)).slice(0,2);g.opts=shuf([g.t,...o]);g.ready=true;draw()},4000)})};
-const moves=()=>{const g=V.g,m=MOVES[g.t];const head=`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">🦘 Move!<small>Vận động · 움직여요</small></div></div><div class="prompt"><button class="mascot ${g.l}" data-a="mreplay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button>${dots(g)}</div>`;
+const moves=()=>{const g=V.g,m=MOVES[g.t];const head=`<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">🦘 Move!<small>Vận động · 움직여요</small></div></div><div class="prompt"><button class="mascot ${g.l}" data-a="mreplay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button>${dots(g)}${hearts(g)}</div>`;
   if(g.ph==='hear')return head+`<div class="look"><div class="ear ${g.l}"><span class="e">👂</span>Listen! · Nghe nè! · 잘 들어요!</div></div>`;
   if(g.ph==='do')return head+`<div class="look"><div class="ear ${g.l} go"><span class="e">💃</span>Do it now! · Làm đi! · 해 봐요!</div></div>`;
   return head+`<p class="note">What did you do? · Con làm gì? · 뭐 했어요?</p><div class="opts c3">${g.opts.map(i=>`<button class="opt" data-a="mpick" data-v="${i}"><span class="emo">${MOVES[i][0]}</span></button>`).join('')}</div>`};
 const pickMove=(btn,i)=>{const g=V.g;if(g.busy||!g.ready)return;
-  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;btn.classList.add('yes');yay();say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]]);const my=tok;setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length){const right=g.res.filter(Boolean).length,miss=g.order.length-right,earned=miss===0?3:miss===1?2:miss===2?1:0;award(earned);celebrate({earned,max:3,line:`${right} of ${g.order.length} moves right`})}else moveQ()},1600)}
-  else wrongTap(btn,g,done=>say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]],done))};
+  if(i===g.t){g.busy=true;g.res[g.k]=g.tries===0;btn.classList.add('yes');yay();if(g.tries===0){award(1);starFly(btn)}say([[g.l,MOVES[g.t][g.l==='vi'?1:2]]]);const my=tok;setTimeout(()=>{if(my!==tok)return;g.k++;if(g.k>=g.order.length){finishMove()}else moveQ()},1600)}
+  else{g.res[g.k]=false;missShow(btn,g,`[data-a=mpick][data-v="${g.t}"]`,g.l,MOVES[g.t][g.l==='vi'?1:2],()=>{g.k++;if(g.miss>=LIVES()||g.k>=g.order.length)finishMove();else moveQ()})}};
+const finishMove=()=>{const g=V.g,over=(g.miss||0)>=LIVES(),total=over?g.res.length:g.order.length,right=g.res.filter(Boolean).length,bonus=over?0:roundBonus(total-right);award(bonus);
+  celebrate(over?{earned:right,max:Math.max(1,right),line:`${LIVES()} misses, game over! You got ${right} moves right.`}:{earned:right+bonus,max:total+2,line:`${right} of ${total} moves right${bonus?` · +${bonus} bonus!`:''}`})};
 
 /* find at home: go fetch real things; a grown-up confirms how many */
-const newHunt=()=>{V.startStars=S.stars;V.g={items:shuf(HOMEFIND.map((_,i)=>i)).slice(0,3),k:0,shown:false,hints:0};huntQ()};
+const newHunt=()=>{newRound();V.startStars=S.stars;V.g={items:shuf(HOMEFIND.map((_,i)=>i)).slice(0,3),k:0,shown:false,hints:0};huntQ()};
 const huntQ=()=>{const g=V.g;g.l=pick(langs());g.shown=false;draw();sayHunt()};
+const sayHuntWord=()=>{const g=V.g,n=g.items[g.k],it=HOMEFIND[n];say(sandwich(g.l,g.l==='vi'?it[1]:it[2],HOMEEN[n]))};
 const sayHunt=()=>{const g=V.g,it=HOMEFIND[g.items[g.k]];say(g.l==='vi'?[['vi','Đi tìm '+it[1]+'!']]:[['ko',it[2]+' 찾아 와요!']])};
 const hunt=()=>{const g=V.g,it=HOMEFIND[g.items[g.k]];return `<div class="bar"><button class="back" data-a="home" aria-label="Back">◀</button><div class="ttl">🔎 Find at home<small>Đi tìm · 찾아 와요 · ${g.k+1} / ${g.items.length}</small></div></div>
 <div class="prompt"><button class="mascot ${g.l}" data-a="hreplay" data-talk="${g.l}">${M[g.l]}<span>🔊</span></button></div>
@@ -809,8 +963,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='hunt'){go('hunt',1);newHunt();return;go('huntintro');say([['vi','Gọi ba mẹ nha!'],['ko','엄마 아빠 불러요!']])}
   else if(a==='huntgo'){go('hunt',1);newHunt()}
   else if(a==='hreplay')sayHunt();
-  else if(a==='hhint'){V.g.shown=true;V.g.hints++;draw();sayHunt()}
-  else if(a==='hfound'){V.g.shown=true;yay();draw();sayHunt()}
+  else if(a==='hhint'){V.g.shown=true;V.g.hints++;draw();sayHuntWord()}
+  else if(a==='hfound'){V.g.shown=true;yay();draw();sayHuntWord()}
   else if(a==='hnext'){const g=V.g;g.k++;if(g.k<g.items.length)huntQ();else huntDone()}
   else if(a==='hcount'){closeOv();const n=+v;award(n);celebrate({earned:n,max:V.g.items.length,line:`Found ${n} of ${V.g.items.length} things`})}
   else if(a==='pet'){if(P.cur){go('pet');petTalk()}}
@@ -823,6 +977,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='place'){const arr=S.pl[V.pg]||(S.pl[V.pg]=[]);if(arr.length>=PERPAGE){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500);return}const id=+v;if(placed().has(id))return;arr.push([id,Math.round(20+Math.random()*60),Math.round(25+Math.random()*55)]);save();draw();const n=stName(id);tone([880,1175]);say(langs().map(l=>[l,l==='vi'?n[0]:n[1]]))}
   else if(a==='jar')go('jar');
   else if(a==='jardone')jarDone();
+  else if(a==='restore'){if(!V.rest){V.rest=true;refreshSet();return}V.rest=false;b.textContent='Restoring…';fetchBackup(V.ek).then(o=>{if(o){applyBackup(V.ek,o);SY.restored=KIDS.find(k=>k.id===V.ek).name;upStars()}else backupMsg='No backup found yet for this kid.';refreshSet()})}
   else if(a==='jargoal'){P.jar.goal=+v;P.jar.t=Date.now();save();queueSync();refreshSet()}
   else if(a==='gear')openGate(openSet);
   else if(a==='gate'){if(v==='1'){const f=gateDo;gateDo=null;closeOv();f&&f()}else closeOv()}
@@ -833,39 +988,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='bpg'){V.bp=Math.max(0,V.bp+(+v));draw();window.scrollTo&&window.scrollTo(0,0)}
   else if(a==='qreplay')sayQuiz();
   else if(a==='qpick')pickQuiz(b,+v);
-  else if(a==='kid'){P.cur=v;S=P.k[v];useCats();save();go('home');const n=kid().name;tone([523,784]);sayL([['vi','Xin chào '+n+'!'],['ko','안녕하세요, '+n+'!']],()=>{if(giftDue()&&V.s==='home'&&!document.querySelector('.ov'))openGiftBox()})}
+  else if(a==='kid'){P.cur=v;S=P.k[v];useCats();save();go('home');const n=kid().name;tone([523,784]);sayL([['vi','Xin chào '+n+'!'],['ko','안녕하세요, '+n+'!']],()=>{if(V.s!=='home'||document.querySelector('.ov'))return;if(newWeekDue())openNewWeek();else if(giftDue())openGiftBox()})}
+  else if(a==='newweekok'){closeOv();if(giftDue())setTimeout(openGiftBox,300);else draw()}
   else if(a==='opengift'){b.classList.add('shake');setTimeout(giveGift,900)}
   else if(a==='giftok')closeOv();
   else if(a==='wear'){S.wear=v==='🚫'?'':v;save();draw()}
-  else if(a==='look'){V.i=0;go('look');sayWord(CATS[V.c].w[0])}
+  else if(a==='look'){V.i=0;newRound();go('look');sayWord(CATS[V.c].w[0])}
   else if(a==='find'){go('find',1);newFind()}
   else if(a==='echo'){go('echo',1);newEcho()}
   else if(a==='echoagain'){if(['check','listen','again','mic'].includes(V.g.ph))echoQ()}
   else if(a==='micgo')micGo();
   else if(a==='sayw'){const g=V.g;say([[g.l,word(curW(),g.l)]])}
-  else if(a==='myclip'){unlockAC();if(V.g.clip)playClip(V.g.clip,()=>{})}
+  else if(a==='myclip'){unlockAC();unlockPL();if(V.g.clip)playClip(V.g.clip,()=>{})}
   else if(a==='echook')echoOk(false);
   else if(a==='stories')go('stories');
-  else if(a==='story'){V.c2=+v;V.i=0;V.startStars=S.stars;go('story');readPage()}
+  else if(a==='story'){if(!isOpen(STORIES[+v]||{}))return;V.c2=+v;V.i=0;V.startStars=S.stars;newRound();go('story');readPage()}
   else if(a==='readpg'){const el=document.getElementById('big');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');readPage()}
   else if(a==='sayline'){const pg=STORIES[V.c2].p[V.i];say([[v,v==='vi'?pg[1]:pg[2]]])}
   else if(a==='pgprev'){if(V.i>0){V.i--;draw();readPage()}}
-  else if(a==='pgnext'){const n=STORIES[V.c2].p.length;if(V.i<n-1){V.i++;draw();readPage()}else{V.startStars=S.stars;go('squiz',1);newQuiz()}}
+  else if(a==='pgnext'){const n=STORIES[V.c2].p.length;if(V.i<n-1){V.i++;draw();readPage()}else{V.startStars=S.stars;award(1);go('squiz',1);newQuiz()}}
   else if(a==='match'){go('match',1);newMatch()}
   else if(a==='both'){const el=document.getElementById('big');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');sayWord(CATS[V.c].w[V.i])}
   else if(a==='say')say([[v,word(CATS[V.c].w[V.i],v)]]);
+  else if(a==='swaplang'){V.rl=V.rl==='vi'?'ko':'vi';draw();sayWord(CATS[V.c].w[V.i])}
   else if(a==='prev'||a==='next'){const n=CATS[V.c].w.length;V.i=(V.i+(a==='next'?1:n-1))%n;draw();sayWord(CATS[V.c].w[V.i])}
   else if(a==='replay')sayQ(V.g.ready?undefined:()=>{V.g.ready=true;markReady()});
   else if(a==='pick')pickFind(b,+v);
   else if(a==='flip')flip(+v);
-  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz'){V.i=0;go('story');readPage()}else if(V.s==='moves')newMoves();else if(V.s==='hunt')newHunt();else newFind()}
-  else if(a==='set'){const k=b.dataset.k,K=P.k[V.ek];K[k]=k==='lang'||k==='mic'||k==='av'?v:k==='text'||k==='easy'?v==='true':+v;if(k==='mic')V.noMic=false;save();upStars();refreshSet()}
-  else if(a==='reset'){if(V.reset){const K=P.k[V.ek];P.jar.base=Math.max(0,P.jar.base-K.stars);P.jar.t=Date.now();K.stars=0;K.spent=0;K.t=Date.now();save();upStars();queueSync();V.reset=false}else V.reset=true;refreshSet()}
+  else if(a==='again'){closeOv();if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz'){V.i=0;newRound();go('story');readPage()}else if(V.s==='moves')newMoves();else if(V.s==='hunt')newHunt();else newFind()}
+  else if(a==='set'){const k=b.dataset.k,K=P.k[V.ek];K[k]=k==='lang'||k==='mic'||k==='av'?v:k==='text'||k==='easy'||k==='eng'?v==='true':+v;if(k==='mic')V.noMic=false;save();upStars();refreshSet()}
+  else if(a==='reset'){if(V.reset){const K=P.k[V.ek];P.jar.base=Math.max(0,P.jar.base-K.stars);P.jar.t=Date.now();K.stars=0;K.spent=0;K.stkCut=0;K.t=Date.now();save();upStars();queueSync();V.reset=false}else V.reset=true;refreshSet()}
   else if(a==='closeset'){closeOv();if(V.s==='find')newFind();else if(V.s==='match')newMatch();else if(V.s==='echo')newEcho();else if(V.s==='squiz')newQuiz();else draw()}
 });
 /* gear opens the grown-ups gate */
 let codeAsk=0;const confirmCode=()=>{if(Date.now()-codeAsk<4000)return true;codeAsk=Date.now();SY.err='Tap Make a code again to replace the current code. Other iPads will need the new one.';showStat();return false};
-draw();sync();
+useCats();draw();sync();
 if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 window.addEventListener('online',()=>{SY.err='';sync()});window.addEventListener('offline',showStat);
 }
