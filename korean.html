@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,6 +15,8 @@
 :root{--bg:#f6f3ee;--card:#fff;--ink:#1c1b19;--mute:#6f6a62;--line:#e6e0d6;--acc:#1f4fa3;--acc2:#c2412d;--ok:#1d8a55;--warn:#b7791f;--soft:#eef2fa;--r:16px;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1e1c;--ink:#f1eee8;--mute:#a39d93;--line:#34322e;--acc:#7ea4ec;--acc2:#ec7a66;--ok:#4cc38a;--warn:#e0a84a;--soft:#232a38;--on:#0e1626}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,button,.chip,.btn,a,[data-a]{touch-action:manipulation}
+button,.chip,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 #app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 92px)}
@@ -393,18 +395,36 @@ const matureCount=()=>S.cards.filter(c=>c.st==='review'&&c.ivl>=21).length;
 // ================= speech (TTS) =================
 let VOICES=[];
 const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}};
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){speechSynthesis.onvoiceschanged=loadVoices}setTimeout(loadVoices,500);setTimeout(loadVoices,2000)}
 const koVoices=()=>VOICES.filter(v=>/^ko/i.test(v.lang));
+const vQual=v=>{const id=((v.voiceURI||'')+' '+v.name).toLowerCase();return /premium/.test(id)?3:/enhanced/.test(id)?2:/compact/.test(id)?0:1};
+const vLabel=v=>v.name.replace(/\s*\((enhanced|premium|compact)\)/i,'')+[' (Standard)','',' (Enhanced)',' (Premium)'][vQual(v)];
+const vId=v=>v.voiceURI||v.name;
+const pickKo=()=>{const kv=koVoices();return kv.find(v=>vId(v)===S.settings.voice)||kv.find(v=>v.name===S.settings.voice)||kv.slice().sort((a,b)=>vQual(b)-vQual(a))[0]};
+// iPhone-safe speech: keep utterances alive (Safari can drop them mid-speech), never speak in the same instant as a
+// cancel, nudge out of a stuck paused state, and retry once if nothing starts.
+const UTTS=[];let SPEAKING_TXT=null;
 function speak(text,lang='ko',rate){return new Promise(res=>{
  if(!('speechSynthesis' in window)){res();return}
- let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(wd);res()};
- const u=new SpeechSynthesisUtterance(text);u.lang=lang==='ko'?'ko-KR':'en-US';u.rate=rate||(lang==='ko'?S.settings.rate:1);
- if(lang==='ko'){const v=koVoices().find(v=>v.name===S.settings.voice)||koVoices().find(v=>/enhanced|premium/i.test(v.name))||koVoices()[0];if(v)u.voice=v}
- else{const v=VOICES.find(v=>v.lang==='en-US');if(v)u.voice=v}
- u.onend=fin;u.onerror=fin;
- const wd=setTimeout(fin,1500+text.length*(lang==='ko'?260:90)/u.rate);
- try{speechSynthesis.speak(u)}catch(e){fin()}})}
-const say=t=>{try{speechSynthesis.cancel()}catch(e){}speak(t,'ko')};
+ const ss=window.speechSynthesis;let done=false,started=false,tries=0;
+ // single syllables are often skipped by iPhone voices; a trailing period gives them enough length
+ const spoken=(lang==='ko'&&text.replace(/\s/g,'').length<=2)?text+'.':text;
+ const fin=()=>{if(done)return;done=true;clearTimeout(wd);clearTimeout(rt);if(SPEAKING_TXT===text)SPEAKING_TXT=null;res()};
+ const make=()=>{const u=new SpeechSynthesisUtterance(spoken);u.lang=lang==='ko'?'ko-KR':'en-US';u.rate=rate||(lang==='ko'?S.settings.rate:1);
+  if(!VOICES.length)loadVoices();
+  if(lang==='ko'){const v=pickKo();if(v)u.voice=v}
+  else{const v=VOICES.find(v=>v.lang==='en-US');if(v)u.voice=v}
+  u.onstart=()=>{started=true};u.onend=fin;u.onerror=e=>{if(!started&&tries<2&&e.error!=='interrupted'&&e.error!=='canceled')go1();else fin()};
+  UTTS.push(u);if(UTTS.length>12)UTTS.shift();return u};
+ const go1=()=>{tries++;try{ss.resume();ss.speak(make())}catch(e){fin()}};
+ SPEAKING_TXT=text;
+ if(ss.speaking||ss.pending){try{ss.cancel()}catch(e){}setTimeout(go1,140)}else go1();
+ // nothing started within 1.2s: the queue is stuck, so reset it and try once more
+ const rt=setTimeout(()=>{if(!started&&!done&&tries<2){try{ss.cancel()}catch(e){}setTimeout(go1,140)}},1200);
+ const wd=setTimeout(fin,3000+text.length*(lang==='ko'?260:90)/(rate||1));})}
+// a tap on 🔊: ignore repeat taps while the same sound is already playing, and show that it's playing
+const say=(t,btn)=>{if(SPEAKING_TXT===t&&window.speechSynthesis&&speechSynthesis.speaking)return;
+ if(btn){btn.style.opacity='.55'}speak(t,'ko').then(()=>{if(btn)btn.style.opacity=''})};
 
 // ================= recording (iPhone-safe) =================
 let AC=null,PL=null,REC=null;
@@ -741,7 +761,7 @@ async function benchRec(i){readBenchInputs();
 function vSettings(){const kv=koVoices();
  return `${back('progress-home')}<div class="card"><h2>Settings</h2>
  <label class="f">New cards per day</label><input type="number" id="snew" value="${S.settings.newPerDay}" inputmode="numeric">
- <label class="f">Korean voice</label><select id="svoice"><option value="">Best available</option>${kv.map(v=>`<option ${v.name===S.settings.voice?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
+ <label class="f">Korean voice</label><select id="svoice"><option value="">Best available${(()=>{const b=koVoices().slice().sort((a,c)=>vQual(c)-vQual(a))[0];return b?' — '+esc(vLabel(b)):''})()}</option>${kv.map(v=>`<option value="${esc(vId(v))}" ${vId(v)===S.settings.voice||v.name===S.settings.voice?'selected':''}>${esc(vLabel(v))}</option>`).join('')}</select>
  <div class="tiny mute" style="margin-top:4px">${kv.length?'':'No Korean voice found. '}For the best voice: iPhone Settings → Accessibility → Spoken Content → Voices → Korean → download Yuna (Enhanced).</div>
  <label class="f">Korean speech speed: <b id="srv">${S.settings.rate}</b></label><input type="range" id="srate" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" style="width:100%" data-a="noop">
  <div class="row" style="margin-top:8px"><button class="btn alt sm" data-a="say" data-v="안녕하세요, 저는 한국어를 배우고 있어요.">🔊 Test voice</button></div>
@@ -841,7 +861,7 @@ function act(a,v,el){const d=D();
   if(v==='import'&&V.tab==='live'&&!V.view)extra.ret='live';
   if(['car','drill','live','recall'].includes(v)){tab(v);break}if(v==='recall-home'){tab('recall');break}if(v==='speak-home'){tab('today');break}
   go(v,extra);break}
- case 'say':unlockAudio();say(v);break;
+ case 'say':say(v,el);break;
  case 'playday':playKey('day-'+today(),el);break;
  case 'srec':sentenceToggle();break;
  case 'sentmanual':d.sentence=true;save();toast('Marked ✓');tab('today');break;
