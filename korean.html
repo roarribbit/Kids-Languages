@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="말하기">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="apple-touch-icon" href="korean-icon.png">
+<link rel="icon" href="korean-icon.png">
+<title>말하기 · Korean speaking</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1c1b19;--mute:#6f6a62;--line:#e6e0d6;--acc:#1f4fa3;--acc2:#c2412d;--ok:#1d8a55;--warn:#b7791f;--soft:#eef2fa;--r:16px;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1e1c;--ink:#f1eee8;--mute:#a39d93;--line:#34322e;--acc:#7ea4ec;--acc2:#ec7a66;--ok:#4cc38a;--warn:#e0a84a;--soft:#232a38;--on:#0e1626}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 92px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px}
+header h1{font-size:22px;margin:0;letter-spacing:-.3px}
+header .sub{color:var(--mute);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.card h2{font-size:17px;margin:0 0 6px}
+.card h3{font-size:15px;margin:14px 0 6px}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:var(--on);font-weight:650;cursor:pointer;min-height:46px}
+.btn.alt{background:var(--soft);color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.btn.red{background:var(--acc2)}
+.btn.ok{background:var(--ok)}
+.btn.sm{padding:8px 12px;min-height:36px;font-size:14px;border-radius:10px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+.banner{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;background:var(--soft);border:1px solid var(--line)}
+.banner.warn{border-color:var(--warn)}
+.banner b{display:block;margin-bottom:2px}
+.block{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.block:first-of-type{border-top:0}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--acc);font-weight:700;font-size:14px;flex:none}
+.num.done{background:var(--ok);color:var(--on)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar.ok i{background:var(--ok)}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;border:0;background:none;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button .ic{font-size:21px;line-height:1}
+nav button.on{color:var(--acc);font-weight:700}
+nav .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--acc2);color:#fff;border-radius:999px;font-size:10px;padding:1px 5px;font-weight:700}
+.flash{text-align:center;padding:22px 8px 10px}
+.flash .en{font-size:24px;font-weight:650;line-height:1.3}
+.flash .ctx{color:var(--mute);font-size:14px;margin-top:8px}
+.flash .ko{font-size:28px;font-weight:700;margin-top:18px;color:var(--acc);line-height:1.35;word-break:keep-all}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.grades button{border:0;border-radius:12px;padding:10px 4px;font-weight:700;color:#fff;min-height:56px}
+.grades small{display:block;font-weight:500;opacity:.9;font-size:12px}
+.g1{background:#c2412d}.g2{background:#b7791f}.g3{background:#1d8a55}.g4{background:#1f4fa3}
+.counts{display:flex;gap:14px;justify-content:center;font-size:14px;font-weight:650}
+.counts .n{color:var(--acc)}.counts .l{color:var(--acc2)}.counts .r{color:var(--ok)}
+.timer{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-1px;margin:10px 0}
+.list .it{padding:11px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.ko{word-break:keep-all}
+.kot{color:var(--acc);font-weight:650}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--mute);font-weight:600;font-size:12px}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--acc2);font-weight:700}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--on)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:20px}
+.ov .box{background:var(--card);border-radius:18px;padding:20px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+.back{border:0;background:none;color:var(--acc);font-weight:600;padding:8px 0;font-size:16px}
+.rec{width:84px;height:84px;border-radius:50%;border:0;background:var(--acc2);color:#fff;font-size:30px;display:grid;place-items:center;margin:8px auto}
+.rec.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(194,65,45,.18)}}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.check input{width:22px;height:22px;margin-top:1px;flex:none}
+.hr{height:1px;background:var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div class="in" id="tabs"></div></nav>
+<script>
+// ---- Starter deck: [English, Korean, situation/note, tag] ----
+const STARTER = [
+// Core: introducing yourself and surviving a conversation
+["Hello, nice to meet you.","안녕하세요, 만나서 반가워요.","meeting someone","core"],
+["My name is Tuan.","제 이름은 투안이에요.","introducing yourself","core"],
+["I'm learning Korean.","저는 한국어를 배우고 있어요.","introducing yourself","core"],
+["I'm still a beginner.","아직 초보예요.","introducing yourself","core"],
+["Please speak slowly.","천천히 말해 주세요.","asking for help","core"],
+["Could you say that one more time?","한 번 더 말해 주시겠어요?","asking for help","core"],
+["What does that mean?","그게 무슨 뜻이에요?","asking for help","core"],
+["How do you say this in Korean?","이거 한국어로 뭐라고 해요?","asking for help","core"],
+["I'm not sure.","잘 모르겠어요.","in conversation","core"],
+["I understood.","이해했어요.","in conversation","core"],
+["I didn't understand.","이해 못 했어요.","in conversation","core"],
+["Is this right?","이거 맞아요?","checking yourself","core"],
+["I can speak a little Korean.","한국어를 조금 할 수 있어요.","introducing yourself","core"],
+["I live in Aldie, Virginia.","저는 버지니아 올디에 살아요.","introducing yourself","core"],
+["I work in cybersecurity.","저는 사이버 보안 일을 해요.","introducing yourself","work"],
+["I work from home.","저는 재택근무를 해요.","introducing yourself","work"],
+["I served in the U.S. military.","저는 미군에서 복무했어요.","introducing yourself","core"],
+["I'm married and have two kids.","저는 결혼했고 아이가 두 명 있어요.","introducing yourself","family"],
+["My wife's name is Jina.","제 아내 이름은 지나예요.","talking about family","family"],
+["I have a daughter and a son.","딸 하나, 아들 하나 있어요.","talking about family","family"],
+["Our daughter's name is Lily.","우리 딸 이름은 릴리예요.","talking about family","family"],
+["Our son's name is Lincoln.","우리 아들 이름은 링컨이에요.","talking about family","family"],
+["We have a corgi named Sudo.","우리 집에 수도라는 코기가 있어요.","talking about family","family"],
+// Daily routine
+["I wake up at 6:50.","저는 여섯 시 오십 분에 일어나요.","your morning","routine"],
+["I get the kids ready for school.","아이들 학교 갈 준비를 시켜요.","your morning","routine"],
+["I drop the kids off at school.","아이들을 학교에 데려다줘요.","your morning","routine"],
+["I check my email first thing in the morning.","아침에 제일 먼저 이메일을 확인해요.","your morning","routine"],
+["We pick up the kids at 3:30.","세 시 반에 아이들을 데리러 가요.","your afternoon","routine"],
+["I go to the gym three times a week.","일주일에 세 번 헬스장에 가요.","your week","routine"],
+["I lift weights with my wife.","아내랑 같이 웨이트를 해요.","your week","routine"],
+["I go to bed at 10:30.","열 시 반에 자요.","your evening","routine"],
+["I'm tired today.","오늘 피곤해요.","how you feel","routine"],
+["I slept well.","잘 잤어요.","how you feel","routine"],
+["I'm busy this week.","이번 주에 바빠요.","your week","routine"],
+["What are you doing this weekend?","이번 주말에 뭐 해요?","small talk","social"],
+["I don't have plans yet.","아직 계획 없어요.","small talk","social"],
+// To the kids (casual speech, 반말)
+["Time to wake up!","일어날 시간이야!","to the kids (casual)","kids"],
+["Brush your teeth.","이 닦아.","to the kids (casual)","kids"],
+["Put on your shoes.","신발 신어.","to the kids (casual)","kids"],
+["Hurry up, we're late.","빨리 해, 늦었어.","to the kids (casual)","kids"],
+["Let's go!","가자!","to the kids (casual)","kids"],
+["Did you have fun at school?","학교에서 재미있었어?","to the kids (casual)","kids"],
+["What did you eat for lunch?","점심에 뭐 먹었어?","to the kids (casual)","kids"],
+["Good job!","잘했어!","to the kids (casual)","kids"],
+["Be careful!","조심해!","to the kids (casual)","kids"],
+["Clean up your toys.","장난감 치워.","to the kids (casual)","kids"],
+["Don't fight with each other.","서로 싸우지 마.","to the kids (casual)","kids"],
+["Do you want to play chess?","체스 할래?","to Lily at bedtime (casual)","kids"],
+["It's your turn.","네 차례야.","playing a game (casual)","kids"],
+["Time for bed.","잘 시간이야.","to the kids (casual)","kids"],
+["I love you.","사랑해.","to family (casual)","kids"],
+// About the family (polite)
+["Our daughter really loves chess.","우리 딸은 체스를 정말 좋아해요.","talking about family","family"],
+["Our son takes swim lessons.","우리 아들은 수영 수업에 다녀요.","talking about family","family"],
+["The kids are very competitive with each other.","아이들이 서로 경쟁심이 강해요.","talking about family","family"],
+["Our kids are learning Korean and Vietnamese.","우리 아이들은 한국어하고 베트남어를 배우고 있어요.","talking about family","family"],
+// Golf
+["I like golf.","저는 골프를 좋아해요.","hobbies","golf"],
+["I have a golf simulator in my basement.","지하실에 골프 시뮬레이터가 있어요.","hobbies","golf"],
+["I'm taking golf lessons.","골프 레슨을 받고 있어요.","hobbies","golf"],
+["Nice shot!","나이스 샷!","on the course","golf"],
+["The ball went to the right.","공이 오른쪽으로 갔어요.","narrating the sim","golf"],
+["I'm going to hit a 7 iron.","7번 아이언으로 칠게요.","narrating the sim","golf"],
+["My ball is in the rough.","제 공이 러프에 있어요.","on the course","golf"],
+["How far is it to the green?","그린까지 얼마나 남았어요?","on the course","golf"],
+["It's about 150 yards.","150야드 정도 남았어요.","on the course","golf"],
+["I made par.","파 했어요.","on the course","golf"],
+["I made a mistake on this hole.","이 홀에서 실수했어요.","on the course","golf"],
+// Work
+["I have a meeting at 10.","열 시에 회의가 있어요.","your workday","work"],
+["My coworker's name is Doug.","제 동료 이름은 더그예요.","your workday","work"],
+["Our team is small.","우리 팀은 작아요.","your workday","work"],
+["I finished work early today.","오늘 일을 일찍 끝냈어요.","your workday","work"],
+["My boss cares about results.","제 상사는 결과를 중요하게 생각해요.","your workday","work"],
+// Food and restaurants
+["We go to a new restaurant every week.","우리는 매주 새로운 식당에 가요.","lunch dates with Jina","food"],
+["I'd like to order.","주문할게요.","at a Korean restaurant","food"],
+["What do you recommend?","뭐가 맛있어요?","at a Korean restaurant","food"],
+["One bibimbap, please.","비빔밥 하나 주세요.","at a Korean restaurant","food"],
+["Not too spicy, please.","너무 맵지 않게 해 주세요.","at a Korean restaurant","food"],
+["Could we get some water?","물 좀 주세요.","at a Korean restaurant","food"],
+["Could we get more side dishes?","반찬 좀 더 주세요.","at a Korean restaurant","food"],
+["This is really delicious.","이거 진짜 맛있어요.","at a Korean restaurant","food"],
+["I'm full.","배불러요.","at a meal","food"],
+["I'm hungry.","배고파요.","at a meal","food"],
+["I tried kimchi for the first time.","김치를 처음 먹어 봤어요.","talking about food","food"],
+["Check, please.","계산할게요.","at a Korean restaurant","food"],
+// Home and hobbies
+["I'm building an arcade machine.","오락기를 만들고 있어요.","hobbies","home"],
+["I like fixing things around the house.","집에서 이것저것 고치는 걸 좋아해요.","hobbies","home"],
+["I'm learning to play the djembe.","젬베 치는 걸 배우고 있어요.","hobbies","home"],
+["We drive to Louisiana every Christmas.","우리는 크리스마스마다 루이지애나까지 운전해서 가요.","holidays","home"],
+["It takes about 22 hours.","스물두 시간 정도 걸려요.","holidays","home"],
+// Social conversation
+["How have you been?","잘 지냈어요?","greeting a friend","social"],
+["It's been a while.","오랜만이에요.","greeting a friend","social"],
+["What do you do for work?","무슨 일 하세요?","getting to know someone","social"],
+["Where do you live?","어디 사세요?","getting to know someone","social"],
+["Do you have kids?","아이가 있으세요?","getting to know someone","social"],
+["That's interesting.","재미있네요.","reacting","social"],
+["Really?","진짜요?","reacting","social"],
+["I think so too.","저도 그렇게 생각해요.","agreeing","social"],
+["Let's get together next time.","다음에 같이 만나요.","making plans","social"],
+["Thank you for inviting us.","초대해 주셔서 감사해요.","at a friend's house","social"],
+["It was nice talking with you.","얘기 즐거웠어요.","saying goodbye","social"],
+["See you next time.","다음에 봐요.","saying goodbye","social"],
+["Have a good weekend.","주말 잘 보내세요.","saying goodbye","social"],
+["Sorry I'm late.","늦어서 죄송해요.","arriving","social"],
+["It's okay.","괜찮아요.","reacting","social"],
+// Goals and opinions
+["I want to speak Korean well.","한국어를 잘하고 싶어요.","your goals","core"],
+["Korean is hard but fun.","한국어는 어렵지만 재미있어요.","your opinion","core"],
+["I'm going to practice every day.","매일 연습할 거예요.","your goals","core"],
+["I need to study more.","공부를 더 해야 돼요.","your goals","core"],
+];
+
+// ---- Pattern drills for the daily focus drill ----
+const PATTERNS = [
+{id:'present',name:'Present tense',pat:'-아/어요',tip:'Polite present: stem + 아요 after ㅏ/ㅗ, 어요 otherwise, 해요 for 하다.',items:[
+["I eat breakfast.","아침을 먹어요."],["I drink water.","물을 마셔요."],["I study Korean.","한국어를 공부해요."],["I go to the gym.","헬스장에 가요."],["I read a book.","책을 읽어요."],["I watch TV.","텔레비전을 봐요."],["I meet friends.","친구를 만나요."],["I sleep at 10:30.","열 시 반에 자요."]]},
+{id:'past',name:'Past tense',pat:'-았/었어요',tip:'Past: stem + 았어요 after ㅏ/ㅗ, 었어요 otherwise, 했어요 for 하다.',items:[
+["I ate lunch.","점심을 먹었어요."],["I went to the gym.","헬스장에 갔어요."],["I watched a movie.","영화를 봤어요."],["I played golf.","골프를 쳤어요."],["I studied Korean.","한국어를 공부했어요."],["I was busy.","바빴어요."],["I went to bed late.","늦게 잤어요."],["I met my friend.","친구를 만났어요."]]},
+{id:'future',name:'Future / plans',pat:'-(으)ㄹ 거예요',tip:'Plans: stem + ㄹ 거예요 after a vowel, 을 거예요 after a consonant.',items:[
+["I'll play golf tomorrow.","내일 골프 칠 거예요."],["I'm going to eat Korean food.","한국 음식을 먹을 거예요."],["I'll study tonight.","오늘 밤에 공부할 거예요."],["We'll go to Louisiana.","루이지애나에 갈 거예요."],["I'll call you later.","나중에 전화할 거예요."],["It will be cold.","추울 거예요."],["I'm going to read it.","그거 읽을 거예요."],["I'm going to sleep early.","일찍 잘 거예요."]]},
+{id:'want',name:'Want to',pat:'-고 싶어요',tip:'Want to do: verb stem + 고 싶어요.',items:[
+["I want to go to Korea.","한국에 가고 싶어요."],["I want to eat bulgogi.","불고기 먹고 싶어요."],["I want to rest.","쉬고 싶어요."],["I want to speak Korean well.","한국어를 잘하고 싶어요."],["I want to buy a new driver.","새 드라이버를 사고 싶어요."],["I want to sleep.","자고 싶어요."],["I want to see a movie.","영화 보고 싶어요."],["I want to learn more.","더 배우고 싶어요."]]},
+{id:'ing',name:'Doing right now',pat:'-고 있어요',tip:'In progress: verb stem + 고 있어요.',items:[
+["I'm working.","일하고 있어요."],["I'm eating.","먹고 있어요."],["I'm driving.","운전하고 있어요."],["I'm studying Korean.","한국어를 공부하고 있어요."],["The kids are playing.","아이들이 놀고 있어요."],["I'm watching TV.","텔레비전을 보고 있어요."],["I'm waiting.","기다리고 있어요."],["It's raining.","비가 오고 있어요."]]},
+{id:'can',name:'Can / can’t',pat:'-(으)ㄹ 수 있어요/없어요',tip:'Ability: stem + (으)ㄹ 수 있어요 (can) / 없어요 (can’t).',items:[
+["I can drive.","운전할 수 있어요."],["I can't eat spicy food.","매운 음식을 먹을 수 없어요."],["I can speak a little Korean.","한국어를 조금 할 수 있어요."],["Can you help me?","도와줄 수 있어요?"],["I can't come tomorrow.","내일 올 수 없어요."],["I can read Hangul.","한글을 읽을 수 있어요."],["Can you come at 3?","세 시에 올 수 있어요?"],["I can't sleep.","잠을 잘 수 없어요."]]},
+{id:'must',name:'Have to',pat:'-아/어야 돼요',tip:'Obligation: stem + 아/어야 돼요 (해야 돼요 for 하다).',items:[
+["I have to go.","가야 돼요."],["I have to work tomorrow.","내일 일해야 돼요."],["I need to study.","공부해야 돼요."],["I have to pick up the kids.","아이들을 데리러 가야 돼요."],["I have to wake up early.","일찍 일어나야 돼요."],["I need to buy milk.","우유를 사야 돼요."],["I have to finish this today.","오늘 이거 끝내야 돼요."],["You have to try this.","이거 먹어 봐야 돼요."]]},
+{id:'reason',name:'Because / and then',pat:'-아/어서',tip:'Reason or sequence: stem + 아/어서. Never use it with a command or suggestion.',items:[
+["I'm tired because I worked a lot.","일을 많이 해서 피곤해요."],["I'm in a good mood because the weather is nice.","날씨가 좋아서 기분이 좋아요."],["I was late because of traffic.","길이 막혀서 늦었어요."],["I was busy, so I couldn't call.","바빠서 전화 못 했어요."],["It's delicious, so I eat it often.","맛있어서 자주 먹어요."],["I woke up early, so I'm sleepy.","일찍 일어나서 졸려요."],["I went to the store and bought milk.","가게에 가서 우유를 샀어요."],["I'm happy because I'm with my family.","가족이랑 같이 있어서 행복해요."]]},
+{id:'background',name:'But / so (background)',pat:'-는데 / -(으)ㄴ데',tip:'Sets up background or contrast: verbs + 는데, adjectives + (으)ㄴ데.',items:[
+["I want to go, but I'm busy.","가고 싶은데 바빠요."],["I went to the restaurant, but it was closed.","식당에 갔는데 문을 닫았어요."],["I'm learning Korean, and it's hard.","한국어를 배우는데 어려워요."],["It's cold today, so wear a jacket.","오늘 추운데 재킷 입으세요."],["I called, but nobody answered.","전화했는데 아무도 안 받았어요."],["I'm hungry; shall we eat?","배고픈데 밥 먹을까요?"],["It's expensive, but it's good.","비싼데 좋아요."],["I have a question...","질문이 있는데요..."]]},
+{id:'shall',name:'Shall we?',pat:'-(으)ㄹ까요?',tip:'Suggesting or offering: stem + (으)ㄹ까요?',items:[
+["Shall we eat?","밥 먹을까요?"],["Shall we go together?","같이 갈까요?"],["Shall we play golf on Saturday?","토요일에 골프 칠까요?"],["Shall I help you?","도와드릴까요?"],["Shall we take a break?","좀 쉴까요?"],["What shall we eat?","뭐 먹을까요?"],["Shall we meet at 12?","열두 시에 만날까요?"],["Shall we watch a movie?","영화 볼까요?"]]},
+{id:'topic',name:'은/는 vs 이/가',pat:'은/는 · 이/가',tip:'은/는 marks the topic or a contrast; 이/가 marks new information or who does it.',items:[
+["As for me, I like coffee.","저는 커피를 좋아해요."],["Who came?","누가 왔어요?"],["Jina came.","지나가 왔어요."],["The weather is nice.","날씨가 좋아요."],["My name is Tuan.","제 이름은 투안이에요."],["Where is the bathroom?","화장실이 어디예요?"],["I like golf, but my wife doesn't.","저는 골프를 좋아하는데 아내는 안 좋아해요."],["Our son is tall.","우리 아들은 키가 커요."]]},
+{id:'location',name:'에 vs 에서',pat:'에 · 에서',tip:'에 = to / at (going, being somewhere). 에서 = where an action happens.',items:[
+["I go to school.","학교에 가요."],["I study at home.","집에서 공부해요."],["I live in Virginia.","버지니아에 살아요."],["I work at home.","집에서 일해요."],["The kids are at school.","아이들은 학교에 있어요."],["I eat lunch at a restaurant.","식당에서 점심을 먹어요."],["I'm going to Korea.","한국에 가요."],["I swim at the pool.","수영장에서 수영해요."]]},
+{id:'negation',name:'안 vs 못',pat:'안 · 못',tip:'안 = don’t (choice). 못 = can’t (unable).',items:[
+["I don't drink coffee.","커피를 안 마셔요."],["I can't swim well.","수영을 잘 못 해요."],["I didn't go.","안 갔어요."],["I couldn't sleep.","잠을 못 잤어요."],["I don't like spicy food.","매운 음식을 안 좋아해요."],["I was busy, so I couldn't go.","바빠서 못 갔어요."],["It's not expensive.","안 비싸요."],["I can't eat it.","못 먹어요."]]},
+{id:'polite',name:'Polite requests',pat:'-(으)세요 · -지 마세요',tip:'Polite asks: stem + (으)세요. Don’t: stem + 지 마세요.',items:[
+["Please sit down.","앉으세요."],["Please come in.","들어오세요."],["Please wait a moment.","잠깐만 기다리세요."],["Please eat a lot.","많이 드세요."],["Don't worry.","걱정하지 마세요."],["Don't go.","가지 마세요."],["Don't be late.","늦지 마세요."],["Please call me.","전화해 주세요."]]},
+{id:'sounds',name:'Sound drill',pat:'ㅓ/ㅗ · plain/aspirated/tense',listen:true,tip:'Listen, then repeat three times. Exaggerate the difference.',items:[
+["meat / there","고기 / 거기"],["fire / grass / horn","불 / 풀 / 뿔"],["moon / mask / daughter","달 / 탈 / 딸"],["sleep / kick / salty","자다 / 차다 / 짜다"],["flesh / rice","살 / 쌀"],["oyster / honey","굴 / 꿀"],["room / bread","방 / 빵"],["dog / river","개 / 강"],["where / mulberry","어디 / 오디"],["ball / bean","공 / 콩"]]},
+{id:'mine',name:'My corrections',pat:'your own mistakes',mine:true,tip:'Drills the sentences from your own corrections.',items:[]},
+];
+
+const ERR_TYPES = ['Particle','Verb ending / tense','Word choice','Pronunciation','Speech level','Word order','Connecting clauses','Other'];
+const ERR_SUGGEST = {'Particle':'topic','Verb ending / tense':'past','Word choice':'mine','Pronunciation':'sounds','Speech level':'polite','Word order':'mine','Connecting clauses':'reason','Other':'mine'};
+
+const PHASES = [
+{n:0,name:'Setup and baseline',when:'Week 1',focus:'Hangul at reading speed, deck set up, tutor booked, 3-minute baseline recording',gate:'Read any Hangul word aloud; baseline recorded'},
+{n:1,name:'Survival speaking',when:'Months 1–3',focus:'Pronunciation, polite -요 endings, about 600 high-use sentences about your own life',gate:'3-min unscripted self-intro and daily routine, fewer than 15 long pauses'},
+{n:2,name:'Everyday conversation',when:'Months 4–9',focus:'Past and future, connectors (-고, -는데, -아서, -니까), asking follow-up questions',gate:'15-min tutor conversation with zero English; retell a story from your week'},
+{n:3,name:'Fluent everyday',when:'Months 10–18',focus:'Opinions, casual vs polite speech, native-speed listening (podcasts, dramas)',gate:'30-min conversation with a native speaker at normal speed; mock OPIc at IH'},
+{n:4,name:'Mastery track',when:'18 months+',focus:'Work and abstract topics, honorifics, idioms, humor',gate:'OPIc AL; hold a work-level discussion in Korean'},
+];
+// targets indexed by phase (phase 0 uses phase 1's)
+const TARGETS = {
+ days:[6,6,6,6,6], human:[60,60,120,180,180], ret:[85,85,85,90,90], mature:[600,600,1500,3000,5000], wpm:[30,30,60,90,110], pauses:[15,15,8,3,2], comp:[40,40,70,90,95]
+};
+const FIRST_WEEK = [
+ 'Record your baseline (Today → 📈 → Monthly benchmark)',
+ 'Read Hangul aloud with no hesitation (use Ba Mẹ 공부 → Hangul letters)',
+ 'Book 3 trial lessons with different italki tutors; keep the one who corrects you most',
+ 'Pick one shadowing audio series and download it for the car',
+ 'Add 30 sentences about your own day, family, work and golf',
+ 'Do the 10-minute minimum every day this week',
+];
+const BENCH_PROMPTS = ['Your day yesterday','A story about your kids','Your opinion on something in the news'];
+const TOPIC_IDEAS = ['My daily routine','My family','Golf','My job','Food and restaurants','My weekend','Christmas trip to Louisiana','My house and projects','The kids’ school','Hobbies'];
+
+// ================= Hangul trainer data =================
+// Indices into the Unicode syllable formula: 0xAC00 + (L*21 + V)*28 + T
+const H_INIT=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+const H_VOW=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+const H_FIN=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+const hSyl=(l,v,t=0)=>String.fromCharCode(0xAC00+(l*21+v)*28+t);
+const hRom=(l,v,t=0)=>H_INIT[l]+H_VOW[v]+H_FIN[t];
+
+const HLESSONS=[
+{id:'h1',title:'6 basic vowels',intro:'Every Korean syllable is a block. A vowel never stands alone: when a syllable starts with a vowel sound, it gets the silent placeholder ㅇ in front. So you’ll see these as 아, 어, 오…',
+ letters:[['ㅏ','a','A stub pointing right. Say “ah”.','아'],['ㅓ','eo','A stub pointing left. Say “uh”, like in “up”.','어'],['ㅗ','o','A stub pointing up. Say “oh”.','오'],['ㅜ','u','A stub pointing down. Say “oo”.','우'],['ㅡ','eu','A flat line. Say “oo” with your lips spread, not rounded.','으'],['ㅣ','i','A standing line. Say “ee”.','이']],
+ mode:'vowel',newV:[0,4,8,13,18,20],cons:[11],vows:[0,4,8,13,18,20]},
+{id:'h2',title:'9 basic consonants',intro:'Consonants go on the left of a vowel like ㅏ, or on top of a vowel like ㅗ. ㄱ + ㅏ = 가 (ga), ㄱ + ㅗ = 고 (go).',
+ letters:[['ㄱ','g / k','Shaped like a gun pointing down. “g”.','가'],['ㄴ','n','Like the corner of a nose. “n”.','나'],['ㄷ','d / t','An open door. “d”.','다'],['ㄹ','r / l','A zigzag road. “r” between vowels, “l” at the end.','라'],['ㅁ','m','A square mouth. “m”.','마'],['ㅂ','b / p','A bucket. “b”.','바'],['ㅅ','s','A tent, or a person standing. “s”.','사'],['ㅇ','silent / ng','Silent at the start of a syllable, “ng” at the end.','아'],['ㅈ','j','ㅅ wearing a hat. “j”.','자']],
+ mode:'cons',newL:[0,2,3,5,6,7,9,12],cons:[0,2,3,5,6,7,9,11,12],vows:[0,4,8,13,18,20]},
+{id:'h3',title:'5 breathy consonants',intro:'Add one extra stroke and the sound gets a puff of air. Hold your hand in front of your mouth: you should feel it.',
+ letters:[['ㅊ','ch','ㅈ plus a stroke on top. Breathy “ch”.','차'],['ㅋ','k','ㄱ plus a stroke. Breathy “k”.','카'],['ㅌ','t','ㄷ plus a stroke. Breathy “t”.','타'],['ㅍ','p','A table shape. Breathy “p”.','파'],['ㅎ','h','A person with a hat. “h”.','하']],
+ mode:'cons',newL:[14,15,16,17,18],cons:[0,2,3,5,6,7,9,11,12,14,15,16,17,18],vows:[0,4,8,13,18,20]},
+{id:'h4',title:'8 more vowels',intro:'A second stub adds a “y” sound. ㅐ and ㅔ sound almost the same in modern Korean, like the “e” in “bed”.',
+ letters:[['ㅑ','ya','ㅏ with two stubs. “ya”.','야'],['ㅕ','yeo','ㅓ with two stubs. “yuh”.','여'],['ㅛ','yo','ㅗ with two stubs. “yo”.','요'],['ㅠ','yu','ㅜ with two stubs. “you”.','유'],['ㅐ','ae','“e” as in “bed”.','애'],['ㅔ','e','Also “e” as in “bed”.','에'],['ㅒ','yae','“ye” as in “yes”.','얘'],['ㅖ','ye','Also “ye” as in “yes”.','예']],
+ mode:'vowel',newV:[2,6,12,17,1,5,3,7],cons:[0,2,3,5,6,7,9,11,12,14,15,16,17,18],vows:[0,4,8,13,18,20,2,6,12,17,1,5]},
+{id:'h5',title:'5 tight consonants',intro:'A doubled letter is tense: no puff of air, throat tight, a little sharper. 달 (moon) vs 딸 (daughter).',
+ letters:[['ㄲ','kk','Tight “k”, no air.','까'],['ㄸ','tt','Tight “t”, no air.','따'],['ㅃ','pp','Tight “p”, no air.','빠'],['ㅆ','ss','Sharp “s”.','싸'],['ㅉ','jj','Tight “j”.','짜']],
+ mode:'cons',newL:[1,4,8,10,13],cons:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],vows:[0,4,8,13,18,20,2,6,12,17,1,5]},
+{id:'h6',title:'7 combined vowels',intro:'Two vowels glide together into one sound. Read them fast: ㅗ + ㅏ = ㅘ “wa”.',
+ letters:[['ㅘ','wa','ㅗ + ㅏ. “wa”.','와'],['ㅝ','wo','ㅜ + ㅓ. “wuh”.','워'],['ㅙ','wae','ㅗ + ㅐ. “weh”.','왜'],['ㅞ','we','ㅜ + ㅔ. Also “weh”.','웨'],['ㅚ','oe','ㅗ + ㅣ. Also sounds like “weh”.','외'],['ㅟ','wi','ㅜ + ㅣ. “wee”.','위'],['ㅢ','ui','ㅡ + ㅣ. “eu-ee”, said quickly.','의']],
+ mode:'vowel',newV:[9,14,10,15,11,16,19],cons:[0,2,3,5,6,7,9,11,12,14,15,16,17,18],vows:[0,4,8,13,18,20,9,14,10,15,11,16,19]},
+{id:'h7',title:'Final consonants (받침)',intro:'A consonant at the bottom of a block closes the syllable. Many letters share just 7 ending sounds: k, n, t, l, m, p, ng. For example, ㅅ, ㅈ, ㅊ, ㅌ and ㅎ at the bottom all sound like a stopped “t”.',
+ letters:[['각','-k','ㄱ at the bottom: a stopped “k”.','각'],['간','-n','ㄴ at the bottom: “n”.','간'],['갇','-t','ㄷ at the bottom: a stopped “t”.','갇'],['갈','-l','ㄹ at the bottom: “l”.','갈'],['감','-m','ㅁ at the bottom: “m”.','감'],['갑','-p','ㅂ at the bottom: a stopped “p”.','갑'],['강','-ng','ㅇ at the bottom: “ng”.','강'],['갓','-t','ㅅ at the bottom also sounds like “t”.','갓']],
+ mode:'final',fins:[1,4,7,8,16,17,21,19],cons:[0,2,3,5,6,7,9,11,12,14,15,16,17,18],vows:[0,4,8,13,18,20]},
+{id:'h8',title:'Read real words',intro:'Now whole words. Korean links sounds across syllables: 한국어 is read “han-gu-geo”, not “hang-uk-eo”. Read it out loud first, then trust the audio.',
+ mode:'words',letters:[]},
+];
+const HWORDS=[['이름','ireum','name'],['아내','anae','wife'],['아들','adeul','son'],['딸','ttal','daughter'],['골프','golpeu','golf'],['김치','gimchi','kimchi'],['학교','hakgyo','school'],['사랑','sarang','love'],['친구','chingu','friend'],['한국어','hangugeo','Korean (language)'],['커피','keopi','coffee'],['비빔밥','bibimbap','bibimbap'],['물','mul','water'],['집','jip','house'],['회사','hoesa','company'],['아이들','aideul','kids'],['감사합니다','gamsahamnida','thank you'],['안녕하세요','annyeonghaseyo','hello'],['주말','jumal','weekend'],['맛있어요','masisseoyo','it’s delicious'],['괜찮아요','gwaenchanayo','it’s okay'],['배고파요','baegopayo','I’m hungry'],['수영','suyeong','swimming'],['크리스마스','keuriseumaseu','Christmas'],['버지니아','beojinia','Virginia'],['사과','sagwa','apple'],['의자','uija','chair'],['우유','uyu','milk'],['바다','bada','sea'],['나무','namu','tree']];
+const HQ_N=16, HQ_PASS=14, HW_N=12, HW_PASS=10;
+
+</script>
+<script>
+'use strict';
+// ================= basics =================
+const KEY='malhagi-v1', MIN=60000, DAY=864e5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dstr(new Date());
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)};
+const eod=()=>{const d=new Date();d.setHours(23,59,59,999);return d.getTime()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hasHangul=s=>/[가-힣ㄱ-ㆎ]/.test(s);
+const fmtDate=s=>parseD(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const monthKey=(s=today())=>s.slice(0,7);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
+
+// ================= state =================
+let S;
+const fresh=()=>({v:1,created:today(),settings:{newPerDay:15,rate:0.85,voice:'',enPrompt:true},phase:0,
+ cards:STARTER.map((c,i)=>({id:'s'+i,en:c[0],ko:c[1],note:c[2],tag:c[3],src:'starter',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+i})),
+ revlog:[],days:{},gap:[],corr:[],sessions:[],weeks:[],bench:[],focus:'present',topics:['My daily routine','My family'],prep:'',newPauseUntil:'',pauseSetFor:'',firstWeek:{},lastBackup:'',hangul:{passed:{},seen:{},best:{},done:false}});
+const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v){S=Object.assign(fresh(),j);S.settings=Object.assign(fresh().settings,j.settings||{});S.hangul=Object.assign({passed:{},seen:{},best:{},done:false},j.hangul||{});return}}catch(e){}S=fresh()};
+const save=()=>{try{if(S.revlog.length>8000)S.revlog=S.revlog.slice(-6000);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — storage full?')}};
+const D=(ds=today())=>S.days[ds]||(S.days[ds]={rev:0,recallMs:0,newSeen:0,shadowMs:0,podcast:false,drill:0,speakMin:0,humanMin:0,sentence:false,cardItDone:false});
+const peekD=ds=>S.days[ds]||{rev:0,recallMs:0,newSeen:0,shadowMs:0,podcast:false,drill:0,speakMin:0,humanMin:0,sentence:false};
+const minMet=ds=>{const d=peekD(ds);return (d.rev>=10||(d.hq||0)>=HQ_N)&&d.sentence};
+const blocksDone=ds=>{const d=peekD(ds);const hd=HS().done;return [d.shadowMs>=10*MIN||d.podcast, hd?(ds===today()?recallDone():d.rev>0):(d.hq||0)>=HQ_N, hd?d.drill>=20:true, d.speakMin>=10, d.sentence&&(ds===today()?(S.gap.length===0||d.cardItDone):!!d.cardItDone)]};
+
+function streak(){let s=0,miss=0,i=0;const t=today();
+ for(;i<2000;i++){const ds=addDays(t,-i);if(ds<S.created)break;if(minMet(ds)){s++;miss=0}else{if(i===0)continue;miss++;if(miss>=2)break}}
+ const y=addDays(t,-1);return {n:s,missedY:y>=S.created&&!minMet(y)}}
+
+function checkPause(){const y=addDays(today(),-1);const d=peekD(y);
+ if(d.recallMs>25*MIN&&S.pauseSetFor!==y){S.newPauseUntil=addDays(today(),3);S.pauseSetFor=y;save()}}
+const paused=()=>S.newPauseUntil&&today()<S.newPauseUntil;
+
+// ================= spaced repetition =================
+const active=c=>!c.leech&&!c.susp;
+function sched(c,g,now=Date.now()){const n=Object.assign({},c);
+ if(n.st==='new'||n.st==='learn'){
+  if(g===1){n.st='learn';n.step=0;n.due=now+MIN}
+  else if(g===2){n.st='learn';n.due=now+(n.step===0?6:10)*MIN}
+  else if(g===3){n.step=(n.st==='new'?0:n.step)+1;if(n.step>=2){n.st='review';n.ivl=1;n.due=now+DAY}else{n.st='learn';n.due=now+10*MIN}}
+  else{n.st='review';n.ivl=4;n.due=now+4*DAY}
+ }else if(n.st==='relearn'){
+  if(g<=2){n.due=now+10*MIN}else{n.st='review';n.due=now+n.ivl*DAY}
+ }else{
+  if(g===1){n.lapses++;n.ease=Math.max(1.3,n.ease-.2);n.st='relearn';n.ivl=Math.max(1,Math.round(n.ivl*.5));n.due=now+10*MIN;if(n.lapses>=8)n.leech=true}
+  else{if(g===2){n.ivl=Math.max(n.ivl+1,Math.round(n.ivl*1.2));n.ease=Math.max(1.3,n.ease-.15)}
+   else if(g===3){n.ivl=Math.max(n.ivl+1,Math.round(n.ivl*n.ease))}
+   else{n.ivl=Math.max(n.ivl+2,Math.round(n.ivl*n.ease*1.3));n.ease+=.15}
+   n.due=now+n.ivl*DAY}
+ }
+ n.reps++;return n}
+const ivlLabel=(c,g)=>{const n=sched(c,g);const d=n.due-Date.now();if(d<60*MIN)return Math.max(1,Math.round(d/MIN))+'m';if(d<DAY)return Math.round(d/3600000)+'h';const days=Math.round(d/DAY);return days<60?days+'d':Math.round(days/30)+'mo'};
+const newLeft=()=>paused()?0:Math.max(0,S.settings.newPerDay-D().newSeen);
+function queueCounts(){const now=Date.now(),e=eod();let l=0,r=0,n=0;
+ for(const c of S.cards){if(!active(c))continue;if(c.st==='new')n++;else if(c.st==='review'){if(c.due<=e)r++}else if(c.due<=now+20*MIN)l++}
+ return {n:Math.min(n,newLeft()),l,r}}
+function nextCard(){const now=Date.now(),e=eod();let best=null;
+ const learnDue=S.cards.filter(c=>active(c)&&(c.st==='learn'||c.st==='relearn')&&c.due<=now).sort((a,b)=>a.due-b.due);
+ if(learnDue.length)return learnDue[0];
+ const rev=S.cards.filter(c=>active(c)&&c.st==='review'&&c.due<=e).sort((a,b)=>a.due-b.due);
+ if(rev.length)return rev[0];
+ if(newLeft()>0){best=S.cards.filter(c=>active(c)&&c.st==='new').sort((a,b)=>a.added-b.added)[0];if(best)return best}
+ const ahead=S.cards.filter(c=>active(c)&&(c.st==='learn'||c.st==='relearn')&&c.due<=now+20*MIN).sort((a,b)=>a.due-b.due);
+ return ahead[0]||null}
+const recallDone=()=>!nextCard();
+function retention(days){const since=Date.now()-days*DAY;const xs=S.revlog.filter(r=>r.t>=since&&r.st==='review');if(!xs.length)return null;return Math.round(100*xs.filter(r=>r.g>1).length/xs.length)}
+const matureCount=()=>S.cards.filter(c=>c.st==='review'&&c.ivl>=21).length;
+
+// ================= speech (TTS) =================
+let VOICES=[];
+const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}};
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const koVoices=()=>VOICES.filter(v=>/^ko/i.test(v.lang));
+function speak(text,lang='ko',rate){return new Promise(res=>{
+ if(!('speechSynthesis' in window)){res();return}
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(wd);res()};
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang==='ko'?'ko-KR':'en-US';u.rate=rate||(lang==='ko'?S.settings.rate:1);
+ if(lang==='ko'){const v=koVoices().find(v=>v.name===S.settings.voice)||koVoices().find(v=>/enhanced|premium/i.test(v.name))||koVoices()[0];if(v)u.voice=v}
+ else{const v=VOICES.find(v=>v.lang==='en-US');if(v)u.voice=v}
+ u.onend=fin;u.onerror=fin;
+ const wd=setTimeout(fin,1500+text.length*(lang==='ko'?260:90)/u.rate);
+ try{speechSynthesis.speak(u)}catch(e){fin()}})}
+const say=t=>{try{speechSynthesis.cancel()}catch(e){}speak(t,'ko')};
+
+// ================= recording (iPhone-safe) =================
+let AC=null,PL=null,REC=null;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const unlockAudio=()=>{try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}AC&&AC.state==='suspended'&&AC.resume()}catch(e){}
+ try{if(!PL){PL=new Audio();PL.setAttribute('playsinline','');PL.preload='auto'}PL.src=SILENT;const p=PL.play();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+async function recStart(){unlockAudio();
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/aac'];
+ const mt=window.MediaRecorder&&MediaRecorder.isTypeSupported?types.find(t=>MediaRecorder.isTypeSupported(t)):'';
+ const mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);const chunks=[];
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ REC={mr,stream,chunks,t0:Date.now()};mr.start(1000);return REC}
+function recStop(){return new Promise(res=>{if(!REC){res(null);return}const r=REC;REC=null;let done=false;
+ const fin=()=>{if(done)return;done=true;try{r.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  const blob=new Blob(r.chunks,{type:(r.mr.mimeType||'audio/mp4').split(';')[0]});res({blob,dur:(Date.now()-r.t0)/1000})};
+ r.mr.onstop=fin;setTimeout(fin,2500);try{r.mr.stop()}catch(e){fin()}})}
+let stopPlay=null;
+function playClip(blob,dur,done){if(stopPlay)stopPlay();let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(wd);try{PL&&PL.pause()}catch(e){}try{src&&src.stop()}catch(e){}stopPlay=null;done&&done()};
+ let src=null;const wd=setTimeout(end,(dur||5)*1000+3000);stopPlay=end;
+ const viaAC=()=>{if(fin)return;try{unlockAudio();if(!AC){end();return}blob.arrayBuffer().then(b=>AC.decodeAudioData(b)).then(buf=>{if(fin)return;src=AC.createBufferSource();const gn=AC.createGain();gn.gain.value=1.6;src.buffer=buf;src.connect(gn).connect(AC.destination);src.onended=()=>setTimeout(end,200);src.start()}).catch(end)}catch(e){end()}};
+ try{const a=PL||new Audio();a.onended=()=>setTimeout(end,200);a.onerror=()=>viaAC();a.src=URL.createObjectURL(blob);const p=a.play();if(p&&p.then)p.then(()=>{},()=>viaAC())}catch(e){viaAC()}
+ return end}
+// audio storage (IndexedDB)
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('malhagi-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function clipPut(key,blob,dur){const buf=await blob.arrayBuffer();const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').put({type:blob.type,buf,dur},key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function clipGet(key){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('clips').objectStore('clips').get(key);q.onsuccess=()=>{const v=q.result;res(v?{blob:new Blob([v.buf],{type:v.type}),dur:v.dur}:null)};q.onerror=()=>res(null)})}catch(e){return null}}
+async function playKey(key,btn){unlockAudio();const c=await clipGet(key);if(!c){toast('Recording not found on this phone');return}if(btn)btn.textContent='■ Stop';playClip(c.blob,c.dur,()=>{if(btn)btn.textContent=btn.dataset.label||'▶ Play'})}
+
+// speech recognition (optional self-check)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const norm=s=>s.replace(/[^가-힣a-z0-9]/gi,'').toLowerCase();
+function srCheck(target,cb){if(!SR){cb(null,'Mic check isn’t available in this browser. Just say it out loud.');return}
+ let r;try{r=new SR()}catch(e){cb(null,'Mic check isn’t available here.');return}
+ r.lang='ko-KR';r.interimResults=false;r.maxAlternatives=3;let got=false;
+ const t=setTimeout(()=>{try{r.stop()}catch(e){}},9000);
+ r.onresult=e=>{got=true;clearTimeout(t);const alts=[...e.results[0]].map(a=>a.transcript);const tn=norm(target);
+  let best=alts[0],score=0;for(const a of alts){const an=norm(a);const s=Math.round(100*(1-lev(an,tn)/Math.max(an.length,tn.length,1)));if(s>score){score=s;best=a}}cb({heard:best,score})};
+ r.onerror=e=>{clearTimeout(t);if(!got)cb(null,e.error==='not-allowed'?'Mic or speech recognition is blocked. Allow it in Settings → Safari.':'Didn’t catch that. Try again or just reveal.')};
+ r.onend=()=>{clearTimeout(t);if(!got)cb(null,'Didn’t catch that. Try again or just reveal.')};
+ try{r.start()}catch(e){cb(null,'Mic check failed to start.')}}
+
+// ================= UI helpers =================
+let V={tab:'today',view:null};let TICK=null;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)};
+function confirmBox(msg,yes,label='Yes'){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="cno">Cancel</button><button class="btn red sm" id="cyes">${esc(label)}</button></div></div>`;document.body.appendChild(o);o.querySelector('#cno').onclick=()=>o.remove();o.querySelector('#cyes').onclick=()=>{o.remove();yes()}}
+const copyText=t=>{const ok=()=>toast('Copied');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fallbackCopy(t))}else fallbackCopy(t)};
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy failed')}a.remove()}
+const go=(view,extra={})=>{stopTimers();V=Object.assign({tab:V.tab},{view},extra);render();window.scrollTo(0,0)};
+const tab=t=>{stopTimers();V={tab:t,view:null};render();window.scrollTo(0,0)};
+function stopTimers(){if(TICK){clearInterval(TICK);TICK=null}if(CAR.on)carStop();if(REC){recStop()}if(stopPlay)stopPlay();releaseWake()}
+const back=(to)=>!V.view?'':`<button class="back" data-a="${to?'go':'home'}" data-v="${to||''}">‹ Back</button>`;
+const bar=(v,max,ok)=>`<div class="bar${ok?' ok':''}"><i style="width:${Math.min(100,Math.round(100*v/Math.max(1,max)))}%"></i></div>`;
+let WAKE=null;async function wake(){try{if('wakeLock' in navigator)WAKE=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseWake(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null}
+
+// ================= render =================
+function render(){
+ const qc=queueCounts();const due=qc.l+qc.r+qc.n;
+ const tabs=[['today','☀︎','Today'],['car','🚗','1 · Car'],HS().done?['recall','🃏','2 · Cards',due]:['recall','ㄱ','2 · Hangul'],['drill','🎯','3 · Drill'],['live','🗣','4 · Talk']];
+ $('#tabs').innerHTML=tabs.map(t=>`<button class="${V.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}"><span class="ic">${t[1]}</span>${t[2]}${t[3]?`<span class="badge">${t[3]}</span>`:''}</button>`).join('');
+ const fn=VIEWS[V.view]||{today:vToday,car:vCar,recall:HS().done?vRecallHome:vHangul,drill:HS().done?vDrill:vDrillLocked,live:vLive}[V.tab]||vToday;
+ $('#app').innerHTML=fn();if(AFTER){const f=AFTER;AFTER=null;f()}}
+let AFTER=null;
+
+// ---------- Today ----------
+function vToday(){const t=today(),d=D(),st=streak(),qc=queueCounts(),bd=blocksDone(t);const ban=[];
+ const dow=new Date().getDay();const lastWeek=S.weeks.length?S.weeks[S.weeks.length-1].date:'';
+ if(st.missedY&&!minMet(t))ban.push(['warn','Missed yesterday',`Today, just do the minimum: ${HS().done?'10 flashcards':'one Hangul quiz'} (step 2) and your sentence (step 5). Don’t miss twice.`]);
+ if(paused())ban.push(['warn','New cards paused until '+fmtDate(S.newPauseUntil),'Yesterday’s flashcards took over 25 minutes. Clear the backlog first.']);
+ if((dow===0||dow===1)&&(!lastWeek||lastWeek<addDays(t,-5)))ban.push(['','Weekly review is due','20 minutes on Sunday night: log the week, pick next week’s focus. <a href="#" data-a="go" data-v="weekly">Start →</a>']);
+ if(!S.bench.find(b=>b.month===monthKey()))ban.push(['',S.bench.length?'Monthly benchmark is due':'Record your baseline (once)','Three short recordings so you can hear your progress later. <a href="#" data-a="go" data-v="bench">Start →</a>']);
+ const leeches=S.cards.filter(c=>c.leech&&!c.susp).length;if(leeches)ban.push(['warn',`${leeches} card${leeches>1?'s':''} to rewrite`,'Failed 8 times. Make them shorter. <a href="#" data-a="go" data-v="deck" data-f="leech">Fix →</a>']);
+ const pat=PATTERNS.find(p=>p.id===S.focus)||PATTERNS[0];
+ const steps=[
+  ['Shadowing','When: driving home from school drop-off',`${Math.floor(d.shadowMs/MIN)}/10 min${d.podcast?' · podcast ✓':''}`,`<button class="btn sm" data-a="tab" data-v="car">Car mode</button>`],
+  HS().done?['Flashcards','When: back home, before you start work',bd[1]?`Done · ${d.rev} cards`:`${qc.l+qc.r+qc.n} cards waiting`,`<button class="btn sm" data-a="tab" data-v="recall">Flashcards</button>`]
+   :['Hangul','When: back home, before you start work',`Lesson ${hCurrent()+1}: ${esc(HLESSONS[hCurrent()].title)} · ${Math.min(d.hq||0,HQ_N)}/${HQ_N} today`,`<button class="btn sm" data-a="tab" data-v="recall">Hangul</button>`],
+  HS().done?['Focus drill','When: right after lunch',`${Math.min(d.drill,20)}/20 · ${esc(pat.name)}`,`<button class="btn sm" data-a="tab" data-v="drill">Drill</button>`]
+   :['Focus drill','Skipped for now',`Unlocks once you can read Hangul`,`<span class="tiny mute">later</span>`],
+  ['Live speaking','When: after the kids are in bed',(()=>{const n=S.corr.filter(c=>dstr(new Date(c.t))===t).length;return `${d.speakMin} min · ${n} correction${n===1?'':'s'}`})(),`<button class="btn sm" data-a="tab" data-v="live">Talk</button>`],
+  ['Wrap up','When: 10:15pm, before bed',`${recLabel()} ${d.sentence?'✓':''} · gap log ${S.gap.length?S.gap.length+' left':'empty ✓'}`,`<div class="row" style="flex-direction:column;gap:6px"><button class="btn sm" data-a="go" data-v="sentence">${d.sentence?'Redo':'🎙 Record'}</button>${S.gap.length?`<button class="btn ghost sm" data-a="go" data-v="log-gap">Gap log</button>`:''}</div>`],
+ ];
+ const nextI=bd.findIndex(x=>!x);const full=nextI<0;
+ return `<header><div><h1>말하기</h1><div class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · Phase ${S.phase}</div></div><div class="row" style="gap:6px"><span class="pill">🔥 ${st.n}</span><button class="btn ghost sm" data-a="go" data-v="log-gap" aria-label="Log">📝</button><button class="btn ghost sm" data-a="go" data-v="progress" aria-label="Progress">📈</button></div></header>
+ ${ban.map(b=>`<div class="banner ${b[0]}"><b>${b[1]}</b>${b[2]}</div>`).join('')}
+ ${(()=>{const hd=HS().done;const g1=hd?d.rev>=10:(d.hq||0)>=HQ_N;const met=minMet(t);
+  const item=(ok,txt,prog,btn)=>`<div class="row" style="padding:7px 0"><div class="num ${ok?'done':''}" style="width:24px;height:24px;font-size:12px">${ok?'✓':''}</div><div class="grow small">${txt}<div class="tiny mute">${prog}</div></div>${ok?'':btn}</div>`;
+  return `<div class="card" style="${met?'border-color:var(--ok)':''}"><div class="row between"><h2 style="margin:0">🔥 What counts as a day</h2><span class="small ${met?'good':'mute'}">${met?'✓ Counted':'Not yet'}</span></div>
+  <div class="tiny mute" style="margin-top:2px">${hd?'Do both of these to keep your streak:':'While you’re learning Hangul, do both of these to keep your streak:'}</div>
+  ${hd?item(g1||(d.hq||0)>=HQ_N,'Do 10 flashcards out loud',(!g1&&(d.hq||0)>=HQ_N)?'Today’s Hangul quiz already counts for today':`${Math.min(d.rev,10)}/10 done`,`<button class="btn sm" data-a="tab" data-v="recall">Cards</button>`)
+     :item(g1,'Finish one Hangul quiz',`${Math.min(d.hq||0,HQ_N)}/${HQ_N} questions answered today`,`<button class="btn sm" data-a="tab" data-v="recall">Hangul</button>`)}
+  ${item(d.sentence,recLabel(),recHint(),`<button class="btn sm" data-a="go" data-v="sentence">🎙</button>`)}
+  <div class="tiny mute" style="margin-top:6px">${met?`Today counts. Your streak is ${st.n}.`:'Miss one day and your streak holds. Miss two days in a row and it resets to 0.'}</div></div>`})()}
+ <div class="card"><div class="row between"><h2 style="margin:0">Today, in order</h2><span class="small ${full?'good':'mute'}">${full?'✓ All done':bd.filter(Boolean).length+'/5'}</span></div>
+ ${steps.map((b,i)=>`<div class="block" ${i===nextI?'style="background:var(--soft);margin:0 -16px;padding:12px 16px"':''}>${(!HS().done&&i===2)?'<div class="num" style="opacity:.5">–</div>':`<div class="num ${bd[i]?'done':''}">${bd[i]?'✓':i+1}</div>`}<div class="grow"><div style="font-weight:650">${b[0]}${i===nextI?' <span class="tiny" style="color:var(--acc)">· next up</span>':''}</div><div class="tiny mute">${b[1]}</div><div class="small" style="margin-top:2px">${b[2]}</div></div>${b[3]}</div>`).join('')}</div>
+ <div class="card"><h2>Gap log</h2><div class="small mute">Anytime you think “how would I say that?”, write the English here. You’ll turn these into flashcards in step 5.</div>
+  <div class="row" style="margin-top:10px"><input type="text" id="gapq" placeholder="e.g. The dog needs a walk" enterkeyhint="done"><button class="btn sm" data-a="gapadd" data-v="gapq">Add</button></div></div>
+ <div class="card"><h2>This week</h2><div class="small">Drill: <b>${esc(pat.name)}</b> <span class="mute">(${esc(pat.pat)})</span></div><div class="small" style="margin-top:4px">Talk topics: <b>${esc(S.topics.filter(Boolean).join(' · ')||'not set')}</b></div></div>`}
+
+// ---------- daily recording ----------
+function hReadList(){const i=Math.max(0,HLESSONS.findIndex(L=>!HS().passed[L.id]));const L=HLESSONS[i];
+ if(L.mode==='words')return HWORDS.slice(0,8).map(w=>w[0]);
+ const prev=HLESSONS.slice(0,i).filter(x=>x.mode!=='words');const pool=[...L.letters.map(x=>x[3]),...prev.flatMap(x=>x.letters.map(y=>y[3]))];return [...new Set(pool)].slice(0,10)}
+const recLabel=()=>HS().done?'Say one sentence about your day':'Read today’s Hangul out loud';
+const recHint=()=>HS().done?'Any mix of Korean and English is fine':'Read the letters from your current lesson';
+let RS={on:false};
+function vSentence(){const hd=HS().done;const list=hd?[]:hReadList();
+ return `${back()}<div class="card" style="text-align:center"><h2>${hd?'Today’s sentence':'Read today’s Hangul'}</h2>
+ <p class="small mute" style="margin-top:0">${hd?'Say one or two Korean sentences about your day, like 오늘 피곤해요 or 골프를 쳤어요. Mixing in English is fine. Up to 60 seconds.':'Tap record, then read each one out loud, left to right. Mistakes are fine. This is your daily speaking rep, and a recording you can compare with later.'}</p>
+ ${list.length?`<div class="ko" style="font-size:30px;font-weight:700;line-height:1.7;margin:4px 0 8px;word-spacing:10px">${list.map(esc).join(' ')}</div>`:''}
+ <button class="rec ${RS.on?'on':''}" data-a="srec">${RS.on?'■':'🎙'}</button><div class="timer" id="rtime" style="font-size:28px">${RS.on?'0:00':''}</div>
+ <div class="small mute">${RS.on?'Recording… tap to stop':'Tap to record'}</div>
+ ${D().sentence?`<div class="hr"></div><button class="btn alt" data-a="playday" data-label="▶ Play today’s">▶ Play today’s</button>`:''}
+ <div class="hr"></div><button class="btn ghost sm" data-a="sentmanual">Mic not working? Mark as said out loud</button></div>`}
+async function sentenceToggle(){
+ if(!RS.on){try{await recStart();RS.on=true;render();TICK=setInterval(()=>{const e=$('#rtime');if(!REC){return}const ms=Date.now()-REC.t0;if(e)e.textContent=mmss(ms);if(ms>=60000)sentenceToggle()},250)}catch(e){toast('Microphone blocked. Allow it in iPhone Settings → Safari → Microphone.')}}
+ else{clearInterval(TICK);TICK=null;RS.on=false;const r=await recStop();if(r&&r.blob.size){try{await clipPut('day-'+today(),r.blob,r.dur);D().sentence=true;save();toast('Saved ✓')}catch(e){toast('Could not save the recording')}}render()}}
+
+// ---------- Recall ----------
+let RV={id:null,shown:false,t0:0,check:null};
+function vRecallHome(){const qc=queueCounts();const total=qc.l+qc.r+qc.n;const d=D();const leech=S.cards.filter(c=>c.leech&&!c.susp).length;
+ return `<header><div><h1>Flashcards</h1><div class="sub">Step 2 · see English, say Korean out loud, then flip</div></div></header>
+ <div class="card" style="text-align:center"><div class="counts"><span class="n">${qc.n} new</span><span class="l">${qc.l} learning</span><span class="r">${qc.r} review</span></div>
+ <div style="margin:14px 0 4px"><button class="btn wide" data-a="go" data-v="review" ${total?'':'disabled'}>${total?'Start flashcards':'All done for today ✓'}</button></div>
+ <div class="small mute">${d.rev} cards today · ${Math.round(d.recallMs/MIN)} min${paused()?' · new cards paused':''}</div></div>
+ <div class="card"><div class="row between"><div><h2 style="margin:0">Your deck</h2><div class="small mute">${S.cards.length} cards · ${matureCount()} mature · retention ${retention(30)??'–'}%</div></div><button class="btn alt sm" data-a="go" data-v="deck">Browse</button></div>
+ <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-a="go" data-v="cardedit">+ Add card</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="cards">Paste many</button>${leech?`<button class="btn red sm" data-a="go" data-v="deck" data-f="leech">Rewrite ${leech}</button>`:''}</div></div>
+ <div class="card small mute">Rules: answer in a full sentence out loud before flipping. Only thought it? Grade it Again. Cards you fail 8 times get pulled for a rewrite.</div>`}
+function vReview(){let c=S.cards.find(x=>x.id===RV.id);if(!c||!active(c)||!RV.id){c=nextCard();RV={id:c?c.id:null,shown:false,t0:Date.now(),check:null}}
+ const qc=queueCounts();
+ if(!c)return `${back()}<div class="card" style="text-align:center"><h2>Done for today ✓</h2><p class="mute">${D().rev} reviews in ${Math.round(D().recallMs/MIN)} minutes.</p><button class="btn" data-a="tab" data-v="today">Back to Today</button></div>`;
+ const ch=RV.check;
+ return `<div class="row between">${back()}<div class="counts"><span class="n">${qc.n}</span><span class="l">${qc.l}</span><span class="r">${qc.r}</span></div></div>
+ <div class="card"><div class="flash"><div class="tiny mute">${esc(c.tag||'')}${c.src==='correction'?' · from a correction':c.src==='gap'?' · from your gap log':''}</div>
+  <div class="en">${esc(c.en)}</div>${c.note?`<div class="ctx">${esc(c.note)}</div>`:''}
+  ${RV.shown?`<div class="ko">${esc(c.ko)}</div><div style="margin-top:10px"><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}">🔊 Hear it</button></div>`:''}
+  ${ch?`<div class="small" style="margin-top:12px">${ch.err?esc(ch.err):`Heard: <span class="ko">${esc(ch.heard)}</span> · <b class="${ch.score>=80?'good':'bad'}">${ch.score}% match</b>`}</div>`:''}</div>
+ ${RV.shown?`<div class="grades">${[['Again',1],['Hard',2],['Good',3],['Easy',4]].map(g=>`<button class="g${g[1]}" data-a="grade" data-v="${g[1]}">${g[0]}<small>${ivlLabel(c,g[1])}</small></button>`).join('')}</div>`
+ :`<div class="row" style="margin-top:12px"><button class="btn alt" data-a="srcheck" style="flex:1">🎤 Check me</button><button class="btn" data-a="flip" style="flex:1.4">Said it — show</button></div>`}
+ </div><div class="row between small"><button class="back small" data-a="go" data-v="cardedit" data-id="${c.id}">Edit card</button><span class="mute tiny">Only thought it? → Again</span></div>`}
+function grade(g){const c=S.cards.find(x=>x.id===RV.id);if(!c)return;const now=Date.now();const ms=Math.min(60000,now-RV.t0);const d=D();
+ if(c.st==='new')d.newSeen++;const prev=c.st;Object.assign(c,sched(c,g,now));
+ S.revlog.push({t:now,id:c.id,g,st:prev,ms});d.rev++;d.recallMs+=ms;save();
+ if(c.leech)toast('Pulled for a rewrite: failed 8 times');RV={id:null};render()}
+
+// ---------- deck ----------
+function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
+ let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
+ xs=xs.slice().sort((a,b)=>b.added-a.added);
+ const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'new':c.st==='review'?(c.due<=eod()?'due':'in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
+ return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':''}
+ <input type="text" id="dq" placeholder="Search English, Korean or tag" value="${esc(V.q||'')}" data-a="noop">
+ <div class="row" style="margin-top:8px"><button class="btn sm" data-a="dsearch">Search</button><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right">${xs.length} cards</span></div></div>
+ <div class="card list">${xs.slice(0,200).map(c=>`<div class="it" data-a="go" data-v="cardedit" data-id="${c.id}"><div class="row between"><div class="grow"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right">${stl(c)}<br>${esc(c.tag||'')}</div></div></div>`).join('')||'<div class="mute small">No cards.</div>'}</div>`}
+function vCardEdit(){const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[...new Set(S.cards.map(x=>x.tag).filter(Boolean))];
+ return `${back(c?'deck':'recall-home')}<div class="card"><h2>${c?'Edit card':'New card'}</h2>
+ <label class="f">English (front)</label><input type="text" id="ce" value="${esc(c?c.en:'')}" placeholder="I'm taking the kids to school.">
+ <label class="f">Korean (back)</label><input type="text" id="ck" value="${esc(c?c.ko:'')}" placeholder="아이들을 학교에 데려다줘요." lang="ko">
+ <label class="f">Situation (optional)</label><input type="text" id="cn" value="${esc(c?c.note:'')}" placeholder="to Lily at bedtime">
+ <label class="f">Tag</label><input type="text" id="ct" value="${esc(c?c.tag:'')}" list="tags" placeholder="family"><datalist id="tags">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+ <div class="row" style="margin-top:14px"><button class="btn" data-a="csave" style="flex:1">Save</button>${c?`<button class="btn alt" data-a="say" data-v="${esc(c.ko)}">🔊</button>`:''}</div>
+ ${c?`<div class="hr"></div><div class="small mute">${c.reps} reviews · ${c.lapses} lapses${c.st==='review'?` · interval ${c.ivl}d`:''}</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="csusp">${c.susp?'Unsuspend':'Suspend'}</button><button class="btn red sm" data-a="cdel">Delete</button></div>`:''}</div>`}
+function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random()};
+ // corrections and gap items jump the queue: they are the most useful cards
+ if(src==='correction'||src==='gap'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1-Math.random()}
+ S.cards.push(c);return c}
+
+// ---------- import (cards / corrections / gap translations) ----------
+function vImport(){const m=V.m||'cards';const hint={cards:'One per line: English | Korean | situation (optional)',corr:'One per line: English | natural Korean | error type',gap:'Paste the reply: English | Korean'}[m];
+ return `${back(V.ret==='live'?'live':m==='cards'?'recall-home':m==='corr'?'log-corr':'log-gap')}<div class="card"><h2>${{cards:'Paste many cards',corr:'Paste corrections',gap:'Paste translations'}[m]}</h2><p class="small mute">${hint}</p>
+ <textarea id="imp" style="min-height:200px" placeholder="I'm tired today. | 오늘 피곤해요."></textarea><button class="btn wide" data-a="doimport" data-m="${m}" style="margin-top:10px">Add</button></div>`}
+function parseLines(t){return t.split(/\n+/).map(l=>l.replace(/^[\s\-*•\d.)]+/,'').split('|').map(x=>x.trim())).filter(p=>p.length>=2&&p[0]&&p[1]).map(p=>{let en=p[0],ko=p[1];if(hasHangul(en)&&!hasHangul(ko))[en,ko]=[ko,en];return {en,ko,x:p[2]||''}})}
+const matchType=x=>ERR_TYPES.find(t=>t.toLowerCase()===x.toLowerCase())||ERR_TYPES.find(t=>x&&t.toLowerCase().startsWith(x.toLowerCase().slice(0,5)))||'Other';
+function addCorrection(en,ko,type,said){const c=addCard(en,ko,'from a correction','correction','correction');S.corr.push({id:uid(),t:Date.now(),en,ko,type,said:said||'',cardId:c.id})}
+function doImport(m){const xs=parseLines($('#imp').value);if(!xs.length){toast('Nothing found. Use “English | Korean”.');return}
+ if(m==='cards'){xs.forEach(x=>addCard(x.en,x.ko,x.x,'mine','manual'));toast(`Added ${xs.length} card${xs.length>1?'s':''}`)}
+ else if(m==='corr'){xs.forEach(x=>addCorrection(x.en,x.ko,matchType(x.x)));if(V.ret==='live')LV.added+=xs.length;toast(`Added ${xs.length} correction${xs.length>1?'s':''} as cards`)}
+ else{let n=0;xs.forEach(x=>{addCard(x.en,x.ko,'from your gap log','gap','gap');n++;const i=S.gap.findIndex(g=>g.en.trim().toLowerCase()===x.en.trim().toLowerCase());if(i>=0)S.gap.splice(i,1)});toast(`Added ${n} cards`)}
+ save();if(V.ret==='live'){tab('live')}else go(m==='cards'?'deck':m==='corr'?'log-corr':'log-gap')}
+
+// ---------- Speak hub ----------
+function vSpeak(){const d=D();const pat=PATTERNS.find(p=>p.id===S.focus)||PATTERNS[0];const wk=sumDays(7);
+ return `<header><div><h1>Speak</h1><div class="sub">${wk.human} human min this week · ${d.speakMin} min today</div></div></header>
+ <div class="card"><h2>🗣 Live speaking</h2><div class="small mute">Tutor, Claude voice mode, language swap, Jina. Timer, prep, then capture corrections.</div><button class="btn wide" style="margin-top:12px" data-a="go" data-v="live">Start a session</button></div>
+ <div class="card"><h2>🎯 Focus drill</h2><div class="small">This week: <b>${esc(pat.name)}</b> <span class="mute">${esc(pat.pat)}</span></div>${bar(d.drill,20,d.drill>=20)}<div class="tiny mute" style="margin-top:4px">${Math.min(20,d.drill)}/20 said correctly today</div><button class="btn wide" style="margin-top:12px" data-a="go" data-v="drill">Drill</button></div>
+ <div class="card"><h2>🚗 Car mode</h2><div class="small mute">Hands-free: hear the English, say it in the pause, then hear the Korean twice. Or Korean-only shadowing.</div>${bar(d.shadowMs,10*MIN,d.shadowMs>=10*MIN)}<div class="tiny mute" style="margin-top:4px">${Math.floor(d.shadowMs/MIN)}/10 min today</div>
+ <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-a="go" data-v="car">Start car mode</button><button class="btn ${d.podcast?'ok':'ghost'} sm" data-a="podcast">${d.podcast?'Podcast ✓':'Shadowed a podcast'}</button></div></div>`}
+
+// ---------- Focus drill ----------
+let DR=null;
+function drillItems(p){if(p.mine){return S.cards.filter(c=>c.src==='correction').slice(-40).map(c=>[c.en,c.ko])}return p.items}
+function vDrill(){const p=PATTERNS.find(x=>x.id===S.focus)||PATTERNS[0];const items=drillItems(p);const d=D();
+ if(!DR||DR.pid!==p.id)DR={pid:p.id,order:shuffle(items.map((_,i)=>i)),i:0,shown:p.listen,missed:[]};
+ const it=items[DR.order[DR.i%Math.max(1,DR.order.length)]];
+ return `<div class="card"><div class="tiny mute">STEP 3 · AFTER LUNCH</div><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2><span class="small ${d.drill>=20?'good':'mute'}">${Math.min(20,d.drill)}/20</span></div>
+ <div class="small kot" style="margin-top:2px">${esc(p.pat)}</div><div class="small mute" style="margin-top:6px">${esc(p.tip)}</div>${bar(d.drill,20,d.drill>=20)}
+ <label class="f">Change this week’s drill</label><select id="focussel" data-a="noop">${PATTERNS.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)} — ${esc(x.pat)}</option>`).join('')}</select></div>
+ ${!it?`<div class="card mute">No corrections yet. Log corrections from live sessions and they’ll show up here.</div>`:
+ `<div class="card"><div class="flash"><div class="en">${esc(it[0])}</div>${DR.shown?`<div class="ko">${esc(it[1])}</div>`:''}</div>
+ ${p.listen?`<div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="say" data-v="${esc(it[1].replace(/\//g,','))}">🔊 Hear</button><button class="btn ok" style="flex:1.3" data-a="dgood">Said it 3× ✓</button></div>`
+ :DR.shown?`<div class="row" style="margin-top:12px"><button class="btn red" style="flex:1" data-a="dmiss">Missed</button><button class="btn ok" style="flex:1.3" data-a="dgood">Said it right ✓</button></div><div class="row" style="margin-top:8px;justify-content:center"><button class="btn ghost sm" data-a="say" data-v="${esc(it[1])}">🔊 Hear</button>${p.mine?'':`<button class="btn ghost sm" data-a="dcard">+ Add to deck</button>`}</div>`
+ :`<button class="btn wide" style="margin-top:12px" data-a="dshow">Said it — show</button>`}</div>`}`}
+function drillNext(ok){const p=PATTERNS.find(x=>x.id===S.focus)||PATTERNS[0];const items=drillItems(p);if(ok){D().drill++;save();if(D().drill===20)toast('Focus drill done ✓')}
+ else{DR.order.splice(Math.min(DR.order.length,DR.i+4),0,DR.order[DR.i%DR.order.length])}
+ DR.i++;if(DR.i>=DR.order.length){DR.order=DR.order.concat(shuffle(items.map((_,i)=>i)))}DR.shown=!!p.listen;render();
+ if(p.listen){const it=items[DR.order[DR.i%DR.order.length]];if(it)say(it[1].replace(/\//g,','))}}
+
+// ---------- Live speaking ----------
+let LV={step:'setup',type:'Tutor',topic:'',t0:0,min:0,added:0};
+const TYPES=['Tutor','Claude voice','Language swap','Jina','Friend'];
+const recentCards=()=>S.cards.filter(c=>c.st!=='new'&&c.added>Date.now()-10*DAY).slice(-12);
+function claudePrompt(){const lvl=['complete beginner','beginner','lower-intermediate','intermediate','advanced'][S.phase];
+ return `Let's practice spoken Korean for 15 minutes. Topic: ${LV.topic||S.topics[0]||'my daily life'}. I'm a ${lvl} learner. Speak slowly, use polite 해요체 and short sentences, and keep asking me questions so I do most of the talking. Don't correct me during the conversation. When I say "끝", give me my mistakes, one per line, in exactly this format and nothing else:
+English meaning | natural Korean | error type
+Error type must be one of: Particle, Verb ending / tense, Word choice, Speech level, Word order, Connecting clauses, Other.`}
+function vLive(){if(!LV.topic)LV.topic=S.topics.find(Boolean)||'';
+ if(LV.step==='run'){return `<div class="card" style="text-align:center"><div class="small mute">${esc(LV.type)} · ${esc(LV.topic)}</div><div class="timer" id="ltime">${mmss(Date.now()-LV.t0)}</div>
+  ${S.prep.trim()?`<div style="text-align:left" class="small"><b>Your prepped sentences</b><div class="ko" style="white-space:pre-wrap;margin-top:4px">${esc(S.prep)}</div></div>`:''}
+  <button class="btn red wide" style="margin-top:16px" data-a="lstop">Stop & log</button></div>`}
+ if(LV.step==='capture'){const added=S.corr.slice(-LV.added).reverse();
+  return `<div class="card"><h2>${LV.min} min logged ✓</h2><p class="small mute" style="margin-top:0">Now capture the corrections. Each one becomes a card at the front of your queue.</p>
+  ${LV.type==='Claude voice'?`<button class="btn alt wide" data-a="go" data-v="import" data-m="corr" data-ret="live">Paste Claude’s list</button><div class="hr"></div>`:''}
+  <label class="f">Correct Korean</label><input type="text" id="lk" lang="ko" placeholder="어제 골프를 쳤어요.">
+  <label class="f">English meaning</label><input type="text" id="le" placeholder="I played golf yesterday.">
+  <label class="f">What you said (optional)</label><input type="text" id="ls" lang="ko" placeholder="어제 골프를 쳐요.">
+  <label class="f">Error type</label><div class="chips" id="ltypes">${ERR_TYPES.map((t,i)=>`<span class="chip ${i===0?'on':''}" data-a="ltype" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+  <button class="btn wide" data-a="ladd">Add correction</button></div>
+  ${added.length?`<div class="card list"><h3 style="margin-top:0">Captured this session (${added.length})</h3>${added.map(c=>`<div class="it"><div class="kot ko">${esc(c.ko)}</div><div class="small">${esc(c.en)} · <span class="mute">${esc(c.type)}</span></div></div>`).join('')}</div>`:''}
+  <button class="btn ghost wide" data-a="ldone">Done</button>`}
+ const rc=recentCards();const use=rc.slice(-2);
+ return `<div class="card"><div class="tiny mute">STEP 4 · AFTER THE KIDS ARE IN BED</div><h2>Live speaking</h2><label class="f">Who with</label><div class="chips">${TYPES.map(t=>`<span class="chip ${LV.type===t?'on':''}" data-a="ltypesel" data-v="${t}">${t}</span>`).join('')}</div>
+ <label class="f">Topic</label><input type="text" id="ltopic" value="${esc(LV.topic)}"><div class="chips">${[...new Set(S.topics.filter(Boolean).concat(TOPIC_IDEAS))].slice(0,8).map(t=>`<span class="chip" data-a="ltopicset" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div></div>
+ <div class="card"><h2>Prep (5 min)</h2><p class="small mute" style="margin-top:0">Write 5 sentences you’ll use. Work in at least 2 recent cards:</p>
+ ${use.length?use.map(c=>`<div class="small" style="margin:4px 0"><span class="kot ko">${esc(c.ko)}</span> <span class="mute">— ${esc(c.en)}</span></div>`).join(''):'<div class="small mute">No recent cards yet. Do a few reviews first.</div>'}
+ <textarea id="lprep" lang="ko" placeholder="One sentence per line">${esc(S.prep)}</textarea></div>
+ ${LV.type==='Claude voice'?`<div class="card"><h2>Claude voice setup</h2><p class="small mute" style="margin-top:0">Copy this, paste it into a new Claude chat, then switch to voice mode. Say “끝” when you’re done, then paste Claude’s list back here.</p><button class="btn alt wide" data-a="lcopy">Copy the prompt</button></div>`:''}
+ ${LV.type==='Tutor'?`<div class="card small mute">Ask your tutor to type corrections into the chat as they go: <i>what you said → natural Korean</i>.</div>`:''}
+ <button class="btn wide" data-a="lstart">Start timer</button>
+ <div class="row" style="margin-top:10px"><input type="number" id="lpast" placeholder="Minutes" inputmode="numeric" style="max-width:120px"><button class="btn ghost sm grow" data-a="lpastlog">Log a session I already did</button></div>`}
+function logSession(min){min=Math.max(1,Math.round(min));const d=D();d.speakMin+=min;if(LV.type!=='Claude voice')d.humanMin+=min;S.sessions.push({id:uid(),t:Date.now(),type:LV.type,topic:LV.topic,min});LV.min=min;LV.added=0;LV.step='capture';save();render()}
+
+// ---------- Car mode ----------
+let CAR={on:false,mode:'recall',i:0,list:[],t0:0,acc:0,gen:0,cur:null};
+function carList(){let xs=S.cards.filter(c=>active(c)&&c.st!=='new'&&c.reps>0);if(xs.length<6){const seen=new Set(xs.map(c=>c.id));xs=xs.concat(S.cards.filter(c=>active(c)&&!seen.has(c.id)).sort((a,b)=>a.ko.length-b.ko.length).slice(0,12-xs.length))}return shuffle(xs.slice(-80))}
+function vCar(){const d=D();const c=CAR.cur;
+ return `<div class="card" style="text-align:center"><div class="tiny mute">STEP 1 · DRIVING HOME FROM DROP-OFF</div><h2>Car mode</h2>
+ ${CAR.on?'':`<div class="seg"><button class="${CAR.mode==='recall'?'on':''}" data-a="carmode" data-v="recall">English → say it</button><button class="${CAR.mode==='shadow'?'on':''}" data-a="carmode" data-v="shadow">Korean shadowing</button></div>`}
+ <div class="timer" id="ctime">${mmss(d.shadowMs+(CAR.on?Date.now()-CAR.t0:0))}</div><div class="small mute">today · 10:00 completes the block</div>
+ <div style="min-height:110px;margin-top:14px">${c?`<div style="font-size:20px;font-weight:600">${esc(c.en)}</div><div class="ko kot" style="font-size:24px;margin-top:8px" id="cko">${CAR.showKo?esc(CAR.chunk||c.ko):'…'}</div>${CAR.chunk&&CAR.chunk!==c.ko?`<div class="tiny mute" style="margin-top:6px">building up: ${esc(c.ko)}</div>`:''}`:`<div class="small mute">${CAR.mode==='shadow'?'Shadowing isn’t memorizing. Copy the sound and rhythm a split second behind, mumbling is fine. Each sentence is built up from its last word, slowly.':'Only sentences you’ve already reviewed. If you blank, just repeat the Korean when it plays.'}<br>Keep the screen on.</div>`}</div>
+ ${CAR.on?`<div class="row"><button class="btn red" style="flex:1" data-a="carstop">Stop</button><button class="btn alt" style="flex:1" data-a="carskip">Skip</button></div>`:`<button class="btn wide" data-a="carstart">Start</button><button class="btn ${d.podcast?'ok':'ghost'} sm" style="margin-top:10px" data-a="podcast">${d.podcast?'Shadowed a podcast instead ✓':'I shadowed a podcast instead'}</button>`}</div>`}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function carLoop(gen){while(CAR.on&&gen===CAR.gen){if(CAR.i>=CAR.list.length){CAR.list=carList();CAR.i=0}const c=CAR.list[CAR.i];if(!c)break;CAR.cur=c;CAR.showKo=false;render();
+ if(CAR.mode==='recall'){await speak(c.en,'en',1);if(!ok(gen))break;await sleep(3500+c.ko.length*120);if(!ok(gen))break;CAR.showKo=true;render();await speak(c.ko,'ko');if(!ok(gen))break;await sleep(900);await speak(c.ko,'ko');await sleep(1600)}
+ else{const w=c.ko.split(' ');const slow=Math.max(.5,S.settings.rate*.75);const chunks=[];for(let k=w.length-1;k>=0;k--)chunks.push(w.slice(k).join(' '));if(w.length<3)chunks.splice(0,chunks.length-1);
+  for(const ch of chunks){if(!ok(gen))break;CAR.chunk=ch;CAR.showKo=true;render();await speak(ch,'ko',slow);if(!ok(gen))break;await sleep(1000+ch.length*260);if(!ok(gen))break;await speak(ch,'ko',slow);await sleep(1000+ch.length*260)}
+  if(!ok(gen))break;CAR.chunk=null;render();await speak(c.ko,'ko');await sleep(1500+c.ko.length*240)}
+ CAR.i++}}
+const ok=g=>CAR.on&&g===CAR.gen;
+function carStart(){CAR.on=true;CAR.gen++;CAR.list=carList();CAR.i=0;CAR.t0=Date.now();wake();
+ // first utterance inside the tap so iPhone allows speech
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
+ render();TICK=setInterval(()=>{const e=$('#ctime');if(e)e.textContent=mmss(D().shadowMs+Date.now()-CAR.t0);if(D().shadowMs+Date.now()-CAR.t0>=10*MIN&&!CAR.toasted){CAR.toasted=true;toast('Shadowing block done ✓')}},500);carLoop(CAR.gen)}
+function carStop(){if(!CAR.on)return;CAR.on=false;CAR.gen++;try{speechSynthesis.cancel()}catch(e){}D().shadowMs+=Date.now()-CAR.t0;CAR.cur=null;CAR.chunk=null;save();releaseWake();if(TICK){clearInterval(TICK);TICK=null}}
+
+// ---------- Log ----------
+function vLog(){const sub=V.sub||'gap';
+ const seg=`<div class="seg">${[['gap','Gap log'],['corr','Corrections'],['weekly','Weekly']].map(s=>`<button class="${sub===s[0]?'on':''}" data-a="logsub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>`;
+ let body='';
+ if(sub==='gap'){body=`<div class="card"><div class="row"><input type="text" id="gapq2" placeholder="How would I say…?"><button class="btn sm" data-a="gapadd" data-v="gapq2">Add</button></div>
+  <div class="row wrap" style="margin-top:10px"><button class="btn alt sm" data-a="gapcopy" ${S.gap.length?'':'disabled'}>Copy for Claude / tutor</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="gap">Paste translations</button></div>
+  <p class="tiny mute" style="margin-bottom:0">Copy the list, paste it to Claude or your tutor, then paste the reply back. Each line becomes a card.</p></div>
+  <div class="card list">${S.gap.length?S.gap.slice().reverse().map(g=>`<div class="it"><div class="row between"><div class="grow">${esc(g.en)}<div class="tiny mute">${fmtDate(dstr(new Date(g.t)))}</div></div><button class="btn ghost sm" data-a="gapopen" data-v="${g.id}">Add Korean</button><button class="btn ghost sm" data-a="gapdel" data-v="${g.id}">✕</button></div>
+   ${V.gopen===g.id?`<div class="row" style="margin-top:8px"><input type="text" id="gk" lang="ko" placeholder="Korean"><button class="btn sm" data-a="gapcard" data-v="${g.id}">Make card</button></div>`:''}</div>`).join(''):`<div class="small mute">Empty. ${D().cardItDone?'':`<button class="btn ghost sm" data-a="carditdone">Mark today’s “Card it” done</button>`}</div>`}</div>`}
+ if(sub==='corr'){const wk=S.corr.filter(c=>c.t>Date.now()-7*DAY);const counts=ERR_TYPES.map(t=>[t,wk.filter(c=>c.type===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...counts.map(x=>x[1]));
+  body=`<div class="card"><h2>Errors this week</h2>${counts.length?counts.map(x=>`<div class="row small" style="margin:6px 0"><span style="width:140px">${esc(x[0])}</span><div class="grow">${bar(x[1],mx)}</div><b style="width:24px;text-align:right">${x[1]}</b></div>`).join(''):'<div class="small mute">No corrections logged in the last 7 days.</div>'}
+  <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-a="tab" data-v="live">Log from a session</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="corr">Paste corrections</button></div></div>
+  <div class="card list">${S.corr.slice().reverse().slice(0,100).map(c=>`<div class="it">${c.said?`<div class="small mute ko"><s>${esc(c.said)}</s></div>`:''}<div class="kot ko">${esc(c.ko)}</div><div class="small">${esc(c.en)} · <span class="mute">${esc(c.type)} · ${fmtDate(dstr(new Date(c.t)))}</span></div></div>`).join('')||'<div class="small mute">None yet.</div>'}</div>`}
+ if(sub==='weekly'){body=`<div class="card"><h2>Weekly review</h2><p class="small mute" style="margin-top:0">Sunday, after the kids are in bed. 20 minutes.</p><button class="btn wide" data-a="go" data-v="weekly">Start weekly review</button></div>
+  <div class="card" style="overflow-x:auto"><h3 style="margin-top:0">Weekly log</h3>${S.weeks.length?`<table class="t"><tr><th>Week ending</th><th>Days</th><th>Human min</th><th>New cards</th><th>Retention</th><th>Top errors</th><th>Next focus</th></tr>${S.weeks.slice().reverse().map(w=>`<tr><td>${fmtDate(w.date)}</td><td>${w.daysMet}/7</td><td>${w.humanMin}</td><td>${w.newCards}</td><td>${w.retention==null?'–':w.retention+'%'}</td><td>${esc((w.top||[]).join(', '))}</td><td>${esc((PATTERNS.find(p=>p.id===w.focus)||{}).name||'')}</td></tr>`).join('')}</table>`:'<div class="small mute">No weekly reviews yet.</div>'}</div>`}
+ return `${back()}<header><div><h1>Log</h1><div class="sub">Gap log, corrections, weekly review</div></div></header>${seg}${body}`}
+
+function sumDays(n){let met=0,human=0,speak=0;for(let i=0;i<n;i++){const ds=addDays(today(),-i);const d=peekD(ds);if(minMet(ds))met++;human+=d.humanMin||0;speak+=d.speakMin||0}return {met,human,speak}}
+function topErrors(days=7){const wk=S.corr.filter(c=>c.t>Date.now()-days*DAY);return ERR_TYPES.map(t=>[t,wk.filter(c=>c.type===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+function vWeekly(){const s=sumDays(7);const newCards=S.cards.filter(c=>c.src!=='starter'&&c.added>Date.now()-7*DAY).length;const top=topErrors();const sug=top[0]?ERR_SUGGEST[top[0]]:S.focus;
+ V.wk=V.wk||{focus:sug,topics:S.topics.slice(),tutor:false,notes:''};const w=V.wk;
+ return `${back('log-weekly')}<div class="card"><h2>Weekly review</h2><p class="small mute" style="margin-top:0">Last 7 days</p>
+ <table class="t"><tr><td>Days the minimum was met</td><td><b>${s.met}/7</b> <span class="mute">target ${TARGETS.days[S.phase]}</span></td></tr><tr><td>Human speaking</td><td><b>${s.human} min</b> <span class="mute">target ${TARGETS.human[S.phase]}</span></td></tr><tr><td>Total speaking (incl. Claude)</td><td><b>${s.speak} min</b></td></tr><tr><td>Cards you added</td><td><b>${newCards}</b></td></tr><tr><td>Retention</td><td><b>${retention(7)??'–'}%</b> <span class="mute">target ${TARGETS.ret[S.phase]}%</span></td></tr></table>
+ ${s.human<60?`<div class="banner warn" style="margin-top:12px"><b>Under 60 human minutes</b>Book next week’s tutor sessions before Monday.</div>`:''}</div>
+ <div class="card"><h2>Top errors</h2>${top.length?`<ol class="small" style="margin:4px 0 0;padding-left:20px">${top.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:'<div class="small mute">No corrections logged this week. Get at least 3 per session.</div>'}
+ <label class="f">Next week’s focus drill${top[0]?` (suggested from “${esc(top[0])}”)`:''}</label><select id="wfocus">${PATTERNS.map(p=>`<option value="${p.id}" ${p.id===w.focus?'selected':''}>${esc(p.name)} — ${esc(p.pat)}</option>`).join('')}</select></div>
+ <div class="card"><h2>Next week’s 2 topics</h2><input type="text" id="wt1" value="${esc(w.topics[0]||'')}" placeholder="Topic 1"><input type="text" id="wt2" value="${esc(w.topics[1]||'')}" placeholder="Topic 2" style="margin-top:8px">
+ <div class="chips">${TOPIC_IDEAS.map(t=>`<span class="chip" data-a="wtopic" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+ <label class="check"><input type="checkbox" id="wtutor" ${w.tutor?'checked':''}><span>Next week’s tutor sessions are booked, and the tutor has my topics and error focus</span></label>
+ <label class="f">Notes</label><textarea id="wnotes" placeholder="What worked, what didn’t">${esc(w.notes)}</textarea>
+ <button class="btn wide" style="margin-top:12px" data-a="wsave">Save the week</button></div>`}
+
+// ---------- Progress ----------
+function latestBench(){return S.bench.slice().sort((a,b)=>a.month<b.month?-1:1).at(-1)}
+function benchStats(b){if(!b)return null;const it=b.items.filter(x=>x&&x.dur);if(!it.length)return null;
+ const wpm=Math.round(it.reduce((s,x)=>s+(x.words||0),0)/it.length);const pauses=Math.round(it.reduce((s,x)=>s+(x.pauses||0),0)/it.length);const eng=Math.round(it.reduce((s,x)=>s+(x.eng||0),0)/it.length);return {wpm,pauses,eng,comp:b.comp}}
+function vProgress(){const ph=PHASES[S.phase];const s=sumDays(7);const lb=latestBench();const bs=benchStats(lb);const P=S.phase;
+ const rows=[['Days minimum met (7d)',s.met,TARGETS.days[P],'≥',''],['Human speaking min (7d)',s.human,TARGETS.human[P],'≥',''],['Retention (30d)',retention(30),TARGETS.ret[P],'≥','%'],['Mature cards',matureCount(),TARGETS.mature[P],'≥',''],['Speaking speed',bs?bs.wpm:null,TARGETS.wpm[P],'≥',' wpm'],['Long pauses per 3 min',bs?bs.pauses:null,TARGETS.pauses[P],'<',''],['Tutor understood',bs&&bs.comp!=null?bs.comp:null,TARGETS.comp[P],'≥','%']];
+ const pass=(v,t,op)=>v==null?'':op==='<'?(v<t):(v>=t);
+ return `${back()}<header><div><h1>Progress</h1><div class="sub">Inputs weekly · outputs monthly</div></div><button class="btn ghost sm" data-a="go" data-v="settings">⚙︎</button></header>
+ <div class="card"><div class="tiny mute">PHASE ${ph.n} · ${esc(ph.when)}</div><h2 style="margin-top:2px">${esc(ph.name)}</h2><div class="small">${esc(ph.focus)}</div>
+ <div class="banner" style="margin:12px 0 0"><b>Gate</b>${esc(ph.gate)}</div>
+ ${P===0?`<h3>First 7 days</h3>${FIRST_WEEK.map((t,i)=>`<label class="check"><input type="checkbox" data-a="fw" data-v="${i}" ${S.firstWeek[i]?'checked':''}><span class="small">${esc(t)}</span></label>`).join('')}`:''}
+ ${P<4?`<button class="btn alt wide" style="margin-top:12px" data-a="gatepass">I passed this gate — move to Phase ${P+1}</button>`:''}</div>
+ <div class="card" style="overflow-x:auto"><h2>Scorecard</h2><table class="t"><tr><th>Metric</th><th>Now</th><th>Phase ${Math.max(1,P)} target</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1]==null?'mute':pass(r[1],r[2],r[3])?'good':'bad'}">${r[1]==null?'–':r[1]+r[4]}</td><td class="mute">${r[3]==='<'?'under ':''}${r[2]}${r[4]}</td></tr>`).join('')}</table>
+ <p class="tiny mute" style="margin-bottom:0">Targets are starting estimates. Recalibrate them after your baseline.</p></div>
+ <div class="card"><div class="row between"><h2 style="margin:0">Monthly benchmark</h2><button class="btn sm" data-a="go" data-v="bench">${S.bench.find(b=>b.month===monthKey())?'Open':'Record'}</button></div>
+ ${S.bench.length?`<table class="t" style="margin-top:10px"><tr><th>Month</th><th>wpm</th><th>Pauses/3m</th><th>English</th><th>Understood</th></tr>${S.bench.slice().sort((a,b)=>a.month<b.month?1:-1).map(b=>{const x=benchStats(b);return `<tr><td>${b.month}</td><td>${x?x.wpm:'–'}</td><td>${x?x.pauses:'–'}</td><td>${x?x.eng:'–'}</td><td>${b.comp!=null?b.comp+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="small mute">No recordings yet. Your first one is the baseline.</p>'}</div>
+ <div class="card"><div class="row between"><div><h2 style="margin:0">Backup</h2><div class="small mute">${S.lastBackup?'Last: '+fmtDate(S.lastBackup):'Never backed up'} · progress lives on this phone</div></div><button class="btn alt sm" data-a="export">Download</button></div></div>`}
+
+// ---------- Benchmark ----------
+let BN={rec:-1};
+function vBench(){const m=monthKey();V.bd=V.bd||JSON.parse(JSON.stringify((S.bench.find(b=>b.month===m)||{items:[null,null,null],comp:null})));const b=V.bd;
+ const prev=S.bench.filter(x=>x.month<m).sort((a,c)=>a.month<c.month?-1:1).at(-1);
+ return `${back('progress-home')}<div class="card"><h2>Benchmark · ${new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><p class="small mute" style="margin-top:0">Speak unscripted for up to 3 minutes on each prompt. Then play it back and fill in three numbers: words per minute (count the words in any 30 seconds, ×2), pauses longer than 3 seconds, and English words you fell back on.</p></div>
+ ${BENCH_PROMPTS.map((p,i)=>{const it=b.items[i];const on=BN.rec===i;return `<div class="card"><div class="tiny mute">PROMPT ${i+1}</div><h2>${esc(p)}</h2>
+  <div class="row"><button class="btn ${on?'red':''}" data-a="brec" data-v="${i}" ${BN.rec>=0&&!on?'disabled':''}>${on?'■ Stop':it&&it.dur?'Re-record':'🎙 Record'}</button><span class="timer" style="font-size:24px;margin:0" id="btime${i}">${on?'0:00':it&&it.dur?mmss(it.dur*1000):''}</span>
+  ${it&&it.dur&&!on?`<button class="btn alt sm" data-a="bplay" data-v="${i}" data-label="▶ Play">▶ Play</button>`:''}${prev&&prev.items[i]&&prev.items[i].dur?`<button class="btn ghost sm" data-a="bprev" data-v="${i}" data-m="${prev.month}" data-label="▶ ${prev.month}">▶ ${prev.month}</button>`:''}</div>
+  ${it&&it.dur?`<div class="row" style="margin-top:10px"><div class="grow"><label class="f">Words/min</label><input type="number" inputmode="numeric" id="bw${i}" value="${it.words??''}"></div><div class="grow"><label class="f">Long pauses</label><input type="number" inputmode="numeric" id="bp${i}" value="${it.pauses??''}"></div><div class="grow"><label class="f">English words</label><input type="number" inputmode="numeric" id="be${i}" value="${it.eng??''}"></div></div>`:''}</div>`}).join('')}
+ <div class="card"><label class="f" style="margin-top:0">How much of your tutor do you understand at natural speed? <b id="bcv">${b.comp??'–'}%</b></label><input type="range" min="0" max="100" step="10" id="bc" value="${b.comp??0}" style="width:100%" data-a="noop">
+ <button class="btn wide" style="margin-top:14px" data-a="bsave">Save benchmark</button></div>`}
+function readBenchInputs(){const b=V.bd;b.items.forEach((it,i)=>{if(!it)return;const w=$('#bw'+i),p=$('#bp'+i),e=$('#be'+i);if(w)it.words=w.value===''?null:+w.value;if(p)it.pauses=p.value===''?null:+p.value;if(e)it.eng=e.value===''?null:+e.value});const c=$('#bc');if(c&&$('#bcv').textContent!=='–%')b.comp=+c.value}
+async function benchRec(i){readBenchInputs();
+ if(BN.rec===i){clearInterval(TICK);TICK=null;BN.rec=-1;const r=await recStop();if(r&&r.blob.size){const key=`bench-${monthKey()}-${i}`;try{await clipPut(key,r.blob,r.dur);V.bd.items[i]=Object.assign(V.bd.items[i]||{},{key,dur:Math.round(r.dur)})}catch(e){toast('Could not save the recording')}}render();return}
+ try{await recStart();BN.rec=i;render();TICK=setInterval(()=>{if(!REC)return;const ms=Date.now()-REC.t0;const e=$('#btime'+i);if(e)e.textContent=mmss(ms);if(ms>=180000)benchRec(i)},250)}catch(e){toast('Microphone blocked. Allow it in iPhone Settings → Safari → Microphone.')}}
+
+// ---------- Settings ----------
+function vSettings(){const kv=koVoices();
+ return `${back('progress-home')}<div class="card"><h2>Settings</h2>
+ <label class="f">New cards per day</label><input type="number" id="snew" value="${S.settings.newPerDay}" inputmode="numeric">
+ <label class="f">Korean voice</label><select id="svoice"><option value="">Best available</option>${kv.map(v=>`<option ${v.name===S.settings.voice?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
+ <div class="tiny mute" style="margin-top:4px">${kv.length?'':'No Korean voice found. '}For the best voice: iPhone Settings → Accessibility → Spoken Content → Voices → Korean → download Yuna (Enhanced).</div>
+ <label class="f">Korean speech speed: <b id="srv">${S.settings.rate}</b></label><input type="range" id="srate" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" style="width:100%" data-a="noop">
+ <div class="row" style="margin-top:8px"><button class="btn alt sm" data-a="say" data-v="안녕하세요, 저는 한국어를 배우고 있어요.">🔊 Test voice</button></div>
+ <label class="f">Phase</label><select id="sphase">${PHASES.map(p=>`<option value="${p.n}" ${p.n===S.phase?'selected':''}>Phase ${p.n} · ${esc(p.name)}</option>`).join('')}</select>
+ <button class="btn wide" style="margin-top:14px" data-a="ssave">Save settings</button></div>
+ <div class="card"><h2>Backup</h2><p class="small mute" style="margin-top:0">Your progress is stored only on this phone. Download a backup weekly (saves to Files). Recordings aren’t included.</p>
+ <div class="row wrap"><button class="btn alt sm" data-a="export">Download backup</button><label class="btn ghost sm" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="sfile" accept=".json,application/json" style="display:none"></label></div></div>
+ <div class="card"><button class="btn red sm" data-a="reset">Erase everything</button></div>`}
+
+// ---------- Hangul trainer ----------
+const HS=()=>S.hangul||(S.hangul={passed:{},seen:{},best:{},done:false});
+const hUnlocked=i=>i===0||!!HS().passed[HLESSONS[i-1].id];
+const hCurrent=()=>{const i=HLESSONS.findIndex(L=>!HS().passed[L.id]);return i<0?HLESSONS.length-1:i};
+const VGROUP={1:5,3:7,10:15,11:15};
+const hKey=s=>s.w?s.w:H_INIT[s.l]+H_VOW[VGROUP[s.v]??s.v]+H_FIN[s.t];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function hPick(L){if(L.mode==='vowel')return {l:rnd(L.cons),v:rnd(L.newV),t:0};if(L.mode==='cons')return {l:rnd(L.newL),v:rnd(L.vows),t:0};return {l:rnd(L.cons),v:rnd([0,4,8,13,18,20]),t:rnd(L.fins)}}
+function hNear(L,s){const x=Object.assign({},s);const k=Math.random();
+ if(L.mode==='final'&&k<.5)x.t=rnd(L.fins);else if(k<.5||L.mode==='vowel')x.v=rnd(L.vows.concat(L.newV||[]));else x.l=rnd(L.cons);return x}
+function hGenQ(L){
+ if(L.mode==='words'){const w=rnd(HWORDS);const opts=[w];let g=0;while(opts.length<4&&g++<200){const o=rnd(HWORDS);if(!opts.includes(o))opts.push(o)}
+  const type=Math.random()<.6?'read':'listen';return {type,ch:w[0],rom:w[1],mean:w[2],opts:shuffle(opts).map(o=>({ch:o[0],rom:o[1]})),ans:w[0]}}
+ const s=hPick(L);const ch=hSyl(s.l,s.v,s.t);const keys=new Set([hKey(s)]);const opts=[{ch,rom:hRom(s.l,s.v,s.t)}];let g=0;
+ while(opts.length<4&&g++<300){const o=g<150?hNear(L,s):hPick(L);const k=hKey(o);if(keys.has(k))continue;keys.add(k);opts.push({ch:hSyl(o.l,o.v,o.t),rom:hRom(o.l,o.v,o.t)})}
+ const type=Math.random()<.6?'read':'listen';return {type,ch,rom:hRom(s.l,s.v,s.t),opts:shuffle(opts),ans:ch}}
+let HQ=null;
+function hStartQuiz(lid){const mix=lid==='mix';const pool=mix?HLESSONS.filter(L=>HS().passed[L.id]):[HLESSONS.find(L=>L.id===lid)];
+ const n=(!mix&&pool[0].mode==='words')?HW_N:HQ_N;const qs=[];for(let i=0;i<n;i++)qs.push(hGenQ(rnd(pool)));
+ HQ={lid,qs,i:0,right:0,picked:null};HS().seen[lid]=true;save();go('hquiz');hAutoPlay()}
+function hAutoPlay(){if(!HQ)return;const q=HQ.qs[HQ.i];if(q&&q.type==='listen'&&HQ.picked==null)say(q.ch)}
+
+function vHangul(){const hs=HS();const done=HLESSONS.filter(L=>hs.passed[L.id]).length;const cur=hCurrent();const d=D();
+ return `<header><div><h1>Hangul</h1><div class="sub">Step 2 for now · learn to read Korean</div></div></header>
+ <div class="card"><div class="row between"><h2 style="margin:0">${done}/${HLESSONS.length} lessons</h2><span class="small ${(d.hq||0)>=HQ_N?'good':'mute'}">${Math.min(d.hq||0,HQ_N)}/${HQ_N} today</span></div>${bar(done,HLESSONS.length,done===HLESSONS.length)}
+ <p class="small mute" style="margin-bottom:0">About 15 minutes a day. Learn a lesson, then pass its quiz (${HQ_PASS} of ${HQ_N}) to unlock the next. Say every answer out loud before you tap. When all 8 are passed, flashcards unlock.</p></div>
+ <div class="card">${HLESSONS.map((L,i)=>{const un=hUnlocked(i),ps=hs.passed[L.id],best=hs.best[L.id];
+  return `<div class="block" ${i===cur&&!hs.done?'style="background:var(--soft);margin:0 -16px;padding:12px 16px"':''}><div class="num ${ps?'done':''}">${ps?'✓':i+1}</div><div class="grow"><div style="font-weight:650;${un?'':'opacity:.5'}">${esc(L.title)}</div><div class="tiny mute">${ps?'Passed':un?(best!=null?`Best ${best}/${L.mode==='words'?HW_N:HQ_N}`:i===cur?'next up':'ready'):'Locked'}</div></div>
+  ${un?`<div class="row" style="gap:6px"><button class="btn ${hs.seen[L.id]?'ghost':''} sm" data-a="hlearn" data-v="${L.id}">Learn</button>${hs.seen[L.id]||ps?`<button class="btn sm ${ps?'ghost':''}" data-a="hquiz" data-v="${L.id}">Quiz</button>`:''}</div>`:''}</div>`}).join('')}</div>
+ ${done?`<div class="card"><div class="row between"><div><h2 style="margin:0">Practice mix</h2><div class="small mute">A quiz from everything you’ve passed. Counts toward today.</div></div><button class="btn alt sm" data-a="hquiz" data-v="mix">Practice</button></div></div>`:''}
+ ${hs.done?`<button class="btn wide" data-a="hcards">Go to flashcards</button>`:`<div style="text-align:center"><button class="back small" data-a="hskip">I can already read Hangul</button></div>`}`}
+
+function vHLesson(){const L=HLESSONS.find(x=>x.id===V.lid);if(!L)return back();
+ const items=L.mode==='words'?HWORDS.slice(0,8).map(w=>[w[0],w[1],w[2],w[0]]):L.letters;
+ return `${back()}<div class="card"><div class="tiny mute">LESSON ${HLESSONS.indexOf(L)+1} OF ${HLESSONS.length}</div><h2>${esc(L.title)}</h2><p class="small" style="margin-bottom:0">${esc(L.intro)}</p></div>
+ <div class="card"><p class="small mute" style="margin-top:0">Tap 🔊 on each one and say it out loud along with the voice, 3 times.</p>
+ ${items.map(x=>`<div class="block"><div style="font-size:${L.mode==='words'?30:44}px;font-weight:700;min-width:${L.mode==='words'?110:64}px;text-align:center" class="ko kot">${esc(x[0])}</div><div class="grow"><div style="font-weight:700">${esc(x[1])}</div><div class="small mute">${esc(x[2])}</div>${L.mode!=='words'&&x[3]!==x[0]?`<div class="tiny mute">Example: ${esc(x[3])}</div>`:''}</div><button class="btn alt sm" data-a="say" data-v="${esc(x[3])}">🔊</button></div>`).join('')}</div>
+ <button class="btn wide" data-a="hquiz" data-v="${L.id}">I’ve practiced these — start the quiz</button>`}
+
+function vHQuiz(){if(!HQ)return back();const L=HQ.lid==='mix'?{title:'Practice mix',mode:'mix'}:HLESSONS.find(x=>x.id===HQ.lid);const n=HQ.qs.length;
+ if(HQ.i>=n){const need=L.mode==='words'?HW_PASS:HQ_PASS;const pass=HQ.lid==='mix'||HQ.right>=need;const last=HQ.lid==='h8'&&pass;const idx=HLESSONS.findIndex(x=>x.id===HQ.lid);
+  return `<div class="card" style="text-align:center"><div class="tiny mute">${esc(L.title)}</div><div class="timer">${HQ.right}/${n}</div>
+  ${last?`<h2>You can read Korean 🎉</h2><p class="small">Hangul is done. Flashcards are unlocked, set to 7 new cards a day to start.</p><button class="btn wide" data-a="hcards">Go to flashcards</button>`
+  :HQ.lid==='mix'?`<p class="small mute">Practice done.</p><button class="btn wide" data-a="tab" data-v="recall">Back to Hangul</button>`
+  :pass?`<h2>Passed ✓</h2><p class="small mute">Next: ${esc((HLESSONS[idx+1]||{}).title||'')}</p><div class="row"><button class="btn ghost" style="flex:1" data-a="tab" data-v="recall">Lessons</button><button class="btn" style="flex:1.4" data-a="hlearn" data-v="${HLESSONS[idx+1].id}">Next lesson</button></div>`
+  :`<h2>Not yet</h2><p class="small mute">You need ${need}. Review the letters and try again. Missing a few is normal on the first try.</p><div class="row"><button class="btn ghost" style="flex:1" data-a="hlearn" data-v="${HQ.lid}">Review</button><button class="btn" style="flex:1.4" data-a="hquiz" data-v="${HQ.lid}">Try again</button></div>`}</div>`}
+ const q=HQ.qs[HQ.i];const pk=HQ.picked;const showCh=q.type==='read'||pk!=null;
+ return `<div class="row between">${back()}<span class="small mute">${HQ.i+1}/${n} · ${HQ.right} right</span></div>
+ <div class="card"><div class="flash"><div class="tiny mute">${q.type==='read'?'Say it out loud, then pick how it sounds':'Listen, then pick what you heard'}</div>
+ ${showCh?`<div class="ko" style="font-size:${q.ch.length>2?44:72}px;font-weight:700;margin:14px 0;color:var(--ink)">${esc(q.ch)}</div>`:`<div style="margin:22px 0"><button class="btn alt" data-a="say" data-v="${esc(q.ch)}">🔊 Play again</button></div>`}
+ ${pk!=null?`<div class="small"><b class="${pk===q.ans?'good':'bad'}">${pk===q.ans?'Right':'It’s “'+esc(q.rom)+'”'}</b>${q.mean?` · ${esc(q.mean)}`:''}</div>`:''}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">${q.opts.map(o=>{const lab=q.type==='read'?o.rom:o.ch;const st=pk==null?'':o.ch===q.ans?'background:var(--ok);color:#fff;border-color:var(--ok)':o.ch===pk?'background:var(--acc2);color:#fff;border-color:var(--acc2)':'opacity:.5';
+  return `<button class="chip" style="padding:14px 8px;font-size:${q.type==='read'?18:26}px;font-weight:650;border-radius:12px;${st}" data-a="hpick" data-v="${esc(o.ch)}" ${pk!=null?'disabled':''}>${esc(lab)}</button>`}).join('')}</div>
+ ${pk!=null?`<div class="row" style="margin-top:12px"><button class="btn alt" data-a="say" data-v="${esc(q.ch)}">🔊</button><button class="btn" style="flex:1" data-a="hnext">Next</button></div>`:''}</div>`}
+
+function hPickAns(v){if(!HQ||HQ.picked!=null)return;const q=HQ.qs[HQ.i];HQ.picked=v;if(v===q.ans)HQ.right++;D().hq=(D().hq||0)+1;save();render();say(q.ch)}
+function hNext(){HQ.i++;HQ.picked=null;if(HQ.i>=HQ.qs.length)hFinish();render();hAutoPlay()}
+function hFinish(){const hs=HS();const L=HLESSONS.find(x=>x.id===HQ.lid);if(!L){save();return}
+ hs.best[L.id]=Math.max(hs.best[L.id]||0,HQ.right);const need=L.mode==='words'?HW_PASS:HQ_PASS;if(HQ.right>=need){hs.passed[L.id]=true;if(L.id==='h8')hDone()}save()}
+function hDone(){const hs=HS();if(hs.done)return;hs.done=true;HLESSONS.forEach(L=>hs.passed[L.id]=true);S.firstWeek[1]=true;if(!S.settings.newPerDay||S.settings.newPerDay>7)S.settings.newPerDay=7;save()}
+
+function vDrillLocked(){return `<div class="card"><div class="tiny mute">STEP 3 · AFTER LUNCH</div><h2>Focus drill</h2><p class="small">Drills use written Korean, so they unlock once you can read Hangul. For now, skip this step.</p><button class="btn wide" data-a="tab" data-v="recall">Go to Hangul</button></div>`}
+// ================= view registry =================
+const VIEWS={hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
+ 'progress-home':()=>{V.view='progress';return vProgress()},
+ 'log-gap':()=>{V.view='log';V.sub='gap';return vLog()},'log-corr':()=>{V.view='log';V.sub='corr';return vLog()},'log-weekly':()=>{V.view='log';V.sub='weekly';return vLog()}};
+
+// ================= actions =================
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(a==='noop')return;if(el.tagName==='A')e.preventDefault();act(a,v,el)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='focussel'){S.focus=t.value;DR=null;save();render()}
+ if(t.id==='sfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.v||!j.cards)throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(fresh(),j);save();toast('Restored ✓');tab('today')},'Restore')}catch(err){toast('That file isn’t a 말하기 backup')}};r.readAsText(t.files[0])}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}});
+
+function act(a,v,el){const d=D();
+ switch(a){
+ case 'tab':tab(v);break;
+ case 'hlearn':HS().seen[v]=true;save();go('hlesson',{lid:v});break;
+ case 'hquiz':unlockAudio();hStartQuiz(v);break;
+ case 'hpick':hPickAns(v);break;
+ case 'hnext':hNext();break;
+ case 'hcards':hDone();tab('recall');break;
+ case 'hskip':confirmBox('Skip the Hangul lessons and unlock flashcards? Only do this if you can already read Korean words out loud.',()=>{hDone();tab('recall')},'Skip');break;
+ case 'home':{const map={review:'recall',deck:'recall',cardedit:'recall',hlesson:'recall',hquiz:'recall'};stopTimers();V={tab:map[V.view]||'today',view:null};render();window.scrollTo(0,0);break}
+ case 'go':{const extra={};if(el.dataset.id)extra.id=el.dataset.id;if(el.dataset.f)extra.f=el.dataset.f;if(el.dataset.m)extra.m=el.dataset.m;if(el.dataset.ret)extra.ret=el.dataset.ret;
+  if(v==='live'&&el.dataset.ret!=='keep'&&LV.step!=='capture')LV.step='setup';if(v==='review'||v==='recall')RV={id:null};if(v==='weekly')extra.wk=null;if(v==='bench'){extra.bd=null;BN.rec=-1}
+  if(v==='import'&&V.tab==='live'&&!V.view)extra.ret='live';
+  if(['car','drill','live','recall'].includes(v)){tab(v);break}if(v==='recall-home'){tab('recall');break}if(v==='speak-home'){tab('today');break}
+  go(v,extra);break}
+ case 'say':unlockAudio();say(v);break;
+ case 'playday':playKey('day-'+today(),el);break;
+ case 'srec':sentenceToggle();break;
+ case 'sentmanual':d.sentence=true;save();toast('Marked ✓');tab('today');break;
+ case 'flip':RV.shown=true;render();{const c=S.cards.find(x=>x.id===RV.id);if(c)say(c.ko)}break;
+ case 'srcheck':{const c=S.cards.find(x=>x.id===RV.id);if(!c)break;el.textContent='🎤 Listening…';el.disabled=true;srCheck(c.ko,(r,err)=>{RV.check=r||{err};if(r){RV.shown=true;render();say(c.ko)}else render()});break}
+ case 'grade':grade(+v);break;
+ case 'dsearch':V.q=($('#dq')||{}).value||'';render();break;
+ case 'csave':{const en=$('#ce').value.trim(),ko=$('#ck').value.trim();if(!en||!ko){toast('Fill in English and Korean');break}
+  if(V.id){const c=S.cards.find(x=>x.id===V.id);const wasLeech=c.leech;Object.assign(c,{en,ko,note:$('#cn').value.trim(),tag:$('#ct').value.trim()});if(wasLeech){Object.assign(c,{leech:false,lapses:0,st:'new',step:0,ivl:0,ease:2.5,due:0})}}
+  else addCard(en,ko,$('#cn').value,$('#ct').value,'manual');save();toast('Saved ✓');go(V.id?'deck':'cardedit',V.id?{f:V.f}:{});break}
+ case 'csusp':{const c=S.cards.find(x=>x.id===V.id);c.susp=!c.susp;save();render();break}
+ case 'cdel':confirmBox('Delete this card?',()=>{S.cards=S.cards.filter(x=>x.id!==V.id);save();go('deck')},'Delete');break;
+ case 'doimport':doImport(el.dataset.m);break;
+ case 'gapadd':{const i=$('#'+v);const t=(i&&i.value||'').trim();if(!t)break;S.gap.push({id:uid(),t:Date.now(),en:t});save();i.value='';toast('Added to gap log');render();break}
+ case 'gapdel':S.gap=S.gap.filter(g=>g.id!==v);save();render();break;
+ case 'gapopen':V.gopen=V.gopen===v?null:v;render();setTimeout(()=>{const k=$('#gk');k&&k.focus()},50);break;
+ case 'gapcard':{const g=S.gap.find(x=>x.id===v);const ko=($('#gk')||{}).value||'';if(!ko.trim()){toast('Add the Korean first');break}addCard(g.en,ko,'from your gap log','gap','gap');S.gap=S.gap.filter(x=>x.id!==v);V.gopen=null;save();toast('Card added ✓');render();break}
+ case 'gapcopy':copyText(`Translate each line into natural, polite spoken Korean (해요체) that a native speaker would actually say. Reply only with lines in this format:\nEnglish | Korean\n\n${S.gap.map(g=>g.en).join('\n')}`);break;
+ case 'carditdone':d.cardItDone=true;save();render();break;
+ case 'logsub':V.sub=v;render();break;
+ case 'podcast':d.podcast=!d.podcast;save();render();break;
+ case 'dshow':DR.shown=true;render();{const p=PATTERNS.find(x=>x.id===S.focus)||PATTERNS[0];const it=drillItems(p)[DR.order[DR.i%DR.order.length]];if(it)say(it[1])}break;
+ case 'dgood':drillNext(true);break;
+ case 'dmiss':drillNext(false);break;
+ case 'dcard':{const p=PATTERNS.find(x=>x.id===S.focus);const it=drillItems(p)[DR.order[DR.i%DR.order.length]];addCard(it[0],it[1],p.name,'pattern','manual');save();toast('Added to deck');break}
+ case 'ltypesel':LV.type=v;render();break;
+ case 'ltopicset':LV.topic=v;render();break;
+ case 'lcopy':LV.topic=($('#ltopic')||{}).value||LV.topic;copyText(claudePrompt());break;
+ case 'lstart':LV.topic=($('#ltopic')||{}).value||LV.topic;S.prep=($('#lprep')||{}).value||'';save();LV.step='run';LV.t0=Date.now();wake();render();TICK=setInterval(()=>{const e=$('#ltime');if(e)e.textContent=mmss(Date.now()-LV.t0)},500);break;
+ case 'lstop':clearInterval(TICK);TICK=null;releaseWake();logSession((Date.now()-LV.t0)/MIN);break;
+ case 'lpastlog':{const n=+(($('#lpast')||{}).value||0);if(!n){toast('Enter minutes');break}LV.topic=($('#ltopic')||{}).value||LV.topic;logSession(n);break}
+ case 'ltype':document.querySelectorAll('#ltypes .chip').forEach(c=>c.classList.toggle('on',c===el));break;
+ case 'ladd':{const ko=$('#lk').value.trim(),en=$('#le').value.trim();if(!ko||!en){toast('Add the Korean and the English');break}const on=document.querySelector('#ltypes .chip.on');addCorrection(en,ko,on?on.dataset.v:'Other',$('#ls').value.trim());LV.added++;save();toast('Captured ✓');render();break}
+ case 'ldone':LV.step='setup';tab('today');break;
+ case 'carmode':CAR.mode=v;render();break;
+ case 'carstart':unlockAudio();carStart();break;
+ case 'carstop':carStop();render();break;
+ case 'carskip':try{speechSynthesis.cancel()}catch(e){}break;
+ case 'wtopic':{const a1=$('#wt1'),a2=$('#wt2');if(!a1.value)a1.value=v;else a2.value=v;break}
+ case 'wsave':{const s=sumDays(7);const w={date:today(),daysMet:s.met,humanMin:s.human,newCards:S.cards.filter(c=>c.src!=='starter'&&c.added>Date.now()-7*DAY).length,retention:retention(7),top:topErrors(),focus:$('#wfocus').value,topics:[$('#wt1').value.trim(),$('#wt2').value.trim()],tutor:$('#wtutor').checked,notes:$('#wnotes').value.trim()};
+  S.weeks=S.weeks.filter(x=>x.date!==w.date);S.weeks.push(w);S.focus=w.focus;S.topics=w.topics;DR=null;save();toast('Week saved ✓');V={tab:'today',view:'log',sub:'weekly'};render();
+  setTimeout(()=>confirmBox('Download a backup of this week’s progress now?',exportData,'Download'),400);break}
+ case 'fw':S.firstWeek[v]=el.checked;save();break;
+ case 'gatepass':confirmBox(`Only move on if your tutor confirmed you passed: “${PHASES[S.phase].gate}”.`,()=>{S.phase=Math.min(4,S.phase+1);save();toast('Phase '+S.phase+' 🎉');render()},'I passed');break;
+ case 'brec':benchRec(+v);break;
+ case 'bplay':{readBenchInputs();const it=V.bd.items[+v];playKey(it.key,el);break}
+ case 'bprev':playKey(`bench-${el.dataset.m}-${v}`,el);break;
+ case 'bsave':{readBenchInputs();const b=V.bd;if(!b.items.some(x=>x&&x.dur)){toast('Record at least one prompt');break}b.month=monthKey();b.t=Date.now();S.bench=S.bench.filter(x=>x.month!==b.month);S.bench.push(JSON.parse(JSON.stringify(b)));save();toast('Benchmark saved ✓');go('progress-home');break}
+ case 'ssave':{S.settings.newPerDay=Math.max(0,Math.min(50,+$('#snew').value||15));S.settings.voice=$('#svoice').value;S.settings.rate=+$('#srate').value;S.phase=+$('#sphase').value;save();toast('Saved ✓');break}
+ case 'export':exportData();break;
+ case 'reset':confirmBox('Erase all cards, logs and progress on this phone? This can’t be undone.',()=>{localStorage.removeItem(KEY);S=fresh();save();tab('today')},'Erase');break;
+ }}
+function exportData(){const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`malhagi-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();S.lastBackup=today();save();toast('Backup downloaded')}
+
+// ================= start =================
+load();
+checkPause();save();render();
+let lastDay=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(today()!==lastDay){lastDay=today();checkPause()}if(!REC&&!CAR.on&&LV.step!=='run')render()}else{if(CAR.on){/* keep going */}}});
+
+</script>
+</body>
+</html>
