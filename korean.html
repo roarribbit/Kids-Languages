@@ -343,7 +343,7 @@ const fresh=()=>({v:1,created:today(),settings:{newPerDay:15,rate:0.85,voice:'',
  cards:STARTER.map((c,i)=>({id:'s'+i,en:c[0],ko:c[1],note:c[2],tag:c[3],src:'starter',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+i})),
  revlog:[],days:{},gap:[],corr:[],sessions:[],weeks:[],bench:[],focus:'present',topics:['My daily routine','My family'],prep:'',newPauseUntil:'',pauseSetFor:'',firstWeek:{},lastBackup:'',hangul:{passed:{},seen:{},best:{},done:false}});
 const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v){S=Object.assign(fresh(),j);S.settings=Object.assign(fresh().settings,j.settings||{});S.hangul=Object.assign({passed:{},seen:{},best:{},done:false},j.hangul||{});return}}catch(e){}S=fresh()};
-const save=()=>{try{if(S.revlog.length>8000)S.revlog=S.revlog.slice(-6000);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — storage full?')}};
+const save=(quiet)=>{try{if(S.revlog.length>8000)S.revlog=S.revlog.slice(-6000);if(!quiet)S.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(!quiet&&typeof syncSoon==='function')syncSoon()}catch(e){toast('Could not save — storage full?')}};
 const D=(ds=today())=>S.days[ds]||(S.days[ds]={rev:0,recallMs:0,newSeen:0,shadowMs:0,podcast:false,drill:0,speakMin:0,humanMin:0,sentence:false,cardItDone:false});
 const peekD=ds=>S.days[ds]||{rev:0,recallMs:0,newSeen:0,shadowMs:0,podcast:false,drill:0,speakMin:0,humanMin:0,sentence:false};
 const minMet=ds=>{const d=peekD(ds);return (d.rev>=10||(d.hq||0)>=HQ_N)&&d.sentence};
@@ -569,7 +569,7 @@ function vReview(){let c=S.cards.find(x=>x.id===RV.id);if(!c||!active(c)||!RV.id
  </div><div class="row between small"><button class="back small" data-a="go" data-v="cardedit" data-id="${c.id}">Edit card</button><span class="mute tiny">Only thought it? → Again</span></div>`}
 function grade(g){const c=S.cards.find(x=>x.id===RV.id);if(!c)return;const now=Date.now();const ms=Math.min(60000,now-RV.t0);const d=D();
  if(c.st==='new')d.newSeen++;const prev=c.st;Object.assign(c,sched(c,g,now));
- S.revlog.push({t:now,id:c.id,g,st:prev,ms});d.rev++;d.recallMs+=ms;save();
+ c.u=now;S.revlog.push({t:now,id:c.id,g,st:prev,ms});d.rev++;d.recallMs+=ms;save();
  if(c.leech)toast('Pulled for a rewrite: failed 8 times');RV={id:null};render()}
 
 // ---------- deck ----------
@@ -589,7 +589,7 @@ function vCardEdit(){const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[
  <label class="f">Tag</label><input type="text" id="ct" value="${esc(c?c.tag:'')}" list="tags" placeholder="family"><datalist id="tags">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
  <div class="row" style="margin-top:14px"><button class="btn" data-a="csave" style="flex:1">Save</button>${c?`<button class="btn alt" data-a="say" data-v="${esc(c.ko)}">🔊</button>`:''}</div>
  ${c?`<div class="hr"></div><div class="small mute">${c.reps} reviews · ${c.lapses} lapses${c.st==='review'?` · interval ${c.ivl}d`:''}</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="csusp">${c.susp?'Unsuspend':'Suspend'}</button><button class="btn red sm" data-a="cdel">Delete</button></div>`:''}</div>`}
-function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random()};
+function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random(),u:Date.now()};
  // corrections and gap items jump the queue: they are the most useful cards
  if(src==='correction'||src==='gap'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1-Math.random()}
  S.cards.push(c);return c}
@@ -604,7 +604,7 @@ function addCorrection(en,ko,type,said){const c=addCard(en,ko,'from a correction
 function doImport(m){const xs=parseLines($('#imp').value);if(!xs.length){toast('Nothing found. Use “English | Korean”.');return}
  if(m==='cards'){xs.forEach(x=>addCard(x.en,x.ko,x.x,'mine','manual'));toast(`Added ${xs.length} card${xs.length>1?'s':''}`)}
  else if(m==='corr'){xs.forEach(x=>addCorrection(x.en,x.ko,matchType(x.x)));if(V.ret==='live')LV.added+=xs.length;toast(`Added ${xs.length} correction${xs.length>1?'s':''} as cards`)}
- else{let n=0;xs.forEach(x=>{addCard(x.en,x.ko,'from your gap log','gap','gap');n++;const i=S.gap.findIndex(g=>g.en.trim().toLowerCase()===x.en.trim().toLowerCase());if(i>=0)S.gap.splice(i,1)});toast(`Added ${n} cards`)}
+ else{let n=0;xs.forEach(x=>{addCard(x.en,x.ko,'from your gap log','gap','gap');n++;const i=S.gap.findIndex(g=>g.en.trim().toLowerCase()===x.en.trim().toLowerCase());if(i>=0){tomb('gap',S.gap[i].id);S.gap.splice(i,1)}});toast(`Added ${n} cards`)}
  save();if(V.ret==='live'){tab('live')}else go(m==='cards'?'deck':m==='corr'?'log-corr':'log-gap')}
 
 // ---------- Speak hub ----------
@@ -762,12 +762,19 @@ function vSettings(){const kv=koVoices();
  return `${back('progress-home')}<div class="card"><h2>Settings</h2>
  <label class="f">New cards per day</label><input type="number" id="snew" value="${S.settings.newPerDay}" inputmode="numeric">
  <label class="f">Korean voice</label><select id="svoice"><option value="">Best available${(()=>{const b=koVoices().slice().sort((a,c)=>vQual(c)-vQual(a))[0];return b?' — '+esc(vLabel(b)):''})()}</option>${kv.map(v=>`<option value="${esc(vId(v))}" ${vId(v)===S.settings.voice||v.name===S.settings.voice?'selected':''}>${esc(vLabel(v))}</option>`).join('')}</select>
- <div class="tiny mute" style="margin-top:4px">${kv.length?'':'No Korean voice found. '}For the best voice: iPhone Settings → Accessibility → Spoken Content → Voices → Korean → download Yuna (Enhanced).</div>
+ <div class="tiny mute" style="margin-top:4px">${kv.length?'':'No Korean voice found. '}iPhone only lets websites use its standard voices, so Enhanced and Premium won’t appear here even if you download them.</div>
  <label class="f">Korean speech speed: <b id="srv">${S.settings.rate}</b></label><input type="range" id="srate" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" style="width:100%" data-a="noop">
  <div class="row" style="margin-top:8px"><button class="btn alt sm" data-a="say" data-v="안녕하세요, 저는 한국어를 배우고 있어요.">🔊 Test voice</button></div>
  <label class="f">Phase</label><select id="sphase">${PHASES.map(p=>`<option value="${p.n}" ${p.n===S.phase?'selected':''}>Phase ${p.n} · ${esc(p.name)}</option>`).join('')}</select>
  <button class="btn wide" style="margin-top:14px" data-a="ssave">Save settings</button></div>
- <div class="card"><h2>Backup</h2><p class="small mute" style="margin-top:0">Your progress is stored only on this phone. Download a backup weekly (saves to Files). Recordings aren’t included.</p>
+ <div class="card"><h2>Sync between phones</h2><div class="small" id="syst" style="margin-bottom:8px">${esc(syncStatus())}</div>
+ ${syncOn()?`<label class="f">Sync code (use the same one on your other phone)</label><div class="row"><input type="text" value="${esc(SY().code)}" readonly style="font-family:ui-monospace,monospace"><button class="btn alt sm" data-a="sycopy">Copy</button></div>
+  <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-a="synow">Sync now</button><button class="btn ghost sm" data-a="syoff">Turn off on this phone</button></div>`
+ :`<p class="small mute" style="margin-top:0">Keep your progress the same on two phones. On the first phone, tap <b>Make a code</b>. On the second phone, paste that code and tap <b>Join</b>.</p>
+  <button class="btn wide" data-a="symake">Make a code</button>
+  <label class="f">Or paste the code from your other phone</label><div class="row"><input type="text" id="sycode" placeholder="xxxxx-xxxxx-xxxxx-xxxxx-xxxxx" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,monospace"><button class="btn sm" data-a="syjoin">Join</button></div>`}
+ <p class="tiny mute" style="margin-bottom:0">Flashcards, Hangul progress, streak and logs sync. Voice recordings stay on the phone that made them. Treat the code like a password.</p></div>
+ <div class="card"><h2>Backup</h2><p class="small mute" style="margin-top:0">${syncOn()?'Sync also keeps a copy online.':'Your progress is stored only on this phone.'} Download a backup weekly (saves to Files). Recordings aren’t included.</p>
  <div class="row wrap"><button class="btn alt sm" data-a="export">Download backup</button><label class="btn ghost sm" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="sfile" accept=".json,application/json" style="display:none"></label></div></div>
  <div class="card"><button class="btn red sm" data-a="reset">Erase everything</button></div>`}
 
@@ -833,6 +840,60 @@ function hFinish(){const hs=HS();const L=HLESSONS.find(x=>x.id===HQ.lid);if(!L){
 function hDone(){const hs=HS();if(hs.done)return;hs.done=true;HLESSONS.forEach(L=>hs.passed[L.id]=true);S.firstWeek[1]=true;if(!S.settings.newPerDay||S.settings.newPerDay>7)S.settings.newPerDay=7;save()}
 
 function vDrillLocked(){return `<div class="card"><div class="tiny mute">STEP 3 · AFTER LUNCH</div><h2>Focus drill</h2><p class="small">Drills use written Korean, so they unlock once you can read Hangul. For now, skip this step.</p><button class="btn wide" data-a="tab" data-v="recall">Go to Hangul</button></div>`}
+// ================= two-phone sync (Firebase Realtime Database) =================
+const DEF_DB='https://kids-languages-default-rtdb.firebaseio.com';
+const SY=()=>{let x={};try{x=JSON.parse(localStorage.getItem(KEY+'-sync'))||{}}catch(e){}return x};
+const setSY=o=>{localStorage.setItem(KEY+'-sync',JSON.stringify(Object.assign(SY(),o)))};
+function tomb(kind,id){S.del=S.del||{cards:[],gap:[]};(S.del[kind]=S.del[kind]||[]).includes(id)||S.del[kind].push(id)}
+const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let o=[];for(let g=0;g<5;g++){let p='';for(let i=0;i<5;i++)p+=a[Math.floor(Math.random()*a.length)];o.push(p)}return o.join('-')};
+function byId(a,b,pick){const m=new Map();for(const x of a||[])m.set(x.id,x);for(const x of b||[]){const y=m.get(x.id);m.set(x.id,y?pick(y,x):x)}return [...m.values()]}
+const newer=(a,b,f='t')=>((b&&b[f])||0)>((a&&a[f])||0)?b:a;
+function mergeState(A,B){if(!B||!B.v)return A;if(!A||!A.v)return B;
+ const N=(A.updated||0)>=(B.updated||0)?A:B, O=N===A?B:A;
+ const M=JSON.parse(JSON.stringify(N));
+ const del={cards:[...new Set([...(A.del?.cards||[]),...(B.del?.cards||[])])],gap:[...new Set([...(A.del?.gap||[]),...(B.del?.gap||[])])]};M.del=del;
+ // flashcards: keep the version changed most recently; ties go to the one reviewed more
+ M.cards=byId(A.cards,B.cards,(x,y)=>((y.u||0)>(x.u||0)||((y.u||0)===(x.u||0)&&(y.reps||0)>(x.reps||0)))?y:x).filter(c=>!del.cards.includes(c.id)).sort((a,b)=>a.added-b.added);
+ // review history: everything from both phones
+ const seen=new Set();M.revlog=[...(A.revlog||[]),...(B.revlog||[])].filter(r=>{const k=r.t+'|'+r.id;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.t-b.t);
+ // daily counts: the larger of the two phones, and flashcards recounted from the merged history
+ const days={};for(const ds of new Set([...Object.keys(A.days||{}),...Object.keys(B.days||{})])){const a=(A.days||{})[ds]||{},b=(B.days||{})[ds]||{};const d={};
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k],y=b[k];d[k]=typeof x==='boolean'||typeof y==='boolean'?!!(x||y):Math.max(x||0,y||0)}days[ds]=d}
+ const perDay={};for(const r of M.revlog){const ds=dstr(new Date(r.t));const p=perDay[ds]||(perDay[ds]={n:0,ms:0});p.n++;p.ms+=r.ms||0}
+ for(const ds in perDay){const d=days[ds]||(days[ds]={});d.rev=Math.max(d.rev||0,perDay[ds].n);d.recallMs=Math.max(d.recallMs||0,perDay[ds].ms)}
+ M.days=days;
+ M.gap=byId(A.gap,B.gap,(x,y)=>x).filter(g=>!del.gap.includes(g.id)).sort((a,b)=>a.t-b.t);
+ M.corr=byId(A.corr,B.corr,(x,y)=>x).sort((a,b)=>a.t-b.t);
+ M.sessions=byId(A.sessions,B.sessions,(x,y)=>x).sort((a,b)=>a.t-b.t);
+ const wk={};for(const w of [...(O.weeks||[]),...(N.weeks||[])])wk[w.date]=w;M.weeks=Object.values(wk).sort((a,b)=>a.date<b.date?-1:1);
+ const bm={};for(const b of [...(A.bench||[]),...(B.bench||[])])bm[b.month]=newer(bm[b.month],b);M.bench=Object.values(bm);
+ const ha=A.hangul||{},hb=B.hangul||{},H={passed:{},seen:{},best:{},done:!!(ha.done||hb.done)};
+ for(const k of ['passed','seen'])H[k]=Object.assign({},ha[k]||{},hb[k]||{});
+ for(const id of new Set([...Object.keys(ha.best||{}),...Object.keys(hb.best||{})]))H.best[id]=Math.max((ha.best||{})[id]||0,(hb.best||{})[id]||0);M.hangul=H;
+ M.firstWeek=Object.assign({},O.firstWeek||{},N.firstWeek||{});for(const k in (O.firstWeek||{}))if(O.firstWeek[k])M.firstWeek[k]=true;
+ M.phase=Math.max(A.phase||0,B.phase||0);M.created=[A.created,B.created].filter(Boolean).sort()[0]||today();
+ M.newPauseUntil=[A.newPauseUntil||'',B.newPauseUntil||''].sort().pop();M.lastBackup=[A.lastBackup||'',B.lastBackup||''].sort().pop();
+ M.updated=Math.max(A.updated||0,B.updated||0);return M}
+let SYNC={busy:false,timer:null,last:0,msg:''};
+const syncOn=()=>{const y=SY();return !!(y.code&&y.code.length>=20)};
+const syncUrl=()=>{const y=SY();return (y.db||DEF_DB).replace(/\/+$/,'')+'/malhagi/'+encodeURIComponent(y.code)+'/state.json'};
+function syncSoon(){if(!syncOn())return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(()=>syncNow(),4000)}
+const quietView=()=>['review','hquiz','hlesson','sentence','bench','cardedit','import','weekly','settings'].includes(V.view)||(V.tab==='car'&&CAR.on)||(V.tab==='drill'&&!V.view)||(V.tab==='live'&&!V.view&&LV.step!=='setup');
+async function syncNow(manual){if(!syncOn()||SYNC.busy)return;SYNC.busy=true;
+ try{const r=await fetch(syncUrl(),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401||r.status===403?'rules':'http '+r.status);
+  const j=await r.json();let remote=null;if(j&&j.d){try{remote=JSON.parse(j.d)}catch(e){}}
+  const before=JSON.stringify(S);const merged=remote?mergeState(S,remote):S;const changedLocal=JSON.stringify(merged)!==before;
+  if(changedLocal){S=Object.assign(fresh(),merged);S.settings=Object.assign(fresh().settings,merged.settings||{});save(true)}
+  const out=JSON.stringify(S);if(!remote||JSON.stringify(remote)!==out){const w=await fetch(syncUrl(),{method:'PUT',body:JSON.stringify({t:Date.now(),d:out})});if(!w.ok)throw new Error(w.status===401||w.status===403?'rules':'http '+w.status)}
+  SYNC.last=Date.now();SYNC.msg='';setSY({last:SYNC.last});
+  if(changedLocal&&!quietView())render();else if(V.view==='settings'){const e=$('#syst');if(e)e.textContent=syncStatus()}
+  if(manual)toast('Synced ✓')}
+ catch(e){SYNC.msg=e.message==='rules'?'The database said no. Paste the new Firebase rules and publish them, then check the code matches your other phone.':navigator.onLine===false?'Offline. It will sync when you’re back online.':'Couldn’t reach the database. It will try again.';if(manual)toast(SYNC.msg);const el=$('#syst');if(el)el.textContent=syncStatus()}
+ finally{SYNC.busy=false}}
+function syncStatus(){if(!syncOn())return 'Off';if(SYNC.msg)return '⚠️ '+SYNC.msg;const t=SYNC.last||SY().last;return t?'✅ Synced at '+new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Not synced yet'}
+setInterval(()=>{if(document.visibilityState==='visible'&&syncOn())syncNow()},30000);
+window.addEventListener('online',()=>syncNow());
+
 // ================= view registry =================
 const VIEWS={hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
  'progress-home':()=>{V.view='progress';return vProgress()},
@@ -849,6 +910,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq
 function act(a,v,el){const d=D();
  switch(a){
  case 'tab':tab(v);break;
+ case 'symake':setSY({code:newCode(),db:DEF_DB,last:0});SYNC.msg='';render();syncNow(true);break;
+ case 'syjoin':{const c=(($('#sycode')||{}).value||'').trim().toLowerCase();if(c.length<25){toast('That code looks too short');break}setSY({code:c,db:DEF_DB,last:0});SYNC.msg='';render();syncNow(true);break}
+ case 'sycopy':copyText(SY().code);break;
+ case 'synow':syncNow(true);break;
+ case 'syoff':confirmBox('Stop syncing on this phone? Your progress stays here; it just won’t update from the other phone.',()=>{localStorage.removeItem(KEY+'-sync');SYNC.msg='';render()},'Turn off');break;
  case 'hlearn':HS().seen[v]=true;save();go('hlesson',{lid:v});break;
  case 'hquiz':unlockAudio();hStartQuiz(v);break;
  case 'hpick':hPickAns(v);break;
@@ -870,15 +936,15 @@ function act(a,v,el){const d=D();
  case 'grade':grade(+v);break;
  case 'dsearch':V.q=($('#dq')||{}).value||'';render();break;
  case 'csave':{const en=$('#ce').value.trim(),ko=$('#ck').value.trim();if(!en||!ko){toast('Fill in English and Korean');break}
-  if(V.id){const c=S.cards.find(x=>x.id===V.id);const wasLeech=c.leech;Object.assign(c,{en,ko,note:$('#cn').value.trim(),tag:$('#ct').value.trim()});if(wasLeech){Object.assign(c,{leech:false,lapses:0,st:'new',step:0,ivl:0,ease:2.5,due:0})}}
+  if(V.id){const c=S.cards.find(x=>x.id===V.id);const wasLeech=c.leech;Object.assign(c,{en,ko,note:$('#cn').value.trim(),tag:$('#ct').value.trim(),u:Date.now()});if(wasLeech){Object.assign(c,{leech:false,lapses:0,st:'new',step:0,ivl:0,ease:2.5,due:0})}}
   else addCard(en,ko,$('#cn').value,$('#ct').value,'manual');save();toast('Saved ✓');go(V.id?'deck':'cardedit',V.id?{f:V.f}:{});break}
- case 'csusp':{const c=S.cards.find(x=>x.id===V.id);c.susp=!c.susp;save();render();break}
- case 'cdel':confirmBox('Delete this card?',()=>{S.cards=S.cards.filter(x=>x.id!==V.id);save();go('deck')},'Delete');break;
+ case 'csusp':{const c=S.cards.find(x=>x.id===V.id);c.susp=!c.susp;c.u=Date.now();save();render();break}
+ case 'cdel':confirmBox('Delete this card?',()=>{tomb('cards',V.id);S.cards=S.cards.filter(x=>x.id!==V.id);save();go('deck')},'Delete');break;
  case 'doimport':doImport(el.dataset.m);break;
  case 'gapadd':{const i=$('#'+v);const t=(i&&i.value||'').trim();if(!t)break;S.gap.push({id:uid(),t:Date.now(),en:t});save();i.value='';toast('Added to gap log');render();break}
- case 'gapdel':S.gap=S.gap.filter(g=>g.id!==v);save();render();break;
+ case 'gapdel':tomb('gap',v);S.gap=S.gap.filter(g=>g.id!==v);save();render();break;
  case 'gapopen':V.gopen=V.gopen===v?null:v;render();setTimeout(()=>{const k=$('#gk');k&&k.focus()},50);break;
- case 'gapcard':{const g=S.gap.find(x=>x.id===v);const ko=($('#gk')||{}).value||'';if(!ko.trim()){toast('Add the Korean first');break}addCard(g.en,ko,'from your gap log','gap','gap');S.gap=S.gap.filter(x=>x.id!==v);V.gopen=null;save();toast('Card added ✓');render();break}
+ case 'gapcard':{const g=S.gap.find(x=>x.id===v);const ko=($('#gk')||{}).value||'';if(!ko.trim()){toast('Add the Korean first');break}addCard(g.en,ko,'from your gap log','gap','gap');tomb('gap',v);S.gap=S.gap.filter(x=>x.id!==v);V.gopen=null;save();toast('Card added ✓');render();break}
  case 'gapcopy':copyText(`Translate each line into natural, polite spoken Korean (해요체) that a native speaker would actually say. Reply only with lines in this format:\nEnglish | Korean\n\n${S.gap.map(g=>g.en).join('\n')}`);break;
  case 'carditdone':d.cardItDone=true;save();render();break;
  case 'logsub':V.sub=v;render();break;
@@ -912,14 +978,15 @@ function act(a,v,el){const d=D();
  case 'bsave':{readBenchInputs();const b=V.bd;if(!b.items.some(x=>x&&x.dur)){toast('Record at least one prompt');break}b.month=monthKey();b.t=Date.now();S.bench=S.bench.filter(x=>x.month!==b.month);S.bench.push(JSON.parse(JSON.stringify(b)));save();toast('Benchmark saved ✓');go('progress-home');break}
  case 'ssave':{S.settings.newPerDay=Math.max(0,Math.min(50,+$('#snew').value||15));S.settings.voice=$('#svoice').value;S.settings.rate=+$('#srate').value;S.phase=+$('#sphase').value;save();toast('Saved ✓');break}
  case 'export':exportData();break;
- case 'reset':confirmBox('Erase all cards, logs and progress on this phone? This can’t be undone.',()=>{localStorage.removeItem(KEY);S=fresh();save();tab('today')},'Erase');break;
+ case 'reset':confirmBox('Erase all cards, logs and progress on this phone? This can’t be undone. Sync is turned off on this phone too.',()=>{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-sync');S=fresh();save();tab('today')},'Erase');break;
  }}
 function exportData(){const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`malhagi-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();S.lastBackup=today();save();toast('Backup downloaded')}
 
 // ================= start =================
 load();
 checkPause();save();render();
-let lastDay=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(today()!==lastDay){lastDay=today();checkPause()}if(!REC&&!CAR.on&&LV.step!=='run')render()}else{if(CAR.on){/* keep going */}}});
+syncNow();
+let lastDay=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(today()!==lastDay){lastDay=today();checkPause()}if(!REC&&!CAR.on&&LV.step!=='run')render()}else{if(CAR.on){/* keep going */}}});
 
 </script>
 </body>
