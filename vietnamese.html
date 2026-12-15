@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nói">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="apple-touch-icon" href="vietnamese-icon.png?v=1">
+<link rel="icon" href="vietnamese-icon.png?v=1">
+<title>Nói · Vietnamese speaking</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1c1b19;--mute:#6f6a62;--line:#e6e0d6;--acc:#0f7a64;--acc2:#c2412d;--ok:#1d8a55;--warn:#b7791f;--soft:#e8f4f0;--r:16px;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1e1c;--ink:#f1eee8;--mute:#a39d93;--line:#34322e;--acc:#5fd0b5;--acc2:#ec7a66;--ok:#4cc38a;--warn:#e0a84a;--soft:#1d2e2a;--on:#0e1626}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,button,.chip,.btn,a,[data-a]{touch-action:manipulation}
+button,.chip,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 92px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 12px}
+header h1{font-size:22px;margin:0;letter-spacing:-.3px}
+header .sub{color:var(--mute);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.card h2{font-size:17px;margin:0 0 6px}
+.card h3{font-size:15px;margin:14px 0 6px}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:var(--on);font-weight:650;cursor:pointer;min-height:46px}
+.btn.alt{background:var(--soft);color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.btn.red{background:var(--acc2)}
+.btn.ok{background:var(--ok)}
+.btn.sm{padding:8px 12px;min-height:36px;font-size:14px;border-radius:10px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+.banner{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;background:var(--soft);border:1px solid var(--line)}
+.banner.warn{border-color:var(--warn)}
+.banner b{display:block;margin-bottom:2px}
+.block{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.block:first-of-type{border-top:0}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--acc);font-weight:700;font-size:14px;flex:none}
+.num.done{background:var(--ok);color:var(--on)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar.ok i{background:var(--ok)}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;border:0;background:none;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav button .ic{font-size:21px;line-height:1}
+nav button.on{color:var(--acc);font-weight:700}
+nav .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--acc2);color:#fff;border-radius:999px;font-size:10px;padding:1px 5px;font-weight:700}
+.flash{text-align:center;padding:22px 8px 10px}
+.flash .en{font-size:24px;font-weight:650;line-height:1.3}
+.flash .ctx{color:var(--mute);font-size:14px;margin-top:8px}
+.flash .ko{font-size:28px;font-weight:700;margin-top:18px;color:var(--acc);line-height:1.35;word-break:keep-all}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.grades button{border:0;border-radius:12px;padding:10px 4px;font-weight:700;color:#fff;min-height:56px}
+.grades small{display:block;font-weight:500;opacity:.9;font-size:12px}
+.g1{background:#c2412d}.g2{background:#b7791f}.g3{background:#1d8a55}.g4{background:#1f4fa3}
+.counts{display:flex;gap:14px;justify-content:center;font-size:14px;font-weight:650}
+.counts .n{color:var(--acc)}.counts .l{color:var(--acc2)}.counts .r{color:var(--ok)}
+.timer{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-1px;margin:10px 0}
+.list .it{padding:11px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.ko{word-break:keep-all}
+.kot{color:var(--acc);font-weight:650}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--mute);font-weight:600;font-size:12px}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--acc2);font-weight:700}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--on)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:20px}
+.ov .box{background:var(--card);border-radius:18px;padding:20px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+.back{border:0;background:none;color:var(--acc);font-weight:600;padding:8px 0;font-size:16px}
+.rec{width:84px;height:84px;border-radius:50%;border:0;background:var(--acc2);color:#fff;font-size:30px;display:grid;place-items:center;margin:8px auto}
+.rec.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(194,65,45,.18)}}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.check input{width:22px;height:22px;margin-top:1px;flex:none}
+.hr{height:1px;background:var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div class="in" id="tabs"></div></nav>
+<script>
+// ---- Starter deck (Northern / Hanoi Vietnamese): [English, Vietnamese, situation, tag] ----
+const STARTER = [
+// Core
+["Hello.","Xin chào.","meeting someone","core"],
+["My name is Jina.","Tôi tên là Jina.","introducing yourself","core"],
+["Nice to meet you.","Rất vui được gặp bạn.","meeting someone","core"],
+["Thank you.","Cảm ơn.","anytime","core"],
+["Thank you very much.","Cảm ơn nhiều.","anytime","core"],
+["Sorry.","Xin lỗi.","anytime","core"],
+["It's okay.","Không sao.","reacting","core"],
+["Yes (polite).","Vâng.","answering politely","core"],
+["No.","Không.","answering","core"],
+["I'm learning Vietnamese.","Tôi đang học tiếng Việt.","introducing yourself","core"],
+["I only know a little Vietnamese.","Tôi chỉ biết một chút tiếng Việt.","introducing yourself","core"],
+["Please speak a little slower.","Làm ơn nói chậm một chút.","asking for help","core"],
+["Could you say that again?","Bạn nói lại được không?","asking for help","core"],
+["What does that mean?","Cái đó nghĩa là gì?","asking for help","core"],
+["How do you say this in Vietnamese?","Cái này tiếng Việt nói thế nào?","asking for help","core"],
+["I don't understand.","Tôi không hiểu.","in conversation","core"],
+["I understand.","Tôi hiểu rồi.","in conversation","core"],
+["I'm a wedding planner.","Tôi là người tổ chức đám cưới.","introducing yourself","work"],
+["I'm married and have two kids.","Tôi đã có chồng và hai con.","introducing yourself","family"],
+["My husband's name is Tuan.","Chồng tôi tên là Tuấn.","talking about family","family"],
+["We have a daughter and a son.","Chúng tôi có một con gái và một con trai.","talking about family","family"],
+["My daughter's name is Lily.","Con gái tôi tên là Lily.","talking about family","family"],
+["My son's name is Lincoln.","Con trai tôi tên là Lincoln.","talking about family","family"],
+["We live in Virginia.","Chúng tôi sống ở Virginia.","introducing yourself","core"],
+["We have a dog named Sudo.","Nhà tôi có một con chó tên là Sudo.","talking about family","family"],
+// With Tuan's parents (polite: con / bố / mẹ / ạ)
+["Hello, Mom. (to your mother-in-law)","Con chào mẹ ạ.","to Tuan's mom","in-laws"],
+["Hello, Dad. (to your father-in-law)","Con chào bố ạ.","to Tuan's dad","in-laws"],
+["Have you eaten yet?","Bố mẹ ăn cơm chưa ạ?","to Tuan's parents","in-laws"],
+["Please come and eat.","Mời bố mẹ ăn cơm ạ.","to Tuan's parents","in-laws"],
+["How are you both doing?","Bố mẹ có khỏe không ạ?","to Tuan's parents","in-laws"],
+["Thank you, Mom.","Con cảm ơn mẹ ạ.","to Tuan's mom","in-laws"],
+["The kids miss you a lot.","Các cháu nhớ ông bà lắm.","to Tuan's parents","in-laws"],
+["Is the salon busy?","Tiệm có đông khách không ạ?","to Tuan's mom","in-laws"],
+["We have to go home now.","Con xin phép về ạ.","leaving the in-laws' house","in-laws"],
+// With Tuan (em / anh)
+["I love you.","Em yêu anh.","to Tuan","husband"],
+["I'm tired today.","Hôm nay em mệt.","to Tuan","husband"],
+["Are you hungry?","Anh có đói không?","to Tuan","husband"],
+["What do you want to eat?","Anh muốn ăn gì?","to Tuan","husband"],
+["Let's go out to eat.","Mình đi ăn ngoài đi.","to Tuan","husband"],
+["Can you pick up the kids?","Anh đón các con được không?","to Tuan","husband"],
+["Where are you?","Anh đang ở đâu?","to Tuan","husband"],
+["I'm at home.","Em đang ở nhà.","to Tuan","husband"],
+["Thank you, honey.","Cảm ơn anh.","to Tuan","husband"],
+// To the kids (mẹ / con)
+["Wake up!","Dậy đi con!","to the kids","kids"],
+["Go brush your teeth.","Đi đánh răng đi con.","to the kids","kids"],
+["Put on your shoes.","Đi giày vào.","to the kids","kids"],
+["Let's go!","Đi thôi!","to the kids","kids"],
+["Hurry up.","Nhanh lên con.","to the kids","kids"],
+["Eat your food.","Ăn cơm đi con.","to the kids","kids"],
+["Be careful!","Cẩn thận nhé!","to the kids","kids"],
+["Good job!","Giỏi lắm!","to the kids","kids"],
+["Mommy loves you.","Mẹ yêu con.","to the kids","kids"],
+["It's time for bed.","Đến giờ đi ngủ rồi.","to the kids","kids"],
+["Stop arguing.","Đừng cãi nhau nữa.","to the kids","kids"],
+["Say thank you.","Con nói cảm ơn đi.","to the kids","kids"],
+["Go give Grandma a hug.","Ôm bà đi con.","to the kids","kids"],
+// Food
+["A bowl of phở, please.","Cho tôi một bát phở.","at a restaurant","food"],
+["An iced coffee with milk, please.","Cho tôi một cà phê sữa đá.","at a café","food"],
+["Not spicy, please.","Làm ơn đừng cho cay.","at a restaurant","food"],
+["This is delicious.","Món này ngon quá.","at a meal","food"],
+["I really like phở.","Tôi rất thích ăn phở.","talking about food","food"],
+["I'm full.","Tôi no rồi.","at a meal","food"],
+["I'm hungry.","Tôi đói.","at a meal","food"],
+["Do you have bánh mì here?","Ở đây có bánh mì không?","at a restaurant","food"],
+["The check, please.","Cho tôi thanh toán.","at a restaurant","food"],
+// Weddings and work
+["The wedding is on Saturday.","Đám cưới vào thứ Bảy.","at work","work"],
+["How many guests are there?","Có bao nhiêu khách?","at work","work"],
+["The bride is so beautiful.","Cô dâu đẹp quá.","at a wedding","work"],
+["Congratulations!","Chúc mừng!","at a wedding","work"],
+["I'm busy this week.","Tuần này tôi bận.","your week","work"],
+// Shopping and daily life
+["How much is this?","Cái này bao nhiêu tiền?","shopping","daily"],
+["I want to buy this.","Tôi muốn mua cái này.","shopping","daily"],
+["It's too expensive.","Đắt quá.","shopping","daily"],
+["Do you have a smaller size?","Có cỡ nhỏ hơn không?","shopping","daily"],
+["Where is the bathroom?","Nhà vệ sinh ở đâu?","out and about","daily"],
+["What time is it?","Mấy giờ rồi?","anytime","daily"],
+["It's cold today.","Hôm nay trời lạnh.","small talk","daily"],
+["I'm sleepy.","Tôi buồn ngủ.","how you feel","daily"],
+["I'm going shopping.","Em đi mua sắm.","to Tuan","daily"],
+// Social
+["How are you?","Bạn có khỏe không?","greeting a friend","social"],
+["I'm fine, thank you.","Tôi khỏe, cảm ơn.","greeting a friend","social"],
+["Long time no see.","Lâu rồi không gặp.","greeting a friend","social"],
+["Where are you from?","Bạn từ đâu đến?","getting to know someone","social"],
+["Really?","Thật à?","reacting","social"],
+["That's great!","Tuyệt quá!","reacting","social"],
+["I think so too.","Tôi cũng nghĩ vậy.","agreeing","social"],
+["See you again.","Hẹn gặp lại.","saying goodbye","social"],
+["Goodbye.","Tạm biệt.","saying goodbye","social"],
+["Happy New Year!","Chúc mừng năm mới!","at Tết","social"],
+// Goals
+["I want to speak Vietnamese well.","Tôi muốn nói tiếng Việt giỏi.","your goals","core"],
+["Vietnamese is hard but fun.","Tiếng Việt khó nhưng vui.","your opinion","core"],
+["I want to talk with my husband's family.","Tôi muốn nói chuyện với gia đình chồng.","your goals","core"],
+];
+
+// ---- Pattern drills ----
+const PATTERNS = [
+{id:'now',name:'Doing right now',pat:'đang + verb',tip:'Put đang before the verb for something happening now.',items:[
+["I'm eating.","Tôi đang ăn."],["I'm working.","Tôi đang làm việc."],["The baby is sleeping.","Em bé đang ngủ."],["Where are you? (to Tuan)","Anh đang ở đâu?"],["I'm learning Vietnamese.","Tôi đang học tiếng Việt."],["We're going to the market.","Chúng tôi đang đi chợ."],["It's raining.","Trời đang mưa."],["Mom is cooking.","Mẹ đang nấu ăn."]]},
+{id:'past',name:'Already / past',pat:'đã + verb · verb + rồi',tip:'đã before the verb, or rồi at the end, shows it already happened.',items:[
+["I already ate.","Tôi ăn rồi."],["I went to the market.","Tôi đã đi chợ."],["We've met already.","Chúng ta đã gặp nhau rồi."],["The kids are already asleep.","Các con ngủ rồi."],["I bought this.","Tôi đã mua cái này."],["He went home.","Anh ấy đã về nhà."],["I saw that movie.","Tôi đã xem phim đó."],["I'm finished.","Tôi làm xong rồi."]]},
+{id:'future',name:'Will / going to',pat:'sẽ + verb',tip:'Put sẽ before the verb for the future.',items:[
+["I'll go to work tomorrow.","Ngày mai tôi sẽ đi làm."],["I'll call you.","Tôi sẽ gọi cho bạn."],["We'll go to Vietnam.","Chúng tôi sẽ đi Việt Nam."],["I'll cook phở.","Tôi sẽ nấu phở."],["I'll rest this weekend.","Cuối tuần này tôi sẽ nghỉ ngơi."],["What time will you be home? (to Tuan)","Mấy giờ anh sẽ về?"],["It will be cold.","Trời sẽ lạnh."],["I'll study more.","Tôi sẽ học thêm."]]},
+{id:'want',name:'Want to',pat:'muốn + verb',tip:'muốn before a verb: “want to”.',items:[
+["I want to eat phở.","Tôi muốn ăn phở."],["I want to go to Vietnam.","Tôi muốn đi Việt Nam."],["I want to rest.","Tôi muốn nghỉ ngơi."],["I want to buy this.","Tôi muốn mua cái này."],["I want to sleep.","Tôi muốn ngủ."],["What do you want to drink?","Bạn muốn uống gì?"],["Do you want to play? (to a child)","Con muốn chơi không?"],["I want to learn more.","Tôi muốn học thêm."]]},
+{id:'can',name:'Can / able to',pat:'có thể + verb · verb + được',tip:'có thể before the verb, or được after it: “can”.',items:[
+["I can speak a little Vietnamese.","Tôi có thể nói một chút tiếng Việt."],["Can you help me?","Bạn có thể giúp tôi không?"],["I can't come tomorrow.","Ngày mai tôi không đến được."],["I can read Vietnamese.","Tôi đọc được tiếng Việt."],["Can you speak more slowly?","Bạn có thể nói chậm hơn không?"],["I can drive.","Tôi lái xe được."],["I can't eat spicy food.","Tôi không ăn cay được."],["He can swim now.","Con bơi được rồi."]]},
+{id:'must',name:'Have to',pat:'phải + verb',tip:'phải before a verb: “have to”.',items:[
+["I have to go.","Tôi phải đi."],["I have to work tomorrow.","Ngày mai tôi phải làm việc."],["I have to pick up the kids.","Tôi phải đón các con."],["You have to go to sleep. (to a child)","Con phải đi ngủ."],["I have to buy milk.","Tôi phải mua sữa."],["You have to try this dish.","Bạn phải thử món này."],["I have to get up early.","Tôi phải dậy sớm."],["I have to finish this today.","Hôm nay tôi phải làm xong cái này."]]},
+{id:'negation',name:'Not / not yet',pat:'không · chưa',tip:'không = not. chưa = not yet.',items:[
+["I don't drink coffee.","Tôi không uống cà phê."],["I don't know.","Tôi không biết."],["I haven't eaten yet.","Tôi chưa ăn."],["The kids aren't asleep yet.","Các con chưa ngủ."],["It's not very expensive.","Không đắt lắm."],["I haven't been to Vietnam yet.","Tôi chưa đi Việt Nam."],["I don't like spicy food.","Tôi không thích ăn cay."],["I'm not tired.","Tôi không mệt."]]},
+{id:'yesno',name:'Yes/no questions',pat:'có … không? · … chưa?',tip:'Wrap with có … không? to ask “do/are you…?”. End with chưa? for “yet?”.',items:[
+["Are you hungry?","Bạn có đói không?"],["Are you busy? (to Tuan)","Anh có bận không?"],["Is it expensive?","Có đắt không?"],["Have you eaten yet? (to in-laws)","Bố mẹ ăn cơm chưa ạ?"],["Are you done yet? (to a child)","Con xong chưa?"],["Do you like phở?","Bạn có thích phở không?"],["Are you home yet? (to Tuan)","Anh về chưa?"],["Is it delicious?","Có ngon không?"]]},
+{id:'questions',name:'Question words',pat:'gì · đâu · bao nhiêu · khi nào · ai',tip:'Question words go where the answer would go, often at the end.',items:[
+["What is this?","Cái này là gì?"],["Where are you?","Bạn ở đâu?"],["How much is it?","Bao nhiêu tiền?"],["When are you coming home?","Khi nào bạn về?"],["Who is that?","Ai đấy?"],["Why?","Tại sao?"],["What time is it?","Mấy giờ rồi?"],["What's your name?","Bạn tên là gì?"]]},
+{id:'because',name:'Because … so',pat:'vì … nên …',tip:'vì = because, nên = so. You can use either one alone too.',items:[
+["I'm tired, so I'm going to bed early.","Vì mệt nên tôi đi ngủ sớm."],["It's raining, so we're staying home.","Vì trời mưa nên chúng tôi ở nhà."],["I'm hungry because I skipped breakfast.","Tôi đói vì chưa ăn sáng."],["I was busy, so I couldn't call.","Vì bận nên tôi không gọi được."],["It's delicious, so I ate a lot.","Vì ngon nên tôi ăn nhiều."],["I'm happy because I get to see you.","Tôi vui vì được gặp bạn."],["There was traffic, so I'm late.","Vì tắc đường nên tôi đến muộn."],["It's cold, so wear a jacket. (to a child)","Trời lạnh nên con mặc áo khoác vào."]]},
+{id:'address',name:'Who’s who: pronouns',pat:'anh · em · con · bố mẹ · chị',tip:'Vietnamese uses family words for “I” and “you”. To Tuan you’re em and he’s anh; to his parents you’re con.',items:[
+["I love you. (to Tuan)","Em yêu anh."],["Thank you, Mom. (to Tuan's mom)","Con cảm ơn mẹ ạ."],["Mommy loves you. (to a child)","Mẹ yêu con."],["Have you eaten? (to Tuan)","Anh ăn chưa?"],["Excuse me! (to an older woman)","Chị ơi!"],["Excuse me! (to a younger server)","Em ơi!"],["Excuse me! (to a man about your age)","Anh ơi!"],["Hello, Dad. (to Tuan's dad)","Con chào bố ạ."]]},
+{id:'polite',name:'Politeness: ạ · nhé · vâng',pat:'ạ · nhé · vâng',tip:'ạ at the end makes it respectful (elders). nhé makes it friendly and soft.',items:[
+["Yes. (respectfully)","Vâng ạ."],["I'm sorry. (to an elder)","Con xin lỗi ạ."],["Thank you. (to an older man)","Cháu cảm ơn bác ạ."],["See you again, okay?","Hẹn gặp lại nhé."],["Eat up, okay?","Ăn đi nhé."],["See you tomorrow!","Mai gặp nhé!"],["Drive safely.","Đi cẩn thận nhé."],["Please, help yourself. (to elders)","Mời bố mẹ ạ."]]},
+{id:'classifier',name:'Counting words',pat:'con · cái · chiếc · quyển · bát · cốc',tip:'Between a number and a noun goes a “counter”: con for animals, cái/chiếc for things.',items:[
+["one dog","một con chó"],["one table","một cái bàn"],["two books","hai quyển sách"],["three cats","ba con mèo"],["one car","một chiếc xe"],["a bowl of phở","một bát phở"],["two cups of coffee","hai cốc cà phê"],["one friend","một người bạn"]]},
+{id:'sounds',name:'Tone drill',pat:'6 tones · special vowels',listen:true,tip:'Listen, then repeat three times. Exaggerate the tone.',items:[
+["ghost · cheek · but","ma / má / mà"],["grave · horse · rice seedling","mả / mã / mạ"],["three · grandma","ba / bà"],["bowl · catch","bát / bắt"],["south · year","nam / năm"],["cooked rice · orange","cơm / cam"],["I · evening","tôi / tối"],["house · custard apple","nhà / na"],["go · aunt","đi / dì"],["fish · to sing","cá / ca"]]},
+{id:'mine',name:'My corrections',pat:'your own mistakes',mine:true,tip:'Drills the sentences from your own corrections.',items:[]},
+];
+
+const ERR_TYPES = ['Tone','Pronoun / address','Word order','Word choice','Tense marker','Counting word','Pronunciation','Other'];
+const ERR_SUGGEST = {'Tone':'sounds','Pronoun / address':'address','Word order':'mine','Word choice':'mine','Tense marker':'past','Counting word':'classifier','Pronunciation':'sounds','Other':'mine'};
+
+const PHASES = [
+{n:0,name:'Tones and sounds',when:'Weeks 1–2',focus:'The 6 tones, special vowels and Hanoi sounds; a short baseline recording',gate:'Hear and say all 6 tones; read any Vietnamese word aloud'},
+{n:1,name:'Survival speaking',when:'Months 1–3',focus:'Greetings, family pronouns, about 500 everyday sentences about your own life',gate:'2-minute self-intro and daily routine with few long pauses'},
+{n:2,name:'Everyday conversation',when:'Months 4–9',focus:'đã / đang / sẽ, questions, because/so, chatting with Tuan’s family',gate:'15-minute conversation with no English; tell a story from your week'},
+{n:3,name:'Comfortable',when:'Months 10–18',focus:'Opinions, polite vs casual speech, native-speed listening',gate:'30-minute conversation with a native speaker at normal speed'},
+{n:4,name:'Fluent track',when:'18 months+',focus:'Work and abstract topics, idioms, humor',gate:'Hold any family conversation without help'},
+];
+const TARGETS = {days:[5,5,5,5,5],human:[30,30,60,90,120],ret:[85,85,85,90,90],mature:[400,400,1000,2000,3500],wpm:[25,25,50,80,100],pauses:[15,15,8,3,2],comp:[30,30,60,85,95]};
+const FIRST_WEEK = [
+ 'Record your baseline (Today → 📈 → Monthly benchmark)',
+ 'Finish the Tones lessons (step 2)',
+ 'Try one 10-minute Claude voice chat in Vietnamese (step 4)',
+ 'Add a few sentences you’d actually say to Tuan, the kids or his parents',
+ 'Practice 4 or more days this week',
+];
+const BENCH_PROMPTS = ['Your day yesterday','A story about your kids','Something you’re looking forward to'];
+const TOPIC_IDEAS = ['My day','My family','Food I love','Weddings and my job','Shopping','The kids','Visiting Tuan’s parents','My weekend','Travel','Tết and holidays'];
+
+// ================= Tones trainer data (step zero for Vietnamese) =================
+const TONE_MARKS=['','́','̀','̉','̃','̣'];
+const TONE_NAMES=['ngang · flat','sắc · rising','huyền · falling','hỏi · dipping','ngã · broken rising','nặng · heavy drop'];
+// put the tone mark on the syllable's main vowel (simple syllables only)
+function withTone(base,t){if(!t)return base.normalize('NFC');const d=base.normalize('NFD');const vowels=/[aeiouy]/i;let idx=-1;
+ const chars=[...d];for(let i=chars.length-1;i>=0;i--){if(vowels.test(chars[i])){idx=i;break}}
+ // for two-vowel endings like "ao", "ai", "oi" the mark goes on the first vowel
+ if(idx>0&&vowels.test(chars[idx-1])&&!/[ptcmn]$|ng$|nh$/.test(base))idx=idx-1;
+ let j=idx+1;while(j<chars.length&&/[̀-ͯ]/.test(chars[j]))j++;
+ chars.splice(j,0,TONE_MARKS[t]);return chars.join('').normalize('NFC')}
+const HLESSONS=[
+{id:'t1',title:'The 6 tones',mode:'tone',bases:['ma','ba','la','na','ca'],intro:'Every Vietnamese syllable has one of 6 tones, and the tone changes the meaning. ma, má, mà, mả, mã and mạ are six different words. The mark above or below the vowel tells you the tone.',
+ letters:[['ma','ngang · no mark','Flat and level, in the middle of your voice.','ma'],['má','sắc · ´','Rises up sharply, like a surprised “huh?”.','má'],['mà','huyền · `','Falls low and relaxed, like a sigh.','mà'],['mả','hỏi · ̉','Dips down, then comes back up a little.','mả'],['mã','ngã · ˜','Rises with a little catch or break in the middle.','mã'],['mạ','nặng · .','Short, low and heavy, cut off sharply.','mạ']]},
+{id:'t2',title:'Tones on new syllables',mode:'tone',bases:['mi','bo','tu','đa','va','ho','me','lo','ti','nu','xa','co','be','ra','phi','nho'],intro:'Same 6 tones, more syllables. Say each one out loud before you answer. Your ear gets better by speaking, not just listening.',
+ letters:[['bo · bó · bò','sắc vs huyền','Up vs down. These two are the easiest to hear.','bó, bò'],['mi · mỉ · mĩ','hỏi vs ngã','The trickiest pair. hỏi dips smoothly; ngã breaks and jumps up.','mỉ, mĩ'],['ta · tạ','ngang vs nặng','Flat vs a short heavy drop.','ta, tạ'],['ho · hô','tone vs vowel','A mark can also change the vowel. Listen for both.','ho, hô']]},
+{id:'t3',title:'Special vowels',mode:'group',
+ groups:[['an','ăn','ân'],['on','ôn','ơn'],['em','êm'],['tu','tư'],['co','cô','cơ'],['me','mê'],['tam','tăm','tâm'],['bo','bô','bơ']],
+ intro:'Vietnamese has 12 vowels. Six of them have little hats, hooks or curves: ă â ê ô ơ ư. These aren’t tones; they change the vowel itself.',
+ letters:[['a','a','“ah” as in “father”.','ba','ah'],['ă','ă','A short, clipped “a”, like the u in “cut”.','ăn','short a'],['â','â','A short “uh”, like the u in “but”.','ân','short uh'],['e','e','“eh” as in “bed”, mouth open.','me','eh'],['ê','ê','“ay” as in “day”, without the glide.','mê','ay'],['o','o','“aw” as in “law”.','co','aw'],['ô','ô','“oh”, lips rounded.','cô','oh'],['ơ','ơ','“uh” as in “sir”, no r.','bơ','uh (sir)'],['u','u','“oo” as in “food”, lips rounded.','tu','oo'],['ư','ư','“oo” with lips spread, like a smile.','tư','oo, lips spread']]},
+{id:'t4',title:'Hanoi consonants',mode:'cons',
+ intro:'Most consonants sound like English. These are the ones that don’t, in the Hanoi accent. Note that d, gi and r all sound like “z”, and x and s both sound like “s”: you learn which spelling a word uses by seeing it.',
+ letters:[['đ','đ','Like English “d”.','đi','d'],['d / gi / r','d, gi, r','All sound like “z” in Hanoi.','gì','z'],['x / s','x, s','Both sound like “s” in Hanoi.','xa','s'],['ch / tr','ch, tr','Both like “ch”.','cha','ch'],['nh','nh','“ny” as in “canyon”.','nhà','ny'],['ng / ngh','ng, ngh','The “ng” of “sing”, but at the start of the word.','nga','ng'],['kh','kh','A throaty “k”, like the end of “Bach”.','không','throaty k'],['ph','ph','Always “f”.','phở','f'],['th','th','“t” with a puff of air, never the English “th”.','thơ','t + air'],['qu','qu','“kw”.','quê','kw'],['c / k','c, k','“k” with no puff of air.','cá','k']],
+ words:[['đi','đ'],['đẹp','đ'],['da','d / gi / r'],['gì','d / gi / r'],['ra','d / gi / r'],['xa','x / s'],['sáu','x / s'],['cha','ch / tr'],['tre','ch / tr'],['nhà','nh'],['nhanh','nh'],['nga','ng / ngh'],['nghe','ng / ngh'],['khô','kh'],['không','kh'],['phở','ph'],['phim','ph'],['thơ','th'],['thích','th'],['quê','qu'],['quá','qu'],['cá','c / k'],['kem','c / k']],
+ listenGroups:[['đa','da'],['nha','na'],['nga','na'],['kha','ca'],['pha','ba'],['tha','ta'],['nhi','ni'],['đo','do']]},
+{id:'t5',title:'Word endings',mode:'cons',
+ intro:'Vietnamese endings are “swallowed”: -c, -t and -p stop the sound without letting the air out. -ng and -nh change how the vowel before them sounds.',
+ letters:[['-c / -ch','-c, -ch','Stop the sound at the back of your mouth. Don’t release it.','các','cut-off k'],['-t','-t','Tongue stops the sound behind your teeth. No puff.','mát','cut-off t'],['-p','-p','Lips close and stay closed.','đẹp','closed lips'],['-ng','-ng','Like the end of “sing”. After o and u, puff your cheeks: “ông”.','ông','ng'],['-nh','-nh','Like “ing”: “anh” sounds close to “ain”.','anh','ing'],['-m / -n','-m, -n','Just like English.','cam','m / n']],
+ words:[['các','-c / -ch'],['sách','-c / -ch'],['mát','-t'],['một','-t'],['đẹp','-p'],['họp','-p'],['ông','-ng'],['sáng','-ng'],['anh','-nh'],['xanh','-nh'],['cam','-m / -n'],['bạn','-m / -n']],
+ listenGroups:[['can','cang'],['cát','các','cáp'],['tin','tinh'],['ton','tong'],['mắt','mắc'],['ăn','ăng']]},
+{id:'t6',title:'Read real words',mode:'words',intro:'Now whole words. Read each one out loud first, then check yourself with the audio. You already know how to read every letter in them.',letters:[]},
+];
+const HWORDS=[['xin chào','hello'],['cảm ơn','thank you'],['gia đình','family'],['chồng','husband'],['vợ','wife'],['con','child'],['bố','dad'],['mẹ','mom'],['ông bà','grandparents'],['phở','phở'],['bánh mì','bánh mì'],['cà phê','coffee'],['nước','water'],['ngon','delicious'],['nhà','house'],['đám cưới','wedding'],['cô dâu','bride'],['chú rể','groom'],['đẹp','beautiful'],['yêu','love'],['tiếng Việt','Vietnamese (language)'],['học','to study'],['ăn','to eat'],['ngủ','to sleep'],['đi','to go'],['bao nhiêu','how much'],['không','no / not'],['vâng','yes (polite)'],['hôm nay','today'],['ngày mai','tomorrow']];
+const HQ_N=16, HQ_PASS=13, HW_N=12, HW_PASS=10;
+
+</script>
+<script>
+'use strict';
+// ================= basics =================
+const KEY='noi-v1', MIN=60000, DAY=864e5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dstr(new Date());
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)};
+const eod=()=>{const d=new Date();d.setHours(23,59,59,999);return d.getTime()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hasHangul=s=>/[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i.test(s.normalize('NFC'));
+const fmtDate=s=>parseD(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const monthKey=(s=today())=>s.slice(0,7);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
+
+// ================= state =================
+let S;
+const fresh=()=>({v:1,created:today(),settings:{newPerDay:15,rate:0.85,voice:'',enPrompt:true},phase:0,
+ cards:STARTER.map((c,i)=>({id:'s'+i,en:c[0],ko:c[1],note:c[2],tag:c[3],src:'starter',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+i})),
+ revlog:[],days:{},gap:[],corr:[],sessions:[],weeks:[],bench:[],focus:'now',topics:['My day','My family'],prep:'',newPauseUntil:'',pauseSetFor:'',firstWeek:{},lastBackup:'',hangul:{passed:{},seen:{},best:{},done:false}});
+const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v){S=Object.assign(fresh(),j);S.settings=Object.assign(fresh().settings,j.settings||{});S.hangul=Object.assign({passed:{},seen:{},best:{},done:false},j.hangul||{});return}}catch(e){}S=fresh()};
+const save=(quiet)=>{try{if(S.revlog.length>8000)S.revlog=S.revlog.slice(-6000);if(!quiet)S.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(!quiet&&typeof syncSoon==='function')syncSoon()}catch(e){toast('Could not save — storage full?')}};
+const D=(ds=today())=>S.days[ds]||(S.days[ds]={rev:0,recallMs:0,newSeen:0,shadowMs:0,podcast:false,drill:0,speakMin:0,humanMin:0,sentence:false,cardItDone:false});
+const peekD=ds=>S.days[ds]||{rev:0,recallMs:0,newSeen:0,shadowMs:0,podcast:false,drill:0,speakMin:0,humanMin:0,sentence:false};
+const minMet=ds=>{const d=peekD(ds);return (d.rev>=5||(d.hq||0)>=HQ_N)&&d.sentence};
+const blocksDone=ds=>{const d=peekD(ds);const hd=HS().done;return [d.shadowMs>=5*MIN||d.podcast, hd?(ds===today()?recallDone():d.rev>0):(d.hq||0)>=HQ_N, hd?d.drill>=10:true, d.speakMin>=10, d.sentence&&(ds===today()?(S.gap.length===0||d.cardItDone):!!d.cardItDone)]};
+
+function streak(){let s=0,miss=0,i=0;const t=today();
+ for(;i<2000;i++){const ds=addDays(t,-i);if(ds<S.created)break;if(minMet(ds)){s++;miss=0}else{if(i===0)continue;miss++;if(miss>=2)break}}
+ const y=addDays(t,-1);return {n:s,missedY:y>=S.created&&!minMet(y)}}
+
+function checkPause(){const y=addDays(today(),-1);const d=peekD(y);
+ if(d.recallMs>25*MIN&&S.pauseSetFor!==y){S.newPauseUntil=addDays(today(),3);S.pauseSetFor=y;save()}}
+const paused=()=>S.newPauseUntil&&today()<S.newPauseUntil;
+
+// ================= spaced repetition =================
+const active=c=>!c.leech&&!c.susp;
+function sched(c,g,now=Date.now()){const n=Object.assign({},c);
+ if(n.st==='new'||n.st==='learn'){
+  if(g===1){n.st='learn';n.step=0;n.due=now+MIN}
+  else if(g===2){n.st='learn';n.due=now+(n.step===0?6:10)*MIN}
+  else if(g===3){n.step=(n.st==='new'?0:n.step)+1;if(n.step>=2){n.st='review';n.ivl=1;n.due=now+DAY}else{n.st='learn';n.due=now+10*MIN}}
+  else{n.st='review';n.ivl=4;n.due=now+4*DAY}
+ }else if(n.st==='relearn'){
+  if(g<=2){n.due=now+10*MIN}else{n.st='review';n.due=now+n.ivl*DAY}
+ }else{
+  if(g===1){n.lapses++;n.ease=Math.max(1.3,n.ease-.2);n.st='relearn';n.ivl=Math.max(1,Math.round(n.ivl*.5));n.due=now+10*MIN;if(n.lapses>=8)n.leech=true}
+  else{if(g===2){n.ivl=Math.max(n.ivl+1,Math.round(n.ivl*1.2));n.ease=Math.max(1.3,n.ease-.15)}
+   else if(g===3){n.ivl=Math.max(n.ivl+1,Math.round(n.ivl*n.ease))}
+   else{n.ivl=Math.max(n.ivl+2,Math.round(n.ivl*n.ease*1.3));n.ease+=.15}
+   n.due=now+n.ivl*DAY}
+ }
+ n.reps++;return n}
+const ivlLabel=(c,g)=>{const n=sched(c,g);const d=n.due-Date.now();if(d<60*MIN)return Math.max(1,Math.round(d/MIN))+'m';if(d<DAY)return Math.round(d/3600000)+'h';const days=Math.round(d/DAY);return days<60?days+'d':Math.round(days/30)+'mo'};
+const newLeft=()=>paused()?0:Math.max(0,S.settings.newPerDay-D().newSeen);
+function queueCounts(){const now=Date.now(),e=eod();let l=0,r=0,n=0;
+ for(const c of S.cards){if(!active(c))continue;if(c.st==='new')n++;else if(c.st==='review'){if(c.due<=e)r++}else if(c.due<=now+20*MIN)l++}
+ return {n:Math.min(n,newLeft()),l,r}}
+function nextCard(){const now=Date.now(),e=eod();let best=null;
+ const learnDue=S.cards.filter(c=>active(c)&&(c.st==='learn'||c.st==='relearn')&&c.due<=now).sort((a,b)=>a.due-b.due);
+ if(learnDue.length)return learnDue[0];
+ const rev=S.cards.filter(c=>active(c)&&c.st==='review'&&c.due<=e).sort((a,b)=>a.due-b.due);
+ if(rev.length)return rev[0];
+ if(newLeft()>0){best=S.cards.filter(c=>active(c)&&c.st==='new').sort((a,b)=>a.added-b.added)[0];if(best)return best}
+ const ahead=S.cards.filter(c=>active(c)&&(c.st==='learn'||c.st==='relearn')&&c.due<=now+20*MIN).sort((a,b)=>a.due-b.due);
+ return ahead[0]||null}
+const recallDone=()=>!nextCard();
+function retention(days){const since=Date.now()-days*DAY;const xs=S.revlog.filter(r=>r.t>=since&&r.st==='review');if(!xs.length)return null;return Math.round(100*xs.filter(r=>r.g>1).length/xs.length)}
+const matureCount=()=>S.cards.filter(c=>c.st==='review'&&c.ivl>=21).length;
+
+// ================= speech (TTS) =================
+let VOICES=[];
+const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}};
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){speechSynthesis.onvoiceschanged=loadVoices}setTimeout(loadVoices,500);setTimeout(loadVoices,2000)}
+const koVoices=()=>VOICES.filter(v=>/^vi/i.test(v.lang));
+const vQual=v=>{const id=((v.voiceURI||'')+' '+v.name).toLowerCase();return /premium/.test(id)?3:/enhanced/.test(id)?2:/compact/.test(id)?0:1};
+const vLabel=v=>v.name.replace(/\s*\((enhanced|premium|compact)\)/i,'')+[' (Standard)','',' (Enhanced)',' (Premium)'][vQual(v)];
+const vId=v=>v.voiceURI||v.name;
+const pickKo=()=>{const kv=koVoices();return kv.find(v=>vId(v)===S.settings.voice)||kv.find(v=>v.name===S.settings.voice)||kv.slice().sort((a,b)=>vQual(b)-vQual(a))[0]};
+// iPhone-safe speech: keep utterances alive (Safari can drop them mid-speech), never speak in the same instant as a
+// cancel, nudge out of a stuck paused state, and retry once if nothing starts.
+const UTTS=[];let SPEAKING_TXT=null;
+function speak(text,lang='ko',rate){return new Promise(res=>{
+ if(!('speechSynthesis' in window)){res();return}
+ const ss=window.speechSynthesis;let done=false,started=false,tries=0;
+ // single syllables are often skipped by iPhone voices; a trailing period gives them enough length
+ const spoken=(lang==='ko'&&text.replace(/\s/g,'').length<=3)?text+'.':text;
+ const fin=()=>{if(done)return;done=true;clearTimeout(wd);clearTimeout(rt);if(SPEAKING_TXT===text)SPEAKING_TXT=null;res()};
+ const make=()=>{const u=new SpeechSynthesisUtterance(spoken);u.lang=lang==='ko'?'vi-VN':'en-US';u.rate=rate||(lang==='ko'?S.settings.rate:1);
+  if(!VOICES.length)loadVoices();
+  if(lang==='ko'){const v=pickKo();if(v)u.voice=v}
+  else{const v=VOICES.find(v=>v.lang==='en-US');if(v)u.voice=v}
+  u.onstart=()=>{started=true};u.onend=fin;u.onerror=e=>{if(!started&&tries<2&&e.error!=='interrupted'&&e.error!=='canceled')go1();else fin()};
+  UTTS.push(u);if(UTTS.length>12)UTTS.shift();return u};
+ const go1=()=>{tries++;try{ss.resume();ss.speak(make())}catch(e){fin()}};
+ SPEAKING_TXT=text;
+ if(ss.speaking||ss.pending){try{ss.cancel()}catch(e){}setTimeout(go1,140)}else go1();
+ // nothing started within 1.2s: the queue is stuck, so reset it and try once more
+ const rt=setTimeout(()=>{if(!started&&!done&&tries<2){try{ss.cancel()}catch(e){}setTimeout(go1,140)}},1200);
+ const wd=setTimeout(fin,3000+text.length*(lang==='ko'?260:90)/(rate||1));})}
+// a tap on 🔊: ignore repeat taps while the same sound is already playing, and show that it's playing
+const say=(t,btn)=>{if(SPEAKING_TXT===t&&window.speechSynthesis&&speechSynthesis.speaking)return;
+ if(btn){btn.style.opacity='.55'}speak(t,'ko').then(()=>{if(btn)btn.style.opacity=''})};
+
+// ================= recording (iPhone-safe) =================
+let AC=null,PL=null,REC=null;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const unlockAudio=()=>{try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}AC&&AC.state==='suspended'&&AC.resume()}catch(e){}
+ try{if(!PL){PL=new Audio();PL.setAttribute('playsinline','');PL.preload='auto'}PL.src=SILENT;const p=PL.play();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+async function recStart(){unlockAudio();
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/aac'];
+ const mt=window.MediaRecorder&&MediaRecorder.isTypeSupported?types.find(t=>MediaRecorder.isTypeSupported(t)):'';
+ const mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined);const chunks=[];
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ REC={mr,stream,chunks,t0:Date.now()};mr.start(1000);return REC}
+function recStop(){return new Promise(res=>{if(!REC){res(null);return}const r=REC;REC=null;let done=false;
+ const fin=()=>{if(done)return;done=true;try{r.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  const blob=new Blob(r.chunks,{type:(r.mr.mimeType||'audio/mp4').split(';')[0]});res({blob,dur:(Date.now()-r.t0)/1000})};
+ r.mr.onstop=fin;setTimeout(fin,2500);try{r.mr.stop()}catch(e){fin()}})}
+let stopPlay=null;
+function playClip(blob,dur,done){if(stopPlay)stopPlay();let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(wd);try{PL&&PL.pause()}catch(e){}try{src&&src.stop()}catch(e){}stopPlay=null;done&&done()};
+ let src=null;const wd=setTimeout(end,(dur||5)*1000+3000);stopPlay=end;
+ const viaAC=()=>{if(fin)return;try{unlockAudio();if(!AC){end();return}blob.arrayBuffer().then(b=>AC.decodeAudioData(b)).then(buf=>{if(fin)return;src=AC.createBufferSource();const gn=AC.createGain();gn.gain.value=1.6;src.buffer=buf;src.connect(gn).connect(AC.destination);src.onended=()=>setTimeout(end,200);src.start()}).catch(end)}catch(e){end()}};
+ try{const a=PL||new Audio();a.onended=()=>setTimeout(end,200);a.onerror=()=>viaAC();a.src=URL.createObjectURL(blob);const p=a.play();if(p&&p.then)p.then(()=>{},()=>viaAC())}catch(e){viaAC()}
+ return end}
+// audio storage (IndexedDB)
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('noi-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function clipPut(key,blob,dur){const buf=await blob.arrayBuffer();const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').put({type:blob.type,buf,dur},key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function clipGet(key){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('clips').objectStore('clips').get(key);q.onsuccess=()=>{const v=q.result;res(v?{blob:new Blob([v.buf],{type:v.type}),dur:v.dur}:null)};q.onerror=()=>res(null)})}catch(e){return null}}
+async function playKey(key,btn){unlockAudio();const c=await clipGet(key);if(!c){toast('Recording not found on this phone');return}if(btn)btn.textContent='■ Stop';playClip(c.blob,c.dur,()=>{if(btn)btn.textContent=btn.dataset.label||'▶ Play'})}
+
+// speech recognition (optional self-check)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function srCheck(target,cb){if(!SR){cb(null,'Mic check isn’t available in this browser. Just say it out loud.');return}
+ let r;try{r=new SR()}catch(e){cb(null,'Mic check isn’t available here.');return}
+ r.lang='vi-VN';r.interimResults=false;r.maxAlternatives=3;let got=false;
+ const t=setTimeout(()=>{try{r.stop()}catch(e){}},9000);
+ r.onresult=e=>{got=true;clearTimeout(t);const alts=[...e.results[0]].map(a=>a.transcript);const tn=norm(target);
+  let best=alts[0],score=0;for(const a of alts){const an=norm(a);const s=Math.round(100*(1-lev(an,tn)/Math.max(an.length,tn.length,1)));if(s>score){score=s;best=a}}cb({heard:best,score})};
+ r.onerror=e=>{clearTimeout(t);if(!got)cb(null,e.error==='not-allowed'?'Mic or speech recognition is blocked. Allow it in Settings → Safari.':'Didn’t catch that. Try again or just reveal.')};
+ r.onend=()=>{clearTimeout(t);if(!got)cb(null,'Didn’t catch that. Try again or just reveal.')};
+ try{r.start()}catch(e){cb(null,'Mic check failed to start.')}}
+
+// ================= UI helpers =================
+let V={tab:'today',view:null};let TICK=null;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)};
+function confirmBox(msg,yes,label='Yes'){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="cno">Cancel</button><button class="btn red sm" id="cyes">${esc(label)}</button></div></div>`;document.body.appendChild(o);o.querySelector('#cno').onclick=()=>o.remove();o.querySelector('#cyes').onclick=()=>{o.remove();yes()}}
+const copyText=t=>{const ok=()=>toast('Copied');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fallbackCopy(t))}else fallbackCopy(t)};
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy failed')}a.remove()}
+const go=(view,extra={})=>{stopTimers();V=Object.assign({tab:V.tab},{view},extra);render();window.scrollTo(0,0)};
+const tab=t=>{stopTimers();V={tab:t,view:null};render();window.scrollTo(0,0)};
+function stopTimers(){if(TICK){clearInterval(TICK);TICK=null}if(CAR.on)carStop();if(REC){recStop()}if(stopPlay)stopPlay();releaseWake()}
+const back=(to)=>!V.view?'':`<button class="back" data-a="${to?'go':'home'}" data-v="${to||''}">‹ Back</button>`;
+const bar=(v,max,ok)=>`<div class="bar${ok?' ok':''}"><i style="width:${Math.min(100,Math.round(100*v/Math.max(1,max)))}%"></i></div>`;
+let WAKE=null;async function wake(){try{if('wakeLock' in navigator)WAKE=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseWake(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null}
+
+// ================= render =================
+function render(){
+ const qc=queueCounts();const due=qc.l+qc.r+qc.n;
+ const tabs=[['today','☀︎','Today'],['car','🚗','1 · Car'],HS().done?['recall','🃏','2 · Cards',due]:['recall','á','2 · Tones'],['drill','🎯','3 · Drill'],['live','🗣','4 · Talk']];
+ $('#tabs').innerHTML=tabs.map(t=>`<button class="${V.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}"><span class="ic">${t[1]}</span>${t[2]}${t[3]?`<span class="badge">${t[3]}</span>`:''}</button>`).join('');
+ const fn=VIEWS[V.view]||{today:vToday,car:vCar,recall:HS().done?vRecallHome:vHangul,drill:HS().done?vDrill:vDrillLocked,live:vLive}[V.tab]||vToday;
+ $('#app').innerHTML=fn();if(AFTER){const f=AFTER;AFTER=null;f()}}
+let AFTER=null;
+
+// ---------- Today ----------
+function vToday(){const t=today(),d=D(),st=streak(),qc=queueCounts(),bd=blocksDone(t);const ban=[];
+ const dow=new Date().getDay();const lastWeek=S.weeks.length?S.weeks[S.weeks.length-1].date:'';
+  if(paused())ban.push(['warn','New cards paused until '+fmtDate(S.newPauseUntil),'Yesterday’s flashcards took over 25 minutes. Clear the backlog first.']);
+ if((dow===0||dow===1)&&(!lastWeek||lastWeek<addDays(t,-5)))ban.push(['','Weekly review is due','20 minutes on Sunday night: log the week, pick next week’s focus. <a href="#" data-a="go" data-v="weekly">Start →</a>']);
+ if(!S.bench.find(b=>b.month===monthKey()))ban.push(['',S.bench.length?'Monthly benchmark is due':'Record your baseline (once)','Three short recordings so you can hear your progress later. <a href="#" data-a="go" data-v="bench">Start →</a>']);
+ const leeches=S.cards.filter(c=>c.leech&&!c.susp).length;if(leeches)ban.push(['warn',`${leeches} card${leeches>1?'s':''} to rewrite`,'Failed 8 times. Make them shorter. <a href="#" data-a="go" data-v="deck" data-f="leech">Fix →</a>']);
+ const pat=PATTERNS.find(p=>p.id===S.focus)||PATTERNS[0];
+ const steps=[
+  ['Car audio','When: any drive',`${Math.floor(d.shadowMs/MIN)}/5 min${d.podcast?' · podcast ✓':''}`,`<button class="btn sm" data-a="tab" data-v="car">Car mode</button>`],
+  HS().done?['Flashcards','When: after school drop-off',bd[1]?`Done · ${d.rev} cards`:`${qc.l+qc.r+qc.n} cards waiting`,`<button class="btn sm" data-a="tab" data-v="recall">Flashcards</button>`]
+   :['Tones','When: after school drop-off',`Lesson ${hCurrent()+1}: ${esc(HLESSONS[hCurrent()].title)} · ${Math.min(d.hq||0,HQ_N)}/${HQ_N} today`,`<button class="btn sm" data-a="tab" data-v="recall">Tones</button>`],
+  HS().done?['Focus drill','When: whenever you have 5 minutes',`${Math.min(d.drill,10)}/10 · ${esc(pat.name)}`,`<button class="btn sm" data-a="tab" data-v="drill">Drill</button>`]
+   :['Focus drill','Skipped for now',`Opens after the Tones lessons`,`<span class="tiny mute">later</span>`],
+  ['Talk with Claude','When: after the kids are in bed',(()=>{const n=S.corr.filter(c=>dstr(new Date(c.t))===t).length;return `${d.speakMin} min · ${n} correction${n===1?'':'s'}`})(),`<button class="btn sm" data-a="tab" data-v="live">Talk</button>`],
+  ['Wrap up','When: before bed',`${recLabel()} ${d.sentence?'✓':''} · gap log ${S.gap.length?S.gap.length+' left':'empty ✓'}`,`<div class="row" style="flex-direction:column;gap:6px"><button class="btn sm" data-a="go" data-v="sentence">${d.sentence?'Redo':'🎙 Record'}</button>${S.gap.length?`<button class="btn ghost sm" data-a="go" data-v="log-gap">Gap log</button>`:''}</div>`],
+ ];
+ const nextI=bd.findIndex(x=>!x);const full=nextI<0;
+ return `<header><div><h1>Nói</h1><div class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · Phase ${S.phase}</div></div><div class="row" style="gap:6px"><span class="pill">🔥 ${st.n}</span><button class="btn ghost sm" data-a="go" data-v="log-gap" aria-label="Log">📝</button><button class="btn ghost sm" data-a="go" data-v="progress" aria-label="Progress">📈</button></div></header>
+ ${ban.map(b=>`<div class="banner ${b[0]}"><b>${b[1]}</b>${b[2]}</div>`).join('')}
+ ${(()=>{const hd=HS().done;const g1=hd?d.rev>=5:(d.hq||0)>=HQ_N;const met=minMet(t);
+  const item=(ok,txt,prog,btn)=>`<div class="row" style="padding:7px 0"><div class="num ${ok?'done':''}" style="width:24px;height:24px;font-size:12px">${ok?'✓':''}</div><div class="grow small">${txt}<div class="tiny mute">${prog}</div></div>${ok?'':btn}</div>`;
+  return `<div class="card" style="${met?'border-color:var(--ok)':''}"><div class="row between"><h2 style="margin:0">🔥 What counts as a day</h2><span class="small ${met?'good':'mute'}">${met?'✓ Counted':'Not yet'}</span></div>
+  <div class="tiny mute" style="margin-top:2px">${hd?'Do both of these for today:':'While you’re learning the tones, do both of these for today:'}</div>
+  ${hd?item(g1||(d.hq||0)>=HQ_N,'Do 5 flashcards out loud',(!g1&&(d.hq||0)>=HQ_N)?'Today’s Tones quiz already counts for today':`${Math.min(d.rev,5)}/5 done`,`<button class="btn sm" data-a="tab" data-v="recall">Cards</button>`)
+     :item(g1,'Finish one Tones quiz',`${Math.min(d.hq||0,HQ_N)}/${HQ_N} questions answered today`,`<button class="btn sm" data-a="tab" data-v="recall">Tones</button>`)}
+  ${item(d.sentence,recLabel(),recHint(),`<button class="btn sm" data-a="go" data-v="sentence">🎙</button>`)}
+  <div class="tiny mute" style="margin-top:6px">${met?`Today counts. Your streak is ${st.n}.`:'Your streak counts the days you practice. Missing a day is fine. Just pick it back up.'}</div></div>`})()}
+ <div class="card"><div class="row between"><h2 style="margin:0">Today, in order</h2><span class="small ${full?'good':'mute'}">${full?'✓ All done':bd.filter(Boolean).length+'/5'}</span></div>
+ ${steps.map((b,i)=>`<div class="block" ${i===nextI?'style="background:var(--soft);margin:0 -16px;padding:12px 16px"':''}>${(!HS().done&&i===2)?'<div class="num" style="opacity:.5">–</div>':`<div class="num ${bd[i]?'done':''}">${bd[i]?'✓':i+1}</div>`}<div class="grow"><div style="font-weight:650">${b[0]}${i===nextI?' <span class="tiny" style="color:var(--acc)">· next up</span>':''}</div><div class="tiny mute">${b[1]}</div><div class="small" style="margin-top:2px">${b[2]}</div></div>${b[3]}</div>`).join('')}</div>
+ <div class="card"><h2>Gap log</h2><div class="small mute">Anytime you think “how would I say that?”, write the English here. You’ll turn these into flashcards in step 5.</div>
+  <div class="row" style="margin-top:10px"><input type="text" id="gapq" placeholder="e.g. The dog needs a walk" enterkeyhint="done"><button class="btn sm" data-a="gapadd" data-v="gapq">Add</button></div></div>
+ <div class="card"><h2>This week</h2><div class="small">Drill: <b>${esc(pat.name)}</b> <span class="mute">(${esc(pat.pat)})</span></div><div class="small" style="margin-top:4px">Talk topics: <b>${esc(S.topics.filter(Boolean).join(' · ')||'not set')}</b></div></div>`}
+
+// ---------- daily recording ----------
+function hReadList(){const i=Math.max(0,HLESSONS.findIndex(L=>!HS().passed[L.id]));const L=HLESSONS[i];if(L.mode==='words')return HWORDS.slice(0,8).map(w=>w[0]);if(L.mode==='tone')return [0,1,2,3,4,5].map(t=>withTone(L.bases[0],t)).concat([0,1,2,3,4,5].map(t=>withTone(L.bases[1],t)));if(L.mode==='group')return L.groups.slice(0,5).flat();return L.words.slice(0,10).map(w=>w[0])}
+const recLabel=()=>HS().done?'Say one sentence about your day':'Read today’s tones out loud';
+const recHint=()=>HS().done?'Any mix of Vietnamese and English is fine':'Read the words from your current lesson';
+let RS={on:false};
+function vSentence(){const hd=HS().done;const list=hd?[]:hReadList();
+ return `${back()}<div class="card" style="text-align:center"><h2>${hd?'Today’s sentence':'Read today’s tones'}</h2>
+ <p class="small mute" style="margin-top:0">${hd?'Say one or two Vietnamese sentences about your day, like Hôm nay tôi mệt or Tôi đi mua sắm. Mixing in English is fine. Up to 60 seconds.':'Tap record, then read each one out loud, left to right. Mistakes are fine. This is your daily speaking rep, and a recording you can compare with later.'}</p>
+ ${list.length?`<div class="ko" style="font-size:30px;font-weight:700;line-height:1.7;margin:4px 0 8px;word-spacing:10px">${list.map(esc).join(' ')}</div>`:''}
+ <button class="rec ${RS.on?'on':''}" data-a="srec">${RS.on?'■':'🎙'}</button><div class="timer" id="rtime" style="font-size:28px">${RS.on?'0:00':''}</div>
+ <div class="small mute">${RS.on?'Recording… tap to stop':'Tap to record'}</div>
+ ${D().sentence?`<div class="hr"></div><button class="btn alt" data-a="playday" data-label="▶ Play today’s">▶ Play today’s</button>`:''}
+ <div class="hr"></div><button class="btn ghost sm" data-a="sentmanual">Mic not working? Mark as said out loud</button></div>`}
+async function sentenceToggle(){
+ if(!RS.on){try{await recStart();RS.on=true;render();TICK=setInterval(()=>{const e=$('#rtime');if(!REC){return}const ms=Date.now()-REC.t0;if(e)e.textContent=mmss(ms);if(ms>=60000)sentenceToggle()},250)}catch(e){toast('Microphone blocked. Allow it in iPhone Settings → Safari → Microphone.')}}
+ else{clearInterval(TICK);TICK=null;RS.on=false;const r=await recStop();if(r&&r.blob.size){try{await clipPut('day-'+today(),r.blob,r.dur);D().sentence=true;save();toast('Saved ✓')}catch(e){toast('Could not save the recording')}}render()}}
+
+// ---------- Recall ----------
+let RV={id:null,shown:false,t0:0,check:null};
+function vRecallHome(){const qc=queueCounts();const total=qc.l+qc.r+qc.n;const d=D();const leech=S.cards.filter(c=>c.leech&&!c.susp).length;
+ return `<header><div><h1>Flashcards</h1><div class="sub">Step 2 · see English, say Vietnamese out loud, then flip</div></div></header>
+ <div class="card" style="text-align:center"><div class="counts"><span class="n">${qc.n} new</span><span class="l">${qc.l} learning</span><span class="r">${qc.r} review</span></div>
+ <div style="margin:14px 0 4px"><button class="btn wide" data-a="go" data-v="review" ${total?'':'disabled'}>${total?'Start flashcards':'All done for today ✓'}</button></div>
+ <div class="small mute">${d.rev} cards today · ${Math.round(d.recallMs/MIN)} min${paused()?' · new cards paused':''}</div></div>
+ <div class="card"><div class="row between"><div><h2 style="margin:0">Your deck</h2><div class="small mute">${S.cards.length} cards · ${matureCount()} mature · retention ${retention(30)??'–'}%</div></div><button class="btn alt sm" data-a="go" data-v="deck">Browse</button></div>
+ <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-a="go" data-v="cardedit">+ Add card</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="cards">Paste many</button>${leech?`<button class="btn red sm" data-a="go" data-v="deck" data-f="leech">Rewrite ${leech}</button>`:''}</div></div>
+ <div class="card small mute">Rules: answer in a full sentence out loud before flipping. Only thought it? Grade it Again. Cards you fail 8 times get pulled for a rewrite.</div>`}
+function vReview(){let c=S.cards.find(x=>x.id===RV.id);if(!c||!active(c)||!RV.id){c=nextCard();RV={id:c?c.id:null,shown:false,t0:Date.now(),check:null}}
+ const qc=queueCounts();
+ if(!c)return `${back()}<div class="card" style="text-align:center"><h2>Done for today ✓</h2><p class="mute">${D().rev} reviews in ${Math.round(D().recallMs/MIN)} minutes.</p><button class="btn" data-a="tab" data-v="today">Back to Today</button></div>`;
+ const ch=RV.check;
+ return `<div class="row between">${back()}<div class="counts"><span class="n">${qc.n}</span><span class="l">${qc.l}</span><span class="r">${qc.r}</span></div></div>
+ <div class="card"><div class="flash"><div class="tiny mute">${esc(c.tag||'')}${c.src==='correction'?' · from a correction':c.src==='gap'?' · from your gap log':''}</div>
+  <div class="en">${esc(c.en)}</div>${c.note?`<div class="ctx">${esc(c.note)}</div>`:''}
+  ${RV.shown?`<div class="ko">${esc(c.ko)}</div><div style="margin-top:10px"><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}">🔊 Hear it</button></div>`:''}
+  ${ch?`<div class="small" style="margin-top:12px">${ch.err?esc(ch.err):`Heard: <span class="ko">${esc(ch.heard)}</span> · <b class="${ch.score>=80?'good':'bad'}">${ch.score}% match</b>`}</div>`:''}</div>
+ ${RV.shown?`<div class="grades">${[['Again',1],['Hard',2],['Good',3],['Easy',4]].map(g=>`<button class="g${g[1]}" data-a="grade" data-v="${g[1]}">${g[0]}<small>${ivlLabel(c,g[1])}</small></button>`).join('')}</div>`
+ :`<div class="row" style="margin-top:12px"><button class="btn alt" data-a="srcheck" style="flex:1">🎤 Check me</button><button class="btn" data-a="flip" style="flex:1.4">Said it — show</button></div>`}
+ </div><div class="row between small"><button class="back small" data-a="go" data-v="cardedit" data-id="${c.id}">Edit card</button><span class="mute tiny">Only thought it? → Again</span></div>`}
+function grade(g){const c=S.cards.find(x=>x.id===RV.id);if(!c)return;const now=Date.now();const ms=Math.min(60000,now-RV.t0);const d=D();
+ if(c.st==='new')d.newSeen++;const prev=c.st;Object.assign(c,sched(c,g,now));
+ c.u=now;S.revlog.push({t:now,id:c.id,g,st:prev,ms});d.rev++;d.recallMs+=ms;save();
+ if(c.leech)toast('Pulled for a rewrite: failed 8 times');RV={id:null};render()}
+
+// ---------- deck ----------
+function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
+ let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
+ xs=xs.slice().sort((a,b)=>b.added-a.added);
+ const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'new':c.st==='review'?(c.due<=eod()?'due':'in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
+ return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':''}
+ <input type="text" id="dq" placeholder="Search English, Vietnamese or tag" value="${esc(V.q||'')}" data-a="noop">
+ <div class="row" style="margin-top:8px"><button class="btn sm" data-a="dsearch">Search</button><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right">${xs.length} cards</span></div></div>
+ <div class="card list">${xs.slice(0,200).map(c=>`<div class="it" data-a="go" data-v="cardedit" data-id="${c.id}"><div class="row between"><div class="grow"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right">${stl(c)}<br>${esc(c.tag||'')}</div></div></div>`).join('')||'<div class="mute small">No cards.</div>'}</div>`}
+function vCardEdit(){const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[...new Set(S.cards.map(x=>x.tag).filter(Boolean))];
+ return `${back(c?'deck':'recall-home')}<div class="card"><h2>${c?'Edit card':'New card'}</h2>
+ <label class="f">English (front)</label><input type="text" id="ce" value="${esc(c?c.en:'')}" placeholder="I take the kids to school.">
+ <label class="f">Vietnamese (back)</label><input type="text" id="ck" value="${esc(c?c.ko:'')}" placeholder="Tôi đưa các con đi học." lang="ko">
+ <label class="f">Situation (optional)</label><input type="text" id="cn" value="${esc(c?c.note:'')}" placeholder="to Lily at bedtime">
+ <label class="f">Tag</label><input type="text" id="ct" value="${esc(c?c.tag:'')}" list="tags" placeholder="family"><datalist id="tags">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+ <div class="row" style="margin-top:14px"><button class="btn" data-a="csave" style="flex:1">Save</button>${c?`<button class="btn alt" data-a="say" data-v="${esc(c.ko)}">🔊</button>`:''}</div>
+ ${c?`<div class="hr"></div><div class="small mute">${c.reps} reviews · ${c.lapses} lapses${c.st==='review'?` · interval ${c.ivl}d`:''}</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="csusp">${c.susp?'Unsuspend':'Suspend'}</button><button class="btn red sm" data-a="cdel">Delete</button></div>`:''}</div>`}
+function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random(),u:Date.now()};
+ // corrections and gap items jump the queue: they are the most useful cards
+ if(src==='correction'||src==='gap'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1-Math.random()}
+ S.cards.push(c);return c}
+
+// ---------- import (cards / corrections / gap translations) ----------
+function vImport(){const m=V.m||'cards';const hint={cards:'One per line: English | Vietnamese | situation (optional)',corr:'One per line: English | natural Vietnamese | error type',gap:'Paste the reply: English | Vietnamese'}[m];
+ return `${back(V.ret==='live'?'live':m==='cards'?'recall-home':m==='corr'?'log-corr':'log-gap')}<div class="card"><h2>${{cards:'Paste many cards',corr:'Paste corrections',gap:'Paste translations'}[m]}</h2><p class="small mute">${hint}</p>
+ <textarea id="imp" style="min-height:200px" placeholder="I'm tired today. | Hôm nay tôi mệt."></textarea><button class="btn wide" data-a="doimport" data-m="${m}" style="margin-top:10px">Add</button></div>`}
+function parseLines(t){return t.split(/\n+/).map(l=>l.replace(/^[\s\-*•\d.)]+/,'').split('|').map(x=>x.trim())).filter(p=>p.length>=2&&p[0]&&p[1]).map(p=>{let en=p[0],ko=p[1];if(hasHangul(en)&&!hasHangul(ko))[en,ko]=[ko,en];return {en,ko,x:p[2]||''}})}
+const matchType=x=>ERR_TYPES.find(t=>t.toLowerCase()===x.toLowerCase())||ERR_TYPES.find(t=>x&&t.toLowerCase().startsWith(x.toLowerCase().slice(0,5)))||'Other';
+function addCorrection(en,ko,type,said){const c=addCard(en,ko,'from a correction','correction','correction');S.corr.push({id:uid(),t:Date.now(),en,ko,type,said:said||'',cardId:c.id})}
+function doImport(m){const xs=parseLines($('#imp').value);if(!xs.length){toast('Nothing found. Use “English | Vietnamese”.');return}
+ if(m==='cards'){xs.forEach(x=>addCard(x.en,x.ko,x.x,'mine','manual'));toast(`Added ${xs.length} card${xs.length>1?'s':''}`)}
+ else if(m==='corr'){xs.forEach(x=>addCorrection(x.en,x.ko,matchType(x.x)));if(V.ret==='live')LV.added+=xs.length;toast(`Added ${xs.length} correction${xs.length>1?'s':''} as cards`)}
+ else{let n=0;xs.forEach(x=>{addCard(x.en,x.ko,'from your gap log','gap','gap');n++;const i=S.gap.findIndex(g=>g.en.trim().toLowerCase()===x.en.trim().toLowerCase());if(i>=0){tomb('gap',S.gap[i].id);S.gap.splice(i,1)}});toast(`Added ${n} cards`)}
+ save();if(V.ret==='live'){tab('live')}else go(m==='cards'?'deck':m==='corr'?'log-corr':'log-gap')}
+
+// ---------- Speak hub ----------
+function vSpeak(){const d=D();const pat=PATTERNS.find(p=>p.id===S.focus)||PATTERNS[0];const wk=sumDays(7);
+ return `<header><div><h1>Speak</h1><div class="sub">${wk.human} human min this week · ${d.speakMin} min today</div></div></header>
+ <div class="card"><h2>🗣 Live speaking</h2><div class="small mute">Tutor, Claude voice mode, language swap, Jina. Timer, prep, then capture corrections.</div><button class="btn wide" style="margin-top:12px" data-a="go" data-v="live">Start a session</button></div>
+ <div class="card"><h2>🎯 Focus drill</h2><div class="small">This week: <b>${esc(pat.name)}</b> <span class="mute">${esc(pat.pat)}</span></div>${bar(d.drill,20,d.drill>=20)}<div class="tiny mute" style="margin-top:4px">${Math.min(20,d.drill)}/20 said correctly today</div><button class="btn wide" style="margin-top:12px" data-a="go" data-v="drill">Drill</button></div>
+ <div class="card"><h2>🚗 Car mode</h2><div class="small mute">Hands-free: hear the English, say it in the pause, then hear the Vietnamese twice. Or Vietnamese-only shadowing.</div>${bar(d.shadowMs,10*MIN,d.shadowMs>=10*MIN)}<div class="tiny mute" style="margin-top:4px">${Math.floor(d.shadowMs/MIN)}/10 min today</div>
+ <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-a="go" data-v="car">Start car mode</button><button class="btn ${d.podcast?'ok':'ghost'} sm" data-a="podcast">${d.podcast?'Podcast ✓':'Shadowed a podcast'}</button></div></div>`}
+
+// ---------- Focus drill ----------
+let DR=null;
+function drillItems(p){if(p.mine){return S.cards.filter(c=>c.src==='correction').slice(-40).map(c=>[c.en,c.ko])}return p.items}
+function vDrill(){const p=PATTERNS.find(x=>x.id===S.focus)||PATTERNS[0];const items=drillItems(p);const d=D();
+ if(!DR||DR.pid!==p.id)DR={pid:p.id,order:shuffle(items.map((_,i)=>i)),i:0,shown:p.listen,missed:[]};
+ const it=items[DR.order[DR.i%Math.max(1,DR.order.length)]];
+ return `<div class="card"><div class="tiny mute">STEP 3 · WHENEVER YOU HAVE 5 MINUTES</div><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2><span class="small ${d.drill>=10?'good':'mute'}">${Math.min(10,d.drill)}/10</span></div>
+ <div class="small kot" style="margin-top:2px">${esc(p.pat)}</div><div class="small mute" style="margin-top:6px">${esc(p.tip)}</div>${bar(d.drill,10,d.drill>=10)}
+ <label class="f">Change this week’s drill</label><select id="focussel" data-a="noop">${PATTERNS.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)} — ${esc(x.pat)}</option>`).join('')}</select></div>
+ ${!it?`<div class="card mute">No corrections yet. Log corrections from live sessions and they’ll show up here.</div>`:
+ `<div class="card"><div class="flash"><div class="en">${esc(it[0])}</div>${DR.shown?`<div class="ko">${esc(it[1])}</div>`:''}</div>
+ ${p.listen?`<div class="row" style="margin-top:12px"><button class="btn alt" style="flex:1" data-a="say" data-v="${esc(it[1].replace(/\//g,','))}">🔊 Hear</button><button class="btn ok" style="flex:1.3" data-a="dgood">Said it 3× ✓</button></div>`
+ :DR.shown?`<div class="row" style="margin-top:12px"><button class="btn red" style="flex:1" data-a="dmiss">Missed</button><button class="btn ok" style="flex:1.3" data-a="dgood">Said it right ✓</button></div><div class="row" style="margin-top:8px;justify-content:center"><button class="btn ghost sm" data-a="say" data-v="${esc(it[1])}">🔊 Hear</button>${p.mine?'':`<button class="btn ghost sm" data-a="dcard">+ Add to deck</button>`}</div>`
+ :`<button class="btn wide" style="margin-top:12px" data-a="dshow">Said it — show</button>`}</div>`}`}
+function drillNext(ok){const p=PATTERNS.find(x=>x.id===S.focus)||PATTERNS[0];const items=drillItems(p);if(ok){D().drill++;save();if(D().drill===10)toast('Focus drill done ✓')}
+ else{DR.order.splice(Math.min(DR.order.length,DR.i+4),0,DR.order[DR.i%DR.order.length])}
+ DR.i++;if(DR.i>=DR.order.length){DR.order=DR.order.concat(shuffle(items.map((_,i)=>i)))}DR.shown=!!p.listen;render();
+ if(p.listen){const it=items[DR.order[DR.i%DR.order.length]];if(it)say(it[1].replace(/\//g,','))}}
+
+// ---------- Live speaking ----------
+let LV={step:'setup',type:'Claude voice',topic:'',t0:0,min:0,added:0};
+const TYPES=['Claude voice','Tuan','Family','Friend','Tutor'];
+const recentCards=()=>S.cards.filter(c=>c.st!=='new'&&c.added>Date.now()-10*DAY).slice(-12);
+function claudePrompt(){const lvl=['complete beginner','beginner','lower-intermediate','intermediate','advanced'][S.phase];
+ return `Let's practice spoken Vietnamese for 10 minutes. Topic: ${LV.topic||S.topics[0]||'my daily life'}. I'm a ${lvl} learner. Use everyday Northern (Hanoi) Vietnamese. Speak slowly, use short, simple sentences, and keep asking me easy questions so I do most of the talking. If I'm stuck, give me a hint in English. Don't correct me during the conversation. When I say "xong rồi", give me my mistakes, one per line, in exactly this format and nothing else:
+English meaning | natural Vietnamese | error type
+Error type must be one of: Tone, Pronoun / address, Word order, Word choice, Tense marker, Counting word, Other.`}
+function vLive(){if(!LV.topic)LV.topic=S.topics.find(Boolean)||'';
+ if(LV.step==='run'){return `<div class="card" style="text-align:center"><div class="small mute">${esc(LV.type)} · ${esc(LV.topic)}</div><div class="timer" id="ltime">${mmss(Date.now()-LV.t0)}</div>
+  ${S.prep.trim()?`<div style="text-align:left" class="small"><b>Your prepped sentences</b><div class="ko" style="white-space:pre-wrap;margin-top:4px">${esc(S.prep)}</div></div>`:''}
+  <button class="btn red wide" style="margin-top:16px" data-a="lstop">Stop & log</button></div>`}
+ if(LV.step==='capture'){const added=S.corr.slice(-LV.added).reverse();
+  return `<div class="card"><h2>${LV.min} min logged ✓</h2><p class="small mute" style="margin-top:0">Now capture the corrections. Each one becomes a card at the front of your queue.</p>
+  ${LV.type==='Claude voice'?`<button class="btn alt wide" data-a="go" data-v="import" data-m="corr" data-ret="live">Paste Claude’s list</button><div class="hr"></div>`:''}
+  <label class="f">Correct Vietnamese</label><input type="text" id="lk" lang="ko" placeholder="Hôm qua tôi đi mua sắm.">
+  <label class="f">English meaning</label><input type="text" id="le" placeholder="I went shopping yesterday.">
+  <label class="f">What you said (optional)</label><input type="text" id="ls" lang="ko" placeholder="Hôm qua tôi đi mua sắm rồi.">
+  <label class="f">Error type</label><div class="chips" id="ltypes">${ERR_TYPES.map((t,i)=>`<span class="chip ${i===0?'on':''}" data-a="ltype" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+  <button class="btn wide" data-a="ladd">Add correction</button></div>
+  ${added.length?`<div class="card list"><h3 style="margin-top:0">Captured this session (${added.length})</h3>${added.map(c=>`<div class="it"><div class="kot ko">${esc(c.ko)}</div><div class="small">${esc(c.en)} · <span class="mute">${esc(c.type)}</span></div></div>`).join('')}</div>`:''}
+  <button class="btn ghost wide" data-a="ldone">Done</button>`}
+ const rc=recentCards();const use=rc.slice(-2);
+ return `<div class="card"><div class="tiny mute">STEP 4 · AFTER THE KIDS ARE IN BED</div><h2>Talk</h2><label class="f">Who with</label><div class="chips">${TYPES.map(t=>`<span class="chip ${LV.type===t?'on':''}" data-a="ltypesel" data-v="${t}">${t}</span>`).join('')}</div>
+ <label class="f">Topic</label><input type="text" id="ltopic" value="${esc(LV.topic)}"><div class="chips">${[...new Set(S.topics.filter(Boolean).concat(TOPIC_IDEAS))].slice(0,8).map(t=>`<span class="chip" data-a="ltopicset" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div></div>
+ <div class="card"><h2>Prep (5 min)</h2><p class="small mute" style="margin-top:0">Write 5 sentences you’ll use. Work in at least 2 recent cards:</p>
+ ${use.length?use.map(c=>`<div class="small" style="margin:4px 0"><span class="kot ko">${esc(c.ko)}</span> <span class="mute">— ${esc(c.en)}</span></div>`).join(''):'<div class="small mute">No recent cards yet. Do a few reviews first.</div>'}
+ <textarea id="lprep" lang="ko" placeholder="One sentence per line">${esc(S.prep)}</textarea></div>
+ ${LV.type==='Claude voice'?`<div class="card"><h2>Claude voice setup</h2><p class="small mute" style="margin-top:0">Copy this, paste it into a new Claude chat, then switch to voice mode. Say “xong rồi” when you’re done, then paste Claude’s list back here.</p><button class="btn alt wide" data-a="lcopy">Copy the prompt</button></div>`:''}
+ ${LV.type==='Tutor'?`<div class="card small mute">Ask your tutor to type corrections into the chat as they go: <i>what you said → natural Vietnamese</i>.</div>`:''}
+ <button class="btn wide" data-a="lstart">Start timer</button>
+ <div class="row" style="margin-top:10px"><input type="number" id="lpast" placeholder="Minutes" inputmode="numeric" style="max-width:120px"><button class="btn ghost sm grow" data-a="lpastlog">Log a session I already did</button></div>`}
+function logSession(min){min=Math.max(1,Math.round(min));const d=D();d.speakMin+=min;if(LV.type!=='Claude voice')d.humanMin+=min;S.sessions.push({id:uid(),t:Date.now(),type:LV.type,topic:LV.topic,min});LV.min=min;LV.added=0;LV.step='capture';save();render()}
+
+// ---------- Car mode ----------
+let CAR={on:false,mode:'recall',i:0,list:[],t0:0,acc:0,gen:0,cur:null};
+function carList(){let xs=S.cards.filter(c=>active(c)&&c.st!=='new'&&c.reps>0);if(xs.length<6){const seen=new Set(xs.map(c=>c.id));xs=xs.concat(S.cards.filter(c=>active(c)&&!seen.has(c.id)).sort((a,b)=>a.ko.length-b.ko.length).slice(0,12-xs.length))}return shuffle(xs.slice(-80))}
+function vCar(){const d=D();const c=CAR.cur;
+ return `<div class="card" style="text-align:center"><div class="tiny mute">STEP 1 · ANY DRIVE</div><h2>Car mode</h2>
+ ${CAR.on?'':`<div class="seg"><button class="${CAR.mode==='recall'?'on':''}" data-a="carmode" data-v="recall">English → say it</button><button class="${CAR.mode==='shadow'?'on':''}" data-a="carmode" data-v="shadow">Vietnamese shadowing</button></div>`}
+ <div class="timer" id="ctime">${mmss(d.shadowMs+(CAR.on?Date.now()-CAR.t0:0))}</div><div class="small mute">today · 5:00 completes the block</div>
+ <div style="min-height:110px;margin-top:14px">${c?`<div style="font-size:20px;font-weight:600">${esc(c.en)}</div><div class="ko kot" style="font-size:24px;margin-top:8px" id="cko">${CAR.showKo?esc(CAR.chunk||c.ko):'…'}</div>${CAR.chunk&&CAR.chunk!==c.ko?`<div class="tiny mute" style="margin-top:6px">building up: ${esc(c.ko)}</div>`:''}`:`<div class="small mute">${CAR.mode==='shadow'?'Shadowing isn’t memorizing. Copy the sound and rhythm a split second behind, mumbling is fine. Each sentence is built up from its last word, slowly.':'Only sentences you’ve already reviewed. If you blank, just repeat the Vietnamese when it plays.'}<br>Keep the screen on.</div>`}</div>
+ ${CAR.on?`<div class="row"><button class="btn red" style="flex:1" data-a="carstop">Stop</button><button class="btn alt" style="flex:1" data-a="carskip">Skip</button></div>`:`<button class="btn wide" data-a="carstart">Start</button><button class="btn ${d.podcast?'ok':'ghost'} sm" style="margin-top:10px" data-a="podcast">${d.podcast?'Shadowed a podcast instead ✓':'I shadowed a podcast instead'}</button>`}</div>`}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function carLoop(gen){while(CAR.on&&gen===CAR.gen){if(CAR.i>=CAR.list.length){CAR.list=carList();CAR.i=0}const c=CAR.list[CAR.i];if(!c)break;CAR.cur=c;CAR.showKo=false;render();
+ if(CAR.mode==='recall'){await speak(c.en,'en',1);if(!ok(gen))break;await sleep(3500+c.ko.length*120);if(!ok(gen))break;CAR.showKo=true;render();await speak(c.ko,'ko');if(!ok(gen))break;await sleep(900);await speak(c.ko,'ko');await sleep(1600)}
+ else{const w=c.ko.split(' ');const slow=Math.max(.5,S.settings.rate*.75);const chunks=[];for(let k=w.length-1;k>=0;k--)chunks.push(w.slice(k).join(' '));if(w.length<3)chunks.splice(0,chunks.length-1);
+  for(const ch of chunks){if(!ok(gen))break;CAR.chunk=ch;CAR.showKo=true;render();await speak(ch,'ko',slow);if(!ok(gen))break;await sleep(1000+ch.length*260);if(!ok(gen))break;await speak(ch,'ko',slow);await sleep(1000+ch.length*260)}
+  if(!ok(gen))break;CAR.chunk=null;render();await speak(c.ko,'ko');await sleep(1500+c.ko.length*240)}
+ CAR.i++}}
+const ok=g=>CAR.on&&g===CAR.gen;
+function carStart(){CAR.on=true;CAR.gen++;CAR.list=carList();CAR.i=0;CAR.t0=Date.now();wake();
+ // first utterance inside the tap so iPhone allows speech
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u)}catch(e){}
+ render();TICK=setInterval(()=>{const e=$('#ctime');if(e)e.textContent=mmss(D().shadowMs+Date.now()-CAR.t0);if(D().shadowMs+Date.now()-CAR.t0>=5*MIN&&!CAR.toasted){CAR.toasted=true;toast('Shadowing block done ✓')}},500);carLoop(CAR.gen)}
+function carStop(){if(!CAR.on)return;CAR.on=false;CAR.gen++;try{speechSynthesis.cancel()}catch(e){}D().shadowMs+=Date.now()-CAR.t0;CAR.cur=null;CAR.chunk=null;save();releaseWake();if(TICK){clearInterval(TICK);TICK=null}}
+
+// ---------- Log ----------
+function vLog(){const sub=V.sub||'gap';
+ const seg=`<div class="seg">${[['gap','Gap log'],['corr','Corrections'],['weekly','Weekly']].map(s=>`<button class="${sub===s[0]?'on':''}" data-a="logsub" data-v="${s[0]}">${s[1]}</button>`).join('')}</div>`;
+ let body='';
+ if(sub==='gap'){body=`<div class="card"><div class="row"><input type="text" id="gapq2" placeholder="How would I say…?"><button class="btn sm" data-a="gapadd" data-v="gapq2">Add</button></div>
+  <div class="row wrap" style="margin-top:10px"><button class="btn alt sm" data-a="gapcopy" ${S.gap.length?'':'disabled'}>Copy for Claude / tutor</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="gap">Paste translations</button></div>
+  <p class="tiny mute" style="margin-bottom:0">Copy the list, paste it to Claude or your tutor, then paste the reply back. Each line becomes a card.</p></div>
+  <div class="card list">${S.gap.length?S.gap.slice().reverse().map(g=>`<div class="it"><div class="row between"><div class="grow">${esc(g.en)}<div class="tiny mute">${fmtDate(dstr(new Date(g.t)))}</div></div><button class="btn ghost sm" data-a="gapopen" data-v="${g.id}">Add Vietnamese</button><button class="btn ghost sm" data-a="gapdel" data-v="${g.id}">✕</button></div>
+   ${V.gopen===g.id?`<div class="row" style="margin-top:8px"><input type="text" id="gk" lang="ko" placeholder="Vietnamese"><button class="btn sm" data-a="gapcard" data-v="${g.id}">Make card</button></div>`:''}</div>`).join(''):`<div class="small mute">Empty. ${D().cardItDone?'':`<button class="btn ghost sm" data-a="carditdone">Mark today’s “Card it” done</button>`}</div>`}</div>`}
+ if(sub==='corr'){const wk=S.corr.filter(c=>c.t>Date.now()-7*DAY);const counts=ERR_TYPES.map(t=>[t,wk.filter(c=>c.type===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...counts.map(x=>x[1]));
+  body=`<div class="card"><h2>Errors this week</h2>${counts.length?counts.map(x=>`<div class="row small" style="margin:6px 0"><span style="width:140px">${esc(x[0])}</span><div class="grow">${bar(x[1],mx)}</div><b style="width:24px;text-align:right">${x[1]}</b></div>`).join(''):'<div class="small mute">No corrections logged in the last 7 days.</div>'}
+  <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-a="tab" data-v="live">Log from a session</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="corr">Paste corrections</button></div></div>
+  <div class="card list">${S.corr.slice().reverse().slice(0,100).map(c=>`<div class="it">${c.said?`<div class="small mute ko"><s>${esc(c.said)}</s></div>`:''}<div class="kot ko">${esc(c.ko)}</div><div class="small">${esc(c.en)} · <span class="mute">${esc(c.type)} · ${fmtDate(dstr(new Date(c.t)))}</span></div></div>`).join('')||'<div class="small mute">None yet.</div>'}</div>`}
+ if(sub==='weekly'){body=`<div class="card"><h2>Weekly review</h2><p class="small mute" style="margin-top:0">Once a week, about 10 minutes. Sunday night works well.</p><button class="btn wide" data-a="go" data-v="weekly">Start weekly review</button></div>
+  <div class="card" style="overflow-x:auto"><h3 style="margin-top:0">Weekly log</h3>${S.weeks.length?`<table class="t"><tr><th>Week ending</th><th>Days</th><th>Human min</th><th>New cards</th><th>Retention</th><th>Top errors</th><th>Next focus</th></tr>${S.weeks.slice().reverse().map(w=>`<tr><td>${fmtDate(w.date)}</td><td>${w.daysMet}/7</td><td>${w.humanMin}</td><td>${w.newCards}</td><td>${w.retention==null?'–':w.retention+'%'}</td><td>${esc((w.top||[]).join(', '))}</td><td>${esc((PATTERNS.find(p=>p.id===w.focus)||{}).name||'')}</td></tr>`).join('')}</table>`:'<div class="small mute">No weekly reviews yet.</div>'}</div>`}
+ return `${back()}<header><div><h1>Log</h1><div class="sub">Gap log, corrections, weekly review</div></div></header>${seg}${body}`}
+
+function sumDays(n){let met=0,human=0,speak=0;for(let i=0;i<n;i++){const ds=addDays(today(),-i);const d=peekD(ds);if(minMet(ds))met++;human+=d.humanMin||0;speak+=d.speakMin||0}return {met,human,speak}}
+function topErrors(days=7){const wk=S.corr.filter(c=>c.t>Date.now()-days*DAY);return ERR_TYPES.map(t=>[t,wk.filter(c=>c.type===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+function vWeekly(){const s=sumDays(7);const newCards=S.cards.filter(c=>c.src!=='starter'&&c.added>Date.now()-7*DAY).length;const top=topErrors();const sug=top[0]?ERR_SUGGEST[top[0]]:S.focus;
+ V.wk=V.wk||{focus:sug,topics:S.topics.slice(),tutor:false,notes:''};const w=V.wk;
+ return `${back('log-weekly')}<div class="card"><h2>Weekly review</h2><p class="small mute" style="margin-top:0">Last 7 days</p>
+ <table class="t"><tr><td>Days the minimum was met</td><td><b>${s.met}/7</b> <span class="mute">target ${TARGETS.days[S.phase]}</span></td></tr><tr><td>Speaking (incl. Claude)</td><td><b>${s.speak} min</b> <span class="mute">target ${TARGETS.human[S.phase]}</span></td></tr><tr><td>Cards you added</td><td><b>${newCards}</b></td></tr><tr><td>Retention</td><td><b>${retention(7)??'–'}%</b> <span class="mute">target ${TARGETS.ret[S.phase]}%</span></td></tr></table>
+ </div>
+ <div class="card"><h2>Top errors</h2>${top.length?`<ol class="small" style="margin:4px 0 0;padding-left:20px">${top.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:'<div class="small mute">No corrections logged this week. Get at least 3 per session.</div>'}
+ <label class="f">Next week’s focus drill${top[0]?` (suggested from “${esc(top[0])}”)`:''}</label><select id="wfocus">${PATTERNS.map(p=>`<option value="${p.id}" ${p.id===w.focus?'selected':''}>${esc(p.name)} — ${esc(p.pat)}</option>`).join('')}</select></div>
+ <div class="card"><h2>Next week’s 2 topics</h2><input type="text" id="wt1" value="${esc(w.topics[0]||'')}" placeholder="Topic 1"><input type="text" id="wt2" value="${esc(w.topics[1]||'')}" placeholder="Topic 2" style="margin-top:8px">
+ <div class="chips">${TOPIC_IDEAS.map(t=>`<span class="chip" data-a="wtopic" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+ <input type="checkbox" id="wtutor" style="display:none">
+ <label class="f">Notes</label><textarea id="wnotes" placeholder="What worked, what didn’t">${esc(w.notes)}</textarea>
+ <button class="btn wide" style="margin-top:12px" data-a="wsave">Save the week</button></div>`}
+
+// ---------- Progress ----------
+function latestBench(){return S.bench.slice().sort((a,b)=>a.month<b.month?-1:1).at(-1)}
+function benchStats(b){if(!b)return null;const it=b.items.filter(x=>x&&x.dur);if(!it.length)return null;
+ const wpm=Math.round(it.reduce((s,x)=>s+(x.words||0),0)/it.length);const pauses=Math.round(it.reduce((s,x)=>s+(x.pauses||0),0)/it.length);const eng=Math.round(it.reduce((s,x)=>s+(x.eng||0),0)/it.length);return {wpm,pauses,eng,comp:b.comp}}
+function vProgress(){const ph=PHASES[S.phase];const s=sumDays(7);const lb=latestBench();const bs=benchStats(lb);const P=S.phase;
+ const rows=[['Days minimum met (7d)',s.met,TARGETS.days[P],'≥',''],['Speaking min (7d)',s.speak,TARGETS.human[P],'≥',''],['Retention (30d)',retention(30),TARGETS.ret[P],'≥','%'],['Mature cards',matureCount(),TARGETS.mature[P],'≥',''],['Speaking speed',bs?bs.wpm:null,TARGETS.wpm[P],'≥',' wpm'],['Long pauses per 3 min',bs?bs.pauses:null,TARGETS.pauses[P],'<',''],['Tutor understood',bs&&bs.comp!=null?bs.comp:null,TARGETS.comp[P],'≥','%']];
+ const pass=(v,t,op)=>v==null?'':op==='<'?(v<t):(v>=t);
+ return `${back()}<header><div><h1>Progress</h1><div class="sub">Inputs weekly · outputs monthly</div></div><button class="btn ghost sm" data-a="go" data-v="settings">⚙︎</button></header>
+ <div class="card"><div class="tiny mute">PHASE ${ph.n} · ${esc(ph.when)}</div><h2 style="margin-top:2px">${esc(ph.name)}</h2><div class="small">${esc(ph.focus)}</div>
+ <div class="banner" style="margin:12px 0 0"><b>Gate</b>${esc(ph.gate)}</div>
+ ${P===0?`<h3>First 7 days</h3>${FIRST_WEEK.map((t,i)=>`<label class="check"><input type="checkbox" data-a="fw" data-v="${i}" ${S.firstWeek[i]?'checked':''}><span class="small">${esc(t)}</span></label>`).join('')}`:''}
+ ${P<4?`<button class="btn alt wide" style="margin-top:12px" data-a="gatepass">I passed this gate — move to Phase ${P+1}</button>`:''}</div>
+ <div class="card" style="overflow-x:auto"><h2>Scorecard</h2><table class="t"><tr><th>Metric</th><th>Now</th><th>Phase ${Math.max(1,P)} target</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1]==null?'mute':pass(r[1],r[2],r[3])?'good':'bad'}">${r[1]==null?'–':r[1]+r[4]}</td><td class="mute">${r[3]==='<'?'under ':''}${r[2]}${r[4]}</td></tr>`).join('')}</table>
+ <p class="tiny mute" style="margin-bottom:0">Targets are starting estimates. Recalibrate them after your baseline.</p></div>
+ <div class="card"><div class="row between"><h2 style="margin:0">Monthly benchmark</h2><button class="btn sm" data-a="go" data-v="bench">${S.bench.find(b=>b.month===monthKey())?'Open':'Record'}</button></div>
+ ${S.bench.length?`<table class="t" style="margin-top:10px"><tr><th>Month</th><th>wpm</th><th>Pauses/3m</th><th>English</th><th>Understood</th></tr>${S.bench.slice().sort((a,b)=>a.month<b.month?1:-1).map(b=>{const x=benchStats(b);return `<tr><td>${b.month}</td><td>${x?x.wpm:'–'}</td><td>${x?x.pauses:'–'}</td><td>${x?x.eng:'–'}</td><td>${b.comp!=null?b.comp+'%':'–'}</td></tr>`}).join('')}</table>`:'<p class="small mute">No recordings yet. Your first one is the baseline.</p>'}</div>
+ <div class="card"><div class="row between"><div><h2 style="margin:0">Backup</h2><div class="small mute">${S.lastBackup?'Last: '+fmtDate(S.lastBackup):'Never backed up'} · progress lives on this phone</div></div><button class="btn alt sm" data-a="export">Download</button></div></div>`}
+
+// ---------- Benchmark ----------
+let BN={rec:-1};
+function vBench(){const m=monthKey();V.bd=V.bd||JSON.parse(JSON.stringify((S.bench.find(b=>b.month===m)||{items:[null,null,null],comp:null})));const b=V.bd;
+ const prev=S.bench.filter(x=>x.month<m).sort((a,c)=>a.month<c.month?-1:1).at(-1);
+ return `${back('progress-home')}<div class="card"><h2>Benchmark · ${new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><p class="small mute" style="margin-top:0">Speak unscripted for up to 3 minutes on each prompt. Then play it back and fill in three numbers: words per minute (count the words in any 30 seconds, ×2), pauses longer than 3 seconds, and English words you fell back on.</p></div>
+ ${BENCH_PROMPTS.map((p,i)=>{const it=b.items[i];const on=BN.rec===i;return `<div class="card"><div class="tiny mute">PROMPT ${i+1}</div><h2>${esc(p)}</h2>
+  <div class="row"><button class="btn ${on?'red':''}" data-a="brec" data-v="${i}" ${BN.rec>=0&&!on?'disabled':''}>${on?'■ Stop':it&&it.dur?'Re-record':'🎙 Record'}</button><span class="timer" style="font-size:24px;margin:0" id="btime${i}">${on?'0:00':it&&it.dur?mmss(it.dur*1000):''}</span>
+  ${it&&it.dur&&!on?`<button class="btn alt sm" data-a="bplay" data-v="${i}" data-label="▶ Play">▶ Play</button>`:''}${prev&&prev.items[i]&&prev.items[i].dur?`<button class="btn ghost sm" data-a="bprev" data-v="${i}" data-m="${prev.month}" data-label="▶ ${prev.month}">▶ ${prev.month}</button>`:''}</div>
+  ${it&&it.dur?`<div class="row" style="margin-top:10px"><div class="grow"><label class="f">Words/min</label><input type="number" inputmode="numeric" id="bw${i}" value="${it.words??''}"></div><div class="grow"><label class="f">Long pauses</label><input type="number" inputmode="numeric" id="bp${i}" value="${it.pauses??''}"></div><div class="grow"><label class="f">English words</label><input type="number" inputmode="numeric" id="be${i}" value="${it.eng??''}"></div></div>`:''}</div>`}).join('')}
+ <div class="card"><label class="f" style="margin-top:0">How much of your tutor do you understand at natural speed? <b id="bcv">${b.comp??'–'}%</b></label><input type="range" min="0" max="100" step="10" id="bc" value="${b.comp??0}" style="width:100%" data-a="noop">
+ <button class="btn wide" style="margin-top:14px" data-a="bsave">Save benchmark</button></div>`}
+function readBenchInputs(){const b=V.bd;b.items.forEach((it,i)=>{if(!it)return;const w=$('#bw'+i),p=$('#bp'+i),e=$('#be'+i);if(w)it.words=w.value===''?null:+w.value;if(p)it.pauses=p.value===''?null:+p.value;if(e)it.eng=e.value===''?null:+e.value});const c=$('#bc');if(c&&$('#bcv').textContent!=='–%')b.comp=+c.value}
+async function benchRec(i){readBenchInputs();
+ if(BN.rec===i){clearInterval(TICK);TICK=null;BN.rec=-1;const r=await recStop();if(r&&r.blob.size){const key=`bench-${monthKey()}-${i}`;try{await clipPut(key,r.blob,r.dur);V.bd.items[i]=Object.assign(V.bd.items[i]||{},{key,dur:Math.round(r.dur)})}catch(e){toast('Could not save the recording')}}render();return}
+ try{await recStart();BN.rec=i;render();TICK=setInterval(()=>{if(!REC)return;const ms=Date.now()-REC.t0;const e=$('#btime'+i);if(e)e.textContent=mmss(ms);if(ms>=180000)benchRec(i)},250)}catch(e){toast('Microphone blocked. Allow it in iPhone Settings → Safari → Microphone.')}}
+
+// ---------- Settings ----------
+function vSettings(){const kv=koVoices();
+ return `${back('progress-home')}<div class="card"><h2>Settings</h2>
+ <label class="f">New cards per day</label><input type="number" id="snew" value="${S.settings.newPerDay}" inputmode="numeric">
+ <label class="f">Vietnamese voice</label><select id="svoice"><option value="">Best available${(()=>{const b=koVoices().slice().sort((a,c)=>vQual(c)-vQual(a))[0];return b?' — '+esc(vLabel(b)):''})()}</option>${kv.map(v=>`<option value="${esc(vId(v))}" ${vId(v)===S.settings.voice||v.name===S.settings.voice?'selected':''}>${esc(vLabel(v))}</option>`).join('')}</select>
+ <div class="tiny mute" style="margin-top:4px">${kv.length?'':'No Vietnamese voice found. '}iPhone only lets websites use its standard voices, so Enhanced and Premium won’t appear here even if you download them.</div>
+ <label class="f">Vietnamese speech speed: <b id="srv">${S.settings.rate}</b></label><input type="range" id="srate" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" style="width:100%" data-a="noop">
+ <div class="row" style="margin-top:8px"><button class="btn alt sm" data-a="say" data-v="Xin chào, tôi đang học tiếng Việt.">🔊 Test voice</button></div>
+ <label class="f">Phase</label><select id="sphase">${PHASES.map(p=>`<option value="${p.n}" ${p.n===S.phase?'selected':''}>Phase ${p.n} · ${esc(p.name)}</option>`).join('')}</select>
+ <button class="btn wide" style="margin-top:14px" data-a="ssave">Save settings</button></div>
+ <div class="card"><h2>Sync between phones</h2><div class="small" id="syst" style="margin-bottom:8px">${esc(syncStatus())}</div>
+ ${syncOn()?`<label class="f">Sync code (use the same one on your other phone)</label><div class="row"><input type="text" value="${esc(SY().code)}" readonly style="font-family:ui-monospace,monospace"><button class="btn alt sm" data-a="sycopy">Copy</button></div>
+  <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-a="synow">Sync now</button><button class="btn ghost sm" data-a="syoff">Turn off on this phone</button></div>`
+ :`<p class="small mute" style="margin-top:0">Keep your progress the same on two phones. On the first phone, tap <b>Make a code</b>. On the second phone, paste that code and tap <b>Join</b>.</p>
+  <button class="btn wide" data-a="symake">Make a code</button>
+  <label class="f">Or paste the code from your other phone</label><div class="row"><input type="text" id="sycode" placeholder="xxxxx-xxxxx-xxxxx-xxxxx-xxxxx" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-family:ui-monospace,monospace"><button class="btn sm" data-a="syjoin">Join</button></div>`}
+ <p class="tiny mute" style="margin-bottom:0">Flashcards, Tones progress, streak and logs sync. Voice recordings stay on the phone that made them. Treat the code like a password.</p></div>
+ <div class="card"><h2>Backup</h2><p class="small mute" style="margin-top:0">${syncOn()?'Sync also keeps a copy online.':'Your progress is stored only on this phone.'} Download a backup weekly (saves to Files). Recordings aren’t included.</p>
+ <div class="row wrap"><button class="btn alt sm" data-a="export">Download backup</button><label class="btn ghost sm" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="sfile" accept=".json,application/json" style="display:none"></label></div></div>
+ <div class="card"><button class="btn red sm" data-a="reset">Erase everything</button></div>`}
+
+// ---------- Tones trainer ----------
+const HS=()=>S.hangul||(S.hangul={passed:{},seen:{},best:{},done:false});
+const hUnlocked=i=>i===0||!!HS().passed[HLESSONS[i-1].id];
+const hCurrent=()=>{const i=HLESSONS.findIndex(L=>!HS().passed[L.id]);return i<0?HLESSONS.length-1:i};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const vowelOf=w=>{const m=w.normalize('NFD').replace(/[̣̀́̃̉]/g,'').normalize('NFC').match(/[ăâêôơư]/)||w.normalize('NFD').match(/[aeiouy]/);return m?m[0]:''};
+function pickOpts(all,ans,key,n=4){const others=shuffle(all.filter(x=>key(x)!==key(ans)));return shuffle([ans,...others.slice(0,n-1)])}
+function hGenQ(L){const type=Math.random()<.55?'read':'listen';
+ if(L.mode==='tone'){const base=rnd(L.bases);const t=Math.floor(Math.random()*6);const w=withTone(base,t);
+  if(type==='listen'){const vars=[0,1,2,3,4,5].map(i=>withTone(base,i));const opts=pickOpts(vars,w,x=>x).map(x=>({ch:x,rom:x}));return {type,ch:w,rom:w,opts,ans:w}}
+  const opts=pickOpts([0,1,2,3,4,5],t,x=>x).map(i=>({ch:'tone'+i,rom:TONE_NAMES[i]}));return {type,ch:w,rom:TONE_NAMES[t],opts,ans:'tone'+t,say:w}}
+ if(L.mode==='group'){const g=rnd(L.groups);const w=rnd(g);
+  if(type==='listen')return {type,ch:w,rom:w,opts:shuffle(g).map(x=>({ch:x,rom:x})),ans:w};
+  const v=vowelOf(w);const ent=L.letters.find(x=>x[0]===v)||L.letters[0];const opts=pickOpts(L.letters,ent,x=>x[0]).map(x=>({ch:'v'+x[0],rom:x[0]+'  ·  '+x[4]}));
+  return {type,ch:w,rom:ent[0]+' · '+ent[4],opts,ans:'v'+ent[0],say:w,note:'Look at the vowel'}}
+ if(L.mode==='cons'){
+  if(type==='listen'){const g=rnd(L.listenGroups);const w=rnd(g);return {type,ch:w,rom:w,opts:shuffle(g).map(x=>({ch:x,rom:x})),ans:w}}
+  const [w,key]=rnd(L.words);const ent=L.letters.find(x=>x[0]===key);const opts=pickOpts(L.letters,ent,x=>x[0]).map(x=>({ch:'c'+x[0],rom:x[0]+'  =  '+x[4]}));
+  return {type,ch:w,rom:ent[0]+' = '+ent[4],opts,ans:'c'+ent[0],say:w,note:L.id==='t5'?'Look at the ending':'Look at the first letters'}}
+ // words
+ const w=rnd(HWORDS);if(type==='listen'){const opts=pickOpts(HWORDS,w,x=>x[0]).map(x=>({ch:x[0],rom:x[0]}));return {type,ch:w[0],rom:w[0],mean:w[1],opts,ans:w[0]}}
+ const opts=pickOpts(HWORDS,w,x=>x[1]).map(x=>({ch:'m'+x[1],rom:x[1]}));return {type,ch:w[0],rom:w[1],opts,ans:'m'+w[1],say:w[0]}}
+let HQ=null;
+function hStartQuiz(lid){const mix=lid==='mix';const pool=mix?HLESSONS.filter(L=>HS().passed[L.id]):[HLESSONS.find(L=>L.id===lid)];
+ const n=(!mix&&pool[0].mode==='words')?HW_N:HQ_N;const qs=[];for(let i=0;i<n;i++)qs.push(hGenQ(rnd(pool)));
+ HQ={lid,qs,i:0,right:0,picked:null};HS().seen[lid]=true;save();go('hquiz');hAutoPlay()}
+function hAutoPlay(){if(!HQ)return;const q=HQ.qs[HQ.i];if(q&&q.type==='listen'&&HQ.picked==null)say(q.ch)}
+
+function vHangul(){const hs=HS();const done=HLESSONS.filter(L=>hs.passed[L.id]).length;const cur=hCurrent();const d=D();
+ return `<header><div><h1>Tones</h1><div class="sub">Step 2 for now · hear and say the 6 tones</div></div></header>
+ <div class="card"><div class="row between"><h2 style="margin:0">${done}/${HLESSONS.length} lessons</h2><span class="small ${(d.hq||0)>=HQ_N?'good':'mute'}">${Math.min(d.hq||0,HQ_N)}/${HQ_N} today</span></div>${bar(done,HLESSONS.length,done===HLESSONS.length)}
+ <p class="small mute" style="margin-bottom:0">About 10–15 minutes a day. Learn a lesson, then pass its quiz (${HQ_PASS} of ${HQ_N}) to open the next one. Say every answer out loud before you tap. When all ${HLESSONS.length} are done, flashcards open up.</p></div>
+ <div class="card">${HLESSONS.map((L,i)=>{const un=hUnlocked(i),ps=hs.passed[L.id],best=hs.best[L.id];
+  return `<div class="block" ${i===cur&&!hs.done?'style="background:var(--soft);margin:0 -16px;padding:12px 16px"':''}><div class="num ${ps?'done':''}">${ps?'✓':i+1}</div><div class="grow"><div style="font-weight:650;${un?'':'opacity:.5'}">${esc(L.title)}</div><div class="tiny mute">${ps?'Passed':un?(best!=null?`Best ${best}/${L.mode==='words'?HW_N:HQ_N}`:i===cur?'next up':'ready'):'Locked'}</div></div>
+  ${un?`<div class="row" style="gap:6px"><button class="btn ${hs.seen[L.id]?'ghost':''} sm" data-a="hlearn" data-v="${L.id}">Learn</button>${hs.seen[L.id]||ps?`<button class="btn sm ${ps?'ghost':''}" data-a="hquiz" data-v="${L.id}">Quiz</button>`:''}</div>`:''}</div>`}).join('')}</div>
+ ${done?`<div class="card"><div class="row between"><div><h2 style="margin:0">Practice mix</h2><div class="small mute">A quiz from everything you’ve passed. Counts toward today.</div></div><button class="btn alt sm" data-a="hquiz" data-v="mix">Practice</button></div></div>`:''}
+ ${hs.done?`<button class="btn wide" data-a="hcards">Go to flashcards</button>`:`<div style="text-align:center"><button class="back small" data-a="hskip">I already know the tones</button></div>`}`}
+
+function vHLesson(){const L=HLESSONS.find(x=>x.id===V.lid);if(!L)return back();
+ const items=L.mode==='words'?HWORDS.slice(0,8).map(w=>[w[0],w[1],'',w[0]]):L.letters;
+ const big=x=>x.length<=3?44:x.length<=8?28:20;
+ return `${back()}<div class="card"><div class="tiny mute">LESSON ${HLESSONS.indexOf(L)+1} OF ${HLESSONS.length}</div><h2>${esc(L.title)}</h2><p class="small" style="margin-bottom:0">${esc(L.intro)}</p></div>
+ <div class="card"><p class="small mute" style="margin-top:0">Tap 🔊 on each one and say it out loud along with the voice, 3 times.</p>
+ ${items.map(x=>`<div class="block"><div style="font-size:${big(x[0])}px;font-weight:700;min-width:92px;text-align:center" class="kot">${esc(x[0])}</div><div class="grow"><div style="font-weight:700">${esc(x[1])}</div>${x[2]?`<div class="small mute">${esc(x[2])}</div>`:''}${x[3]&&x[3]!==x[0]?`<div class="tiny mute">Example: ${esc(x[3])}</div>`:''}</div><button class="btn alt sm" data-a="say" data-v="${esc(x[3].replace(/,\s*/g,' … '))}">🔊</button></div>`).join('')}</div>
+ <button class="btn wide" data-a="hquiz" data-v="${L.id}">I’ve practiced these — start the quiz</button>`}
+
+function vHQuiz(){if(!HQ)return back();const L=HQ.lid==='mix'?{title:'Practice mix',mode:'mix'}:HLESSONS.find(x=>x.id===HQ.lid);const n=HQ.qs.length;
+ if(HQ.i>=n){const need=L.mode==='words'?HW_PASS:HQ_PASS;const pass=HQ.lid==='mix'||HQ.right>=need;const last=HQ.lid===HLESSONS[HLESSONS.length-1].id&&pass;const idx=HLESSONS.findIndex(x=>x.id===HQ.lid);
+  return `<div class="card" style="text-align:center"><div class="tiny mute">${esc(L.title)}</div><div class="timer">${HQ.right}/${n}</div>
+  ${last?`<h2>You can read Vietnamese 🎉</h2><p class="small">The Tones lessons are done. Flashcards are open now, starting with 5 new cards a day.</p><button class="btn wide" data-a="hcards">Go to flashcards</button>`
+  :HQ.lid==='mix'?`<p class="small mute">Practice done.</p><button class="btn wide" data-a="tab" data-v="recall">Back to Tones</button>`
+  :pass?`<h2>Passed ✓</h2><p class="small mute">Next: ${esc((HLESSONS[idx+1]||{}).title||'')}</p><div class="row"><button class="btn ghost" style="flex:1" data-a="tab" data-v="recall">Lessons</button><button class="btn" style="flex:1.4" data-a="hlearn" data-v="${HLESSONS[idx+1].id}">Next lesson</button></div>`
+  :`<h2>Almost</h2><p class="small mute">You need ${need}. Tones take everyone a few tries. Listen to the lesson once more and try again.</p><div class="row"><button class="btn ghost" style="flex:1" data-a="hlearn" data-v="${HQ.lid}">Review</button><button class="btn" style="flex:1.4" data-a="hquiz" data-v="${HQ.lid}">Try again</button></div>`}</div>`}
+ const q=HQ.qs[HQ.i];const pk=HQ.picked;const showCh=q.type==='read'||pk!=null;const word=q.say||q.ch;
+ return `<div class="row between">${back()}<span class="small mute">${HQ.i+1}/${n} · ${HQ.right} right</span></div>
+ <div class="card"><div class="flash"><div class="tiny mute">${q.type==='read'?(q.note?esc(q.note)+', say it out loud, then pick':'Say it out loud, then pick'):'Listen, then pick what you heard'}</div>
+ ${showCh?`<div style="font-size:${word.length>6?40:64}px;font-weight:700;margin:14px 0;color:var(--ink)">${esc(word)}</div>`:`<div style="margin:22px 0"><button class="btn alt" data-a="say" data-v="${esc(q.ch)}">🔊 Play again</button></div>`}
+ ${pk!=null?`<div class="small"><b class="${pk===q.ans?'good':'bad'}">${pk===q.ans?'Right':'It’s “'+esc(q.rom)+'”'}</b>${q.mean?` · ${esc(q.mean)}`:''}</div>`:''}</div>
+ <div style="display:grid;grid-template-columns:${q.opts.length===3?'1fr 1fr 1fr':'1fr 1fr'};gap:8px;margin-top:12px">${q.opts.map(o=>{const lab=q.type==='read'?o.rom:o.ch;const st=pk==null?'':o.ch===q.ans?'background:var(--ok);color:#fff;border-color:var(--ok)':o.ch===pk?'background:var(--acc2);color:#fff;border-color:var(--acc2)':'opacity:.5';
+  return `<button class="chip" style="padding:14px 8px;font-size:${q.type==='read'?15:24}px;font-weight:650;border-radius:12px;${st}" data-a="hpick" data-v="${esc(o.ch)}" ${pk!=null?'disabled':''}>${esc(lab)}</button>`}).join('')}</div>
+ ${pk!=null?`<div class="row" style="margin-top:12px"><button class="btn alt" data-a="say" data-v="${esc(word)}">🔊</button><button class="btn" style="flex:1" data-a="hnext">Next</button></div>`:''}</div>`}
+
+function hPickAns(v){if(!HQ||HQ.picked!=null)return;const q=HQ.qs[HQ.i];HQ.picked=v;if(v===q.ans)HQ.right++;D().hq=(D().hq||0)+1;save();render();say(q.say||q.ch)}
+function hNext(){HQ.i++;HQ.picked=null;if(HQ.i>=HQ.qs.length)hFinish();render();hAutoPlay()}
+function hFinish(){const hs=HS();const L=HLESSONS.find(x=>x.id===HQ.lid);if(!L){save();return}
+ hs.best[L.id]=Math.max(hs.best[L.id]||0,HQ.right);const need=L.mode==='words'?HW_PASS:HQ_PASS;if(HQ.right>=need){hs.passed[L.id]=true;if(L.id===HLESSONS[HLESSONS.length-1].id)hDone()}save()}
+function hDone(){const hs=HS();if(hs.done)return;hs.done=true;HLESSONS.forEach(L=>hs.passed[L.id]=true);S.firstWeek[1]=true;if(!S.settings.newPerDay||S.settings.newPerDay>5)S.settings.newPerDay=5;save()}
+
+function vDrillLocked(){return `<div class="card"><div class="tiny mute">STEP 3</div><h2>Focus drill</h2><p class="small">Drills use written Vietnamese, so they open after the Tones lessons. For now, skip this step.</p><button class="btn wide" data-a="tab" data-v="recall">Go to Tones</button></div>`}
+// ================= two-phone sync (Firebase Realtime Database) =================
+const DEF_DB='https://kids-languages-default-rtdb.firebaseio.com';
+const SY=()=>{let x={};try{x=JSON.parse(localStorage.getItem(KEY+'-sync'))||{}}catch(e){}return x};
+const setSY=o=>{localStorage.setItem(KEY+'-sync',JSON.stringify(Object.assign(SY(),o)))};
+function tomb(kind,id){S.del=S.del||{cards:[],gap:[]};(S.del[kind]=S.del[kind]||[]).includes(id)||S.del[kind].push(id)}
+const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let o=[];for(let g=0;g<5;g++){let p='';for(let i=0;i<5;i++)p+=a[Math.floor(Math.random()*a.length)];o.push(p)}return o.join('-')};
+function byId(a,b,pick){const m=new Map();for(const x of a||[])m.set(x.id,x);for(const x of b||[]){const y=m.get(x.id);m.set(x.id,y?pick(y,x):x)}return [...m.values()]}
+const newer=(a,b,f='t')=>((b&&b[f])||0)>((a&&a[f])||0)?b:a;
+function mergeState(A,B){if(!B||!B.v)return A;if(!A||!A.v)return B;
+ const N=(A.updated||0)>=(B.updated||0)?A:B, O=N===A?B:A;
+ const M=JSON.parse(JSON.stringify(N));
+ const del={cards:[...new Set([...(A.del?.cards||[]),...(B.del?.cards||[])])],gap:[...new Set([...(A.del?.gap||[]),...(B.del?.gap||[])])]};M.del=del;
+ // flashcards: keep the version changed most recently; ties go to the one reviewed more
+ M.cards=byId(A.cards,B.cards,(x,y)=>((y.u||0)>(x.u||0)||((y.u||0)===(x.u||0)&&(y.reps||0)>(x.reps||0)))?y:x).filter(c=>!del.cards.includes(c.id)).sort((a,b)=>a.added-b.added);
+ // review history: everything from both phones
+ const seen=new Set();M.revlog=[...(A.revlog||[]),...(B.revlog||[])].filter(r=>{const k=r.t+'|'+r.id;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.t-b.t);
+ // daily counts: the larger of the two phones, and flashcards recounted from the merged history
+ const days={};for(const ds of new Set([...Object.keys(A.days||{}),...Object.keys(B.days||{})])){const a=(A.days||{})[ds]||{},b=(B.days||{})[ds]||{};const d={};
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k],y=b[k];d[k]=typeof x==='boolean'||typeof y==='boolean'?!!(x||y):Math.max(x||0,y||0)}days[ds]=d}
+ const perDay={};for(const r of M.revlog){const ds=dstr(new Date(r.t));const p=perDay[ds]||(perDay[ds]={n:0,ms:0});p.n++;p.ms+=r.ms||0}
+ for(const ds in perDay){const d=days[ds]||(days[ds]={});d.rev=Math.max(d.rev||0,perDay[ds].n);d.recallMs=Math.max(d.recallMs||0,perDay[ds].ms)}
+ M.days=days;
+ M.gap=byId(A.gap,B.gap,(x,y)=>x).filter(g=>!del.gap.includes(g.id)).sort((a,b)=>a.t-b.t);
+ M.corr=byId(A.corr,B.corr,(x,y)=>x).sort((a,b)=>a.t-b.t);
+ M.sessions=byId(A.sessions,B.sessions,(x,y)=>x).sort((a,b)=>a.t-b.t);
+ const wk={};for(const w of [...(O.weeks||[]),...(N.weeks||[])])wk[w.date]=w;M.weeks=Object.values(wk).sort((a,b)=>a.date<b.date?-1:1);
+ const bm={};for(const b of [...(A.bench||[]),...(B.bench||[])])bm[b.month]=newer(bm[b.month],b);M.bench=Object.values(bm);
+ const ha=A.hangul||{},hb=B.hangul||{},H={passed:{},seen:{},best:{},done:!!(ha.done||hb.done)};
+ for(const k of ['passed','seen'])H[k]=Object.assign({},ha[k]||{},hb[k]||{});
+ for(const id of new Set([...Object.keys(ha.best||{}),...Object.keys(hb.best||{})]))H.best[id]=Math.max((ha.best||{})[id]||0,(hb.best||{})[id]||0);M.hangul=H;
+ M.firstWeek=Object.assign({},O.firstWeek||{},N.firstWeek||{});for(const k in (O.firstWeek||{}))if(O.firstWeek[k])M.firstWeek[k]=true;
+ M.phase=Math.max(A.phase||0,B.phase||0);M.created=[A.created,B.created].filter(Boolean).sort()[0]||today();
+ M.newPauseUntil=[A.newPauseUntil||'',B.newPauseUntil||''].sort().pop();M.lastBackup=[A.lastBackup||'',B.lastBackup||''].sort().pop();
+ M.updated=Math.max(A.updated||0,B.updated||0);return M}
+let SYNC={busy:false,timer:null,last:0,msg:''};
+const syncOn=()=>{const y=SY();return !!(y.code&&y.code.length>=20)};
+const syncUrl=()=>{const y=SY();return (y.db||DEF_DB).replace(/\/+$/,'')+'/malhagi/'+encodeURIComponent(y.code)+'/state.json'};
+function syncSoon(){if(!syncOn())return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(()=>syncNow(),4000)}
+const quietView=()=>['review','hquiz','hlesson','sentence','bench','cardedit','import','weekly','settings'].includes(V.view)||(V.tab==='car'&&CAR.on)||(V.tab==='drill'&&!V.view)||(V.tab==='live'&&!V.view&&LV.step!=='setup');
+async function syncNow(manual){if(!syncOn()||SYNC.busy)return;SYNC.busy=true;
+ try{const r=await fetch(syncUrl(),{cache:'no-store'});if(!r.ok)throw new Error(r.status===401||r.status===403?'rules':'http '+r.status);
+  const j=await r.json();let remote=null;if(j&&j.d){try{remote=JSON.parse(j.d)}catch(e){}}
+  const before=JSON.stringify(S);const merged=remote?mergeState(S,remote):S;const changedLocal=JSON.stringify(merged)!==before;
+  if(changedLocal){S=Object.assign(fresh(),merged);S.settings=Object.assign(fresh().settings,merged.settings||{});save(true)}
+  const out=JSON.stringify(S);if(!remote||JSON.stringify(remote)!==out){const w=await fetch(syncUrl(),{method:'PUT',body:JSON.stringify({t:Date.now(),d:out})});if(!w.ok)throw new Error(w.status===401||w.status===403?'rules':'http '+w.status)}
+  SYNC.last=Date.now();SYNC.msg='';setSY({last:SYNC.last});
+  if(changedLocal&&!quietView())render();else if(V.view==='settings'){const e=$('#syst');if(e)e.textContent=syncStatus()}
+  if(manual)toast('Synced ✓')}
+ catch(e){SYNC.msg=e.message==='rules'?'The database said no. Paste the new Firebase rules and publish them, then check the code matches your other phone.':navigator.onLine===false?'Offline. It will sync when you’re back online.':'Couldn’t reach the database. It will try again.';if(manual)toast(SYNC.msg);const el=$('#syst');if(el)el.textContent=syncStatus()}
+ finally{SYNC.busy=false}}
+function syncStatus(){if(!syncOn())return 'Off';if(SYNC.msg)return '⚠️ '+SYNC.msg;const t=SYNC.last||SY().last;return t?'✅ Synced at '+new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Not synced yet'}
+setInterval(()=>{if(document.visibilityState==='visible'&&syncOn())syncNow()},30000);
+window.addEventListener('online',()=>syncNow());
+
+// ================= view registry =================
+const VIEWS={hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
+ 'progress-home':()=>{V.view='progress';return vProgress()},
+ 'log-gap':()=>{V.view='log';V.sub='gap';return vLog()},'log-corr':()=>{V.view='log';V.sub='corr';return vLog()},'log-weekly':()=>{V.view='log';V.sub='weekly';return vLog()}};
+
+// ================= actions =================
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(a==='noop')return;if(el.tagName==='A')e.preventDefault();act(a,v,el)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='focussel'){S.focus=t.value;DR=null;save();render()}
+ if(t.id==='sfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.v||!j.cards)throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(fresh(),j);save();toast('Restored ✓');tab('today')},'Restore')}catch(err){toast('That file isn’t a Nói backup')}};r.readAsText(t.files[0])}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}});
+
+function act(a,v,el){const d=D();
+ switch(a){
+ case 'tab':tab(v);break;
+ case 'symake':setSY({code:newCode(),db:DEF_DB,last:0});SYNC.msg='';render();syncNow(true);break;
+ case 'syjoin':{const c=(($('#sycode')||{}).value||'').trim().toLowerCase();if(c.length<25){toast('That code looks too short');break}setSY({code:c,db:DEF_DB,last:0});SYNC.msg='';render();syncNow(true);break}
+ case 'sycopy':copyText(SY().code);break;
+ case 'synow':syncNow(true);break;
+ case 'syoff':confirmBox('Stop syncing on this phone? Your progress stays here; it just won’t update from the other phone.',()=>{localStorage.removeItem(KEY+'-sync');SYNC.msg='';render()},'Turn off');break;
+ case 'hlearn':HS().seen[v]=true;save();go('hlesson',{lid:v});break;
+ case 'hquiz':unlockAudio();hStartQuiz(v);break;
+ case 'hpick':hPickAns(v);break;
+ case 'hnext':hNext();break;
+ case 'hcards':hDone();tab('recall');break;
+ case 'hskip':confirmBox('Skip the Tones lessons and open flashcards? Only do this if you can already hear and say all 6 tones.',()=>{hDone();tab('recall')},'Skip');break;
+ case 'home':{const map={review:'recall',deck:'recall',cardedit:'recall',hlesson:'recall',hquiz:'recall'};stopTimers();V={tab:map[V.view]||'today',view:null};render();window.scrollTo(0,0);break}
+ case 'go':{const extra={};if(el.dataset.id)extra.id=el.dataset.id;if(el.dataset.f)extra.f=el.dataset.f;if(el.dataset.m)extra.m=el.dataset.m;if(el.dataset.ret)extra.ret=el.dataset.ret;
+  if(v==='live'&&el.dataset.ret!=='keep'&&LV.step!=='capture')LV.step='setup';if(v==='review'||v==='recall')RV={id:null};if(v==='weekly')extra.wk=null;if(v==='bench'){extra.bd=null;BN.rec=-1}
+  if(v==='import'&&V.tab==='live'&&!V.view)extra.ret='live';
+  if(['car','drill','live','recall'].includes(v)){tab(v);break}if(v==='recall-home'){tab('recall');break}if(v==='speak-home'){tab('today');break}
+  go(v,extra);break}
+ case 'say':say(v,el);break;
+ case 'playday':playKey('day-'+today(),el);break;
+ case 'srec':sentenceToggle();break;
+ case 'sentmanual':d.sentence=true;save();toast('Marked ✓');tab('today');break;
+ case 'flip':RV.shown=true;render();{const c=S.cards.find(x=>x.id===RV.id);if(c)say(c.ko)}break;
+ case 'srcheck':{const c=S.cards.find(x=>x.id===RV.id);if(!c)break;el.textContent='🎤 Listening…';el.disabled=true;srCheck(c.ko,(r,err)=>{RV.check=r||{err};if(r){RV.shown=true;render();say(c.ko)}else render()});break}
+ case 'grade':grade(+v);break;
+ case 'dsearch':V.q=($('#dq')||{}).value||'';render();break;
+ case 'csave':{const en=$('#ce').value.trim(),ko=$('#ck').value.trim();if(!en||!ko){toast('Fill in English and Vietnamese');break}
+  if(V.id){const c=S.cards.find(x=>x.id===V.id);const wasLeech=c.leech;Object.assign(c,{en,ko,note:$('#cn').value.trim(),tag:$('#ct').value.trim(),u:Date.now()});if(wasLeech){Object.assign(c,{leech:false,lapses:0,st:'new',step:0,ivl:0,ease:2.5,due:0})}}
+  else addCard(en,ko,$('#cn').value,$('#ct').value,'manual');save();toast('Saved ✓');go(V.id?'deck':'cardedit',V.id?{f:V.f}:{});break}
+ case 'csusp':{const c=S.cards.find(x=>x.id===V.id);c.susp=!c.susp;c.u=Date.now();save();render();break}
+ case 'cdel':confirmBox('Delete this card?',()=>{tomb('cards',V.id);S.cards=S.cards.filter(x=>x.id!==V.id);save();go('deck')},'Delete');break;
+ case 'doimport':doImport(el.dataset.m);break;
+ case 'gapadd':{const i=$('#'+v);const t=(i&&i.value||'').trim();if(!t)break;S.gap.push({id:uid(),t:Date.now(),en:t});save();i.value='';toast('Added to gap log');render();break}
+ case 'gapdel':tomb('gap',v);S.gap=S.gap.filter(g=>g.id!==v);save();render();break;
+ case 'gapopen':V.gopen=V.gopen===v?null:v;render();setTimeout(()=>{const k=$('#gk');k&&k.focus()},50);break;
+ case 'gapcard':{const g=S.gap.find(x=>x.id===v);const ko=($('#gk')||{}).value||'';if(!ko.trim()){toast('Add the Vietnamese first');break}addCard(g.en,ko,'from your gap log','gap','gap');tomb('gap',v);S.gap=S.gap.filter(x=>x.id!==v);V.gopen=null;save();toast('Card added ✓');render();break}
+ case 'gapcopy':copyText(`Translate each line into natural, everyday Northern (Hanoi) Vietnamese that a native speaker would actually say. Reply only with lines in this format:\nEnglish | Vietnamese\n\n${S.gap.map(g=>g.en).join('\n')}`);break;
+ case 'carditdone':d.cardItDone=true;save();render();break;
+ case 'logsub':V.sub=v;render();break;
+ case 'podcast':d.podcast=!d.podcast;save();render();break;
+ case 'dshow':DR.shown=true;render();{const p=PATTERNS.find(x=>x.id===S.focus)||PATTERNS[0];const it=drillItems(p)[DR.order[DR.i%DR.order.length]];if(it)say(it[1])}break;
+ case 'dgood':drillNext(true);break;
+ case 'dmiss':drillNext(false);break;
+ case 'dcard':{const p=PATTERNS.find(x=>x.id===S.focus);const it=drillItems(p)[DR.order[DR.i%DR.order.length]];addCard(it[0],it[1],p.name,'pattern','manual');save();toast('Added to deck');break}
+ case 'ltypesel':LV.type=v;render();break;
+ case 'ltopicset':LV.topic=v;render();break;
+ case 'lcopy':LV.topic=($('#ltopic')||{}).value||LV.topic;copyText(claudePrompt());break;
+ case 'lstart':LV.topic=($('#ltopic')||{}).value||LV.topic;S.prep=($('#lprep')||{}).value||'';save();LV.step='run';LV.t0=Date.now();wake();render();TICK=setInterval(()=>{const e=$('#ltime');if(e)e.textContent=mmss(Date.now()-LV.t0)},500);break;
+ case 'lstop':clearInterval(TICK);TICK=null;releaseWake();logSession((Date.now()-LV.t0)/MIN);break;
+ case 'lpastlog':{const n=+(($('#lpast')||{}).value||0);if(!n){toast('Enter minutes');break}LV.topic=($('#ltopic')||{}).value||LV.topic;logSession(n);break}
+ case 'ltype':document.querySelectorAll('#ltypes .chip').forEach(c=>c.classList.toggle('on',c===el));break;
+ case 'ladd':{const ko=$('#lk').value.trim(),en=$('#le').value.trim();if(!ko||!en){toast('Add the Vietnamese and the English');break}const on=document.querySelector('#ltypes .chip.on');addCorrection(en,ko,on?on.dataset.v:'Other',$('#ls').value.trim());LV.added++;save();toast('Captured ✓');render();break}
+ case 'ldone':LV.step='setup';tab('today');break;
+ case 'carmode':CAR.mode=v;render();break;
+ case 'carstart':unlockAudio();carStart();break;
+ case 'carstop':carStop();render();break;
+ case 'carskip':try{speechSynthesis.cancel()}catch(e){}break;
+ case 'wtopic':{const a1=$('#wt1'),a2=$('#wt2');if(!a1.value)a1.value=v;else a2.value=v;break}
+ case 'wsave':{const s=sumDays(7);const w={date:today(),daysMet:s.met,humanMin:s.human,newCards:S.cards.filter(c=>c.src!=='starter'&&c.added>Date.now()-7*DAY).length,retention:retention(7),top:topErrors(),focus:$('#wfocus').value,topics:[$('#wt1').value.trim(),$('#wt2').value.trim()],tutor:$('#wtutor').checked,notes:$('#wnotes').value.trim()};
+  S.weeks=S.weeks.filter(x=>x.date!==w.date);S.weeks.push(w);S.focus=w.focus;S.topics=w.topics;DR=null;save();toast('Week saved ✓');V={tab:'today',view:'log',sub:'weekly'};render();
+  setTimeout(()=>confirmBox('Download a backup of this week’s progress now?',exportData,'Download'),400);break}
+ case 'fw':S.firstWeek[v]=el.checked;save();break;
+ case 'gatepass':confirmBox(`Only move on if your tutor confirmed you passed: “${PHASES[S.phase].gate}”.`,()=>{S.phase=Math.min(4,S.phase+1);save();toast('Phase '+S.phase+' 🎉');render()},'I passed');break;
+ case 'brec':benchRec(+v);break;
+ case 'bplay':{readBenchInputs();const it=V.bd.items[+v];playKey(it.key,el);break}
+ case 'bprev':playKey(`bench-${el.dataset.m}-${v}`,el);break;
+ case 'bsave':{readBenchInputs();const b=V.bd;if(!b.items.some(x=>x&&x.dur)){toast('Record at least one prompt');break}b.month=monthKey();b.t=Date.now();S.bench=S.bench.filter(x=>x.month!==b.month);S.bench.push(JSON.parse(JSON.stringify(b)));save();toast('Benchmark saved ✓');go('progress-home');break}
+ case 'ssave':{S.settings.newPerDay=Math.max(0,Math.min(50,+$('#snew').value||15));S.settings.voice=$('#svoice').value;S.settings.rate=+$('#srate').value;S.phase=+$('#sphase').value;save();toast('Saved ✓');break}
+ case 'export':exportData();break;
+ case 'reset':confirmBox('Erase all cards, logs and progress on this phone? This can’t be undone. Sync is turned off on this phone too.',()=>{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-sync');S=fresh();save();tab('today')},'Erase');break;
+ }}
+function exportData(){const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`noi-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();S.lastBackup=today();save();toast('Backup downloaded')}
+
+// ================= start =================
+load();
+checkPause();save();render();
+syncNow();
+let lastDay=today();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(today()!==lastDay){lastDay=today();checkPause()}if(!REC&&!CAR.on&&LV.step!=='run')render()}else{if(CAR.on){/* keep going */}}});
+
+</script>
+</body>
+</html>
