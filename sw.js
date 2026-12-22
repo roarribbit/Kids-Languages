@@ -3,6 +3,7 @@
 // With internet it always fetches the newest version first (so updates show up),
 // and falls back to the saved copy when offline or the signal is too slow.
 const CACHE = 'chao-annyeong-v2';
+// Only delete this app's own old caches, so other apps on roarribbit.github.io (like Kids-Games) keep theirs.
 const CORE = ['./', './index.html', './apple-touch-icon.PNG', './parents.html', './parents-icon.PNG'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const TIMEOUT_MS = 3500;
@@ -19,7 +20,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('chao-annyeong') && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
