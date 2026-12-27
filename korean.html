@@ -557,7 +557,8 @@ function vRecallHome(){const qc=queueCounts();const total=qc.l+qc.r+qc.n;const d
  ${(()=>{const L=practicePool('');if(!L.length)return `<div class="card"><h2 style="margin:0">Practice</h2><p class="small mute" style="margin-bottom:0">Review cards you’ve already learned, anytime. Once you’ve done a few flashcards, they’ll show up here.</p></div>`;
   const tags=[...new Set(L.map(c=>c.tag).filter(Boolean))].map(t=>[t,L.filter(c=>c.tag===t).length]).sort((a,b)=>b[1]-a[1]);
   return `<div class="card"><h2 style="margin:0">Practice</h2><div class="small mute" style="margin-top:2px">Review cards you’ve already learned, anytime. Doesn’t change your schedule or streak.</div>
-  <div class="chips" style="margin-top:10px"><span class="chip on" data-a="prstart" data-v="">All learned · ${L.length}</span>${tags.map(t=>`<span class="chip" data-a="prstart" data-v="${esc(t[0])}">${esc(t[0])} · ${t[1]}</span>`).join('')}${L.some(c=>c.lapses>0)?`<span class="chip" data-a="prstart" data-v="__hard">Ones I’ve missed · ${L.filter(c=>c.lapses>0).length}</span>`:''}</div></div>`})()}
+  <div class="chips" style="margin-top:10px"><span class="chip on" data-a="prstart" data-v="">All learned · ${L.length}</span>${tags.map(t=>`<span class="chip" data-a="prstart" data-v="${esc(t[0])}">${esc(t[0])} · ${t[1]}</span>`).join('')}${L.some(c=>c.lapses>0)?`<span class="chip" data-a="prstart" data-v="__hard">Ones I’ve missed · ${L.filter(c=>c.lapses>0).length}</span>`:''}</div>
+  <div class="row" style="margin-top:4px">${mySel().length?`<button class="btn sm" data-a="prstart" data-v="__mine">My list · ${mySel().length}</button>`:''}<button class="btn ${mySel().length?'ghost':'alt'} sm" data-a="go" data-v="prpick">${mySel().length?'Edit my list':'Choose phrases…'}</button></div></div>`})()}
  <div class="card small mute">Rules: answer in a full sentence out loud before flipping. Only thought it? Grade it Again. Cards you fail 8 times get pulled for a rewrite.</div>`}
 function vReview(){let c=S.cards.find(x=>x.id===RV.id);if(!c||!active(c)||!RV.id){c=nextCard();RV={id:c?c.id:null,shown:false,t0:Date.now(),check:null}}
  const qc=queueCounts();
@@ -578,9 +579,11 @@ function grade(g){const c=S.cards.find(x=>x.id===RV.id);if(!c)return;const now=D
 
 // ---------- practice (learned cards, on demand; never touches the schedule) ----------
 let PR=null;
-const practicePool=tag=>S.cards.filter(c=>!c.susp&&c.st!=='new'&&c.reps>0).filter(c=>!tag?true:tag==='__hard'?c.lapses>0:c.tag===tag);
+const learnedCards=()=>S.cards.filter(c=>!c.susp&&c.st!=='new'&&c.reps>0);
+const mySel=()=>{const ids=new Set(learnedCards().map(c=>c.id));return (S.prSel||[]).filter(id=>ids.has(id))};
+const practicePool=tag=>learnedCards().filter(c=>!tag?true:tag==='__hard'?c.lapses>0:tag==='__mine'?mySel().includes(c.id):c.tag===tag);
 function startPractice(tag,mode){const pool=practicePool(tag);PR={tag,mode:mode||(PR&&PR.mode)||'say',order:shuffle(pool.map(c=>c.id)),i:0,shown:false,got:0,seen:0,missed:[]};go('practice')}
-function vPractice(){if(!PR)return back();const label=PR.tag==='__hard'?'Ones I’ve missed':PR.tag||'All learned';
+function vPractice(){if(!PR)return back();const label=PR.tag==='__hard'?'Ones I’ve missed':PR.tag==='__mine'?'My list':PR.tag||'All learned';
  if(PR.i>=PR.order.length){return `${back()}<div class="card" style="text-align:center"><div class="tiny mute">PRACTICE · ${esc(label.toUpperCase())}</div><div class="timer">${PR.got}/${PR.seen}</div><p class="small mute">Practice doesn’t change your schedule, so nothing here affects tomorrow’s reviews.</p>
   ${PR.missed.length?`<button class="btn wide" data-a="prmissed">Practice the ${PR.missed.length} I missed</button>`:''}<div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" data-a="prstart" data-v="${esc(PR.tag)}">Go again</button><button class="btn alt" style="flex:1" data-a="home">Done</button></div></div>`}
  const c=S.cards.find(x=>x.id===PR.order[PR.i]);if(!c){PR.i++;return vPractice()}
@@ -593,6 +596,15 @@ function vPractice(){if(!PR)return back();const label=PR.tag==='__hard'?'Ones I�
  ${PR.shown?`<div class="row" style="margin-top:12px"><button class="btn red" style="flex:1" data-a="prnext" data-v="0">Missed</button><button class="btn ok" style="flex:1.3" data-a="prnext" data-v="1">Got it ✓</button></div><div class="row" style="margin-top:8px;justify-content:center"><button class="btn ghost sm" data-a="say" data-v="${esc(c.ko)}">🔊 Hear</button></div>`
  :`<button class="btn wide" style="margin-top:12px" data-a="prshow">${listen?'Show':'Said it — show'}</button>`}</div>
  <div class="tiny mute" style="text-align:center">Practice only. Your real reviews and streak aren’t affected.</div>`}
+function vPrPick(){const sel=new Set(mySel());const q=(V.pq||'').toLowerCase();const tf=V.pt||'';
+ const all=learnedCards();const tags=[...new Set(all.map(c=>c.tag).filter(Boolean))];
+ const shown=all.filter(c=>(!tf||c.tag===tf)&&(!q||c.en.toLowerCase().includes(q)||c.ko.includes(q))).sort((a,b)=>a.en.localeCompare(b.en));
+ return `${back()}<div class="card"><h2>Choose phrases</h2><p class="small mute" style="margin-top:0">Tick the ones you want to practice. Your picks are saved as <b>My list</b>.</p>
+ <div class="row"><input type="text" id="pq" placeholder="Search English or Korean" value="${esc(V.pq||'')}"><button class="btn sm" data-a="pqgo">Search</button></div>
+ <div class="chips"><span class="chip ${!tf?'on':''}" data-a="ptag" data-v="">All · ${all.length}</span>${tags.map(t=>`<span class="chip ${tf===t?'on':''}" data-a="ptag" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+ <div class="row"><button class="btn ghost sm" data-a="psel" data-v="1">Select all shown</button><button class="btn ghost sm" data-a="psel" data-v="0">Clear shown</button></div></div>
+ <div class="card list">${shown.map(c=>`<label class="check it" style="cursor:pointer"><input type="checkbox" data-pr="${c.id}" ${sel.has(c.id)?'checked':''}><span class="grow"><span style="display:block">${esc(c.en)}</span><span class="kot ko small">${esc(c.ko)}</span></span></label>`).join('')||'<div class="small mute">No learned cards match.</div>'}</div>
+ <div style="position:sticky;bottom:calc(env(safe-area-inset-bottom) + 78px);padding-top:4px"><button class="btn wide" data-a="prpickgo" id="prgo" ${sel.size?'':'disabled'}>Practice ${sel.size} selected</button></div>`}
 function prNext(ok){const id=PR.order[PR.i];PR.seen++;if(ok)PR.got++;else{PR.missed.push(id);PR.order.splice(Math.min(PR.order.length,PR.i+4),0,id)}PR.i++;PR.shown=false;render();
  if(PR.mode==='listen'&&PR.i<PR.order.length){const c=S.cards.find(x=>x.id===PR.order[PR.i]);if(c)say(c.ko)}}
 
@@ -949,22 +961,27 @@ setInterval(()=>{if(document.visibilityState==='visible'&&syncOn())syncNow()},30
 window.addEventListener('online',()=>syncNow());
 
 // ================= view registry =================
-const VIEWS={practice:vPractice,hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
+const VIEWS={prpick:vPrPick,practice:vPractice,hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
  'progress-home':()=>{V.view='progress';return vProgress()},
  'log-gap':()=>{V.view='log';V.sub='gap';return vLog()},'log-corr':()=>{V.view='log';V.sub='corr';return vLog()},'log-weekly':()=>{V.view='log';V.sub='weekly';return vLog()}};
 
 // ================= actions =================
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(a==='noop')return;if(el.tagName==='A')e.preventDefault();act(a,v,el)});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.pr){const set=new Set(mySel());t.checked?set.add(t.dataset.pr):set.delete(t.dataset.pr);S.prSel=[...set];save();const b=$('#prgo');if(b){b.textContent=`Practice ${set.size} selected`;b.disabled=!set.size}return}
  if(t.id==='focussel'){S.focus=t.value;DR=null;save();render()}
  if(t.id==='sfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.v||!j.cards)throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(fresh(),j);save();toast('Restored ✓');tab('today')},'Restore')}catch(err){toast('That file isn’t a 말하기 backup')}};r.readAsText(t.files[0])}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}if(e.key==='Enter'&&e.target.id==='pq'){act('pqgo')}});
 
 function act(a,v,el){const d=D();
  switch(a){
  case 'tab':tab(v);break;
  case 'prstart':startPractice(v);{if(PR.mode==='listen'){const c=S.cards.find(x=>x.id===PR.order[0]);if(c)say(c.ko)}}break;
+ case 'pqgo':V.pq=($('#pq')||{}).value||'';render();break;
+ case 'ptag':V.pt=v;render();break;
+ case 'psel':{const ids=[...document.querySelectorAll('[data-pr]')].map(x=>x.dataset.pr);const set=new Set(mySel());ids.forEach(id=>v==='1'?set.add(id):set.delete(id));S.prSel=[...set];save();render();break}
+ case 'prpickgo':if(mySel().length)startPractice('__mine');break;
  case 'prmode':PR.mode=v;PR.shown=false;render();if(v==='listen'){const c=S.cards.find(x=>x.id===PR.order[PR.i]);if(c)say(c.ko)}break;
  case 'prshow':PR.shown=true;render();if(PR.mode!=='listen'){const c=S.cards.find(x=>x.id===PR.order[PR.i]);if(c)say(c.ko)}break;
  case 'prnext':prNext(v==='1');break;
@@ -980,7 +997,7 @@ function act(a,v,el){const d=D();
  case 'hnext':hNext();break;
  case 'hcards':hDone();tab('recall');break;
  case 'hskip':confirmBox('Skip the Hangul lessons and unlock flashcards? Only do this if you can already read Korean words out loud.',()=>{hDone();tab('recall')},'Skip');break;
- case 'home':{const map={practice:'recall',review:'recall',deck:'recall',cardedit:'recall',hlesson:'recall',hquiz:'recall'};stopTimers();V={tab:map[V.view]||'today',view:null};render();window.scrollTo(0,0);break}
+ case 'home':{const map={prpick:'recall',practice:'recall',review:'recall',deck:'recall',cardedit:'recall',hlesson:'recall',hquiz:'recall'};stopTimers();V={tab:map[V.view]||'today',view:null};render();window.scrollTo(0,0);break}
  case 'go':{const extra={};if(el.dataset.id)extra.id=el.dataset.id;if(el.dataset.f)extra.f=el.dataset.f;if(el.dataset.m)extra.m=el.dataset.m;if(el.dataset.ret)extra.ret=el.dataset.ret;
   if(v==='live'&&el.dataset.ret!=='keep'&&LV.step!=='capture')LV.step='setup';if(v==='review'||v==='recall')RV={id:null};if(v==='weekly')extra.wk=null;if(v==='bench'){extra.bd=null;BN.rec=-1}
   if(v==='import'&&V.tab==='live'&&!V.view)extra.ret='live';
