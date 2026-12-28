@@ -771,6 +771,16 @@ function claudePrompt(){const lvl=['complete beginner','beginner','lower-interme
  return `Let's practice spoken Korean for 15 minutes. Topic: ${LV.topic||S.topics[0]||'my daily life'}. I'm a ${lvl} learner. Speak slowly, use polite 해요체 and short sentences, and keep asking me questions so I do most of the talking. Don't correct me during the conversation. When I say "끝", give me my mistakes, one per line, in exactly this format and nothing else:
 English meaning | natural Korean | error type
 Error type must be one of: Particle, Verb ending / tense, Word choice, Speech level, Word order, Connecting clauses, Other.`}
+const prepLines=()=>(S.prep||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function prepCandidates(){const learned=S.cards.filter(c=>!c.susp&&c.st!=='new');const topic=(LV.topic||'').toLowerCase();
+ const tg=topic.trim()?guessTag(topic)[0]:'';const words=topic.split(/[^a-z0-9가-힣]+/).filter(w=>w.length>2);const recent=Date.now()-10*DAY;
+ return learned.map(c=>{const hay=(c.en+' '+(c.note||'')+' '+(c.tag||'')).toLowerCase();let sc=0;if(tg&&tg!=='core'&&c.tag===tg)sc+=3;words.forEach(w=>{if(hay.includes(w))sc+=2});const isNew=c.added>recent||(c.reps<=3);if(isNew)sc+=0.5;return {c,sc,isNew}})
+  .sort((a,b)=>b.sc-a.sc||b.c.added-a.c.added)}
+function prepPickHtml(){const all=prepCandidates();if(!all.length)return '<div class="small mute" style="margin-top:8px">No learned phrases yet. Do some flashcards first, then come back.</div>';
+ const lines=new Set(prepLines());const shown=V.prepAll?all:all.slice(0,10);
+ return `<div class="list" style="margin-top:6px">${shown.map(x=>{const on=lines.has(x.c.ko);return `<div class="it row" data-a="preptog" data-v="${x.c.id}" style="gap:10px;cursor:pointer;-webkit-user-select:none;user-select:none"><div class="num ${on?'done':''}" style="width:24px;height:24px;font-size:12px;flex:none">${on?'✓':'+'}</div><div class="grow"><div class="kot ko">${esc(x.c.ko)}</div><div class="tiny mute">${x.isNew?'★ ':''}${esc(x.c.en)}</div></div></div>`}).join('')}</div>
+ ${all.length>10?`<button class="back small" data-a="prepall" style="margin-top:4px">${V.prepAll?'Show fewer':'Show all '+all.length+' learned phrases'}</button>`:''}`}
+function refreshPrep(){const p=$('#prepPick');if(p)p.innerHTML=prepPickHtml();const n=$('#prepn');if(n)n.textContent=prepLines().length+'/5 phrases';const t=$('#lprep');if(t&&t!==document.activeElement)t.value=S.prep||''}
 function vLive(){if(!LV.topic)LV.topic=S.topics.find(Boolean)||'';
  if(LV.step==='run'){return `<div class="card" style="text-align:center"><div class="small mute">${esc(LV.type)} · ${esc(LV.topic)}</div><div class="timer" id="ltime">${mmss(Date.now()-LV.t0)}</div>
   ${S.prep.trim()?`<div style="text-align:left" class="small"><b>Your prepped sentences</b><div class="ko" style="white-space:pre-wrap;margin-top:4px">${esc(S.prep)}</div></div>`:''}
@@ -788,9 +798,10 @@ function vLive(){if(!LV.topic)LV.topic=S.topics.find(Boolean)||'';
  const rc=recentCards();const use=rc.slice(-2);
  return `<div class="card"><div class="tiny mute">STEP 4 · AFTER THE KIDS ARE IN BED</div><h2>Live speaking</h2><label class="f">Who with</label><div class="chips">${TYPES.map(t=>`<span class="chip ${LV.type===t?'on':''}" data-a="ltypesel" data-v="${t}">${t}</span>`).join('')}</div>
  <label class="f">Topic</label><input type="text" id="ltopic" value="${esc(LV.topic)}"><div class="chips">${[...new Set(S.topics.filter(Boolean).concat(TOPIC_IDEAS))].slice(0,8).map(t=>`<span class="chip" data-a="ltopicset" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div></div>
- <div class="card"><h2>Prep (5 min)</h2><p class="small mute" style="margin-top:0">Write 5 sentences you’ll use. Work in at least 2 recent cards:</p>
- ${use.length?use.map(c=>`<div class="small" style="margin:4px 0"><span class="kot ko">${esc(c.ko)}</span> <span class="mute">— ${esc(c.en)}</span></div>`).join(''):'<div class="small mute">No recent cards yet. Do a few reviews first.</div>'}
- <textarea id="lprep" lang="ko" placeholder="One sentence per line">${esc(S.prep)}</textarea></div>
+ <div class="card"><div class="row between"><h2 style="margin:0">Prep</h2><span class="small mute" id="prepn">${prepLines().length}/5 phrases</span></div>
+ <p class="small mute" style="margin:4px 0 0">Tap phrases you’ll use to add them. Tap again to remove. Best matches for your topic are first, and ★ marks your newest ones.</p>
+ <div id="prepPick">${prepPickHtml()}</div>
+ <label class="f">Your list (you can also type or edit here)</label><textarea id="lprep" lang="ko" placeholder="Tap phrases above, or type one per line">${esc(S.prep)}</textarea></div>
  ${LV.type==='Claude voice'?`<div class="card"><h2>Claude voice setup</h2><p class="small mute" style="margin-top:0">Copy this, paste it into a new Claude chat, then switch to voice mode. Say “끝” when you’re done, then paste Claude’s list back here.</p><button class="btn alt wide" data-a="lcopy">Copy the prompt</button></div>`:''}
  ${LV.type==='Tutor'?`<div class="card small mute">Ask your tutor to type corrections into the chat as they go: <i>what you said → natural Korean</i>.</div>`:''}
  <button class="btn wide" data-a="lstart">Start timer</button>
@@ -1076,7 +1087,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='sfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.v||!j.cards)throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(fresh(),j);save();toast('Restored ✓');tab('today')},'Restore')}catch(err){toast('That file isn’t a 말하기 backup')}};r.readAsText(t.files[0])}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='dq'&&V.view==='deck'){V.q=t.value;clearTimeout(window.__dqT);window.__dqT=setTimeout(()=>{const L=deckList();const box=$('#decklist');if(box)box.innerHTML=L.html;const c=$('#dcount');if(c)c.textContent=`${L.n} ${V.q.trim()?'match'+(L.n===1?'':'es'):'card'+(L.n===1?'':'s')}`;const x=$('#dqx');if(x)x.style.display=V.q?'':'none'},60);return}if(V.view==='cardedit'&&['ce','ck','cn','ct'].includes(t.id))setTimeout(saveDraft,0);
- if(V.view==='cardedit'&&!V.id){if(t.id==='ce'){afOnEnglish();return}if(t.id==='ck'){drawCmp();AF.edited.ko=t.value.trim()!==''&&t.value!==AF.auto;const st=$('#ckst');if(st&&AF.edited.ko)st.textContent='';}if(t.id==='cn')AF.edited.note=true;if(t.id==='ct')AF.edited.tag=true}if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
+ if(V.view==='cardedit'&&!V.id){if(t.id==='ce'){afOnEnglish();return}if(t.id==='ck'){drawCmp();AF.edited.ko=t.value.trim()!==''&&t.value!==AF.auto;const st=$('#ckst');if(st&&AF.edited.ko)st.textContent='';}if(t.id==='cn')AF.edited.note=true;if(t.id==='ct')AF.edited.tag=true}if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep'){S.prep=t.value;save();clearTimeout(window.__pT);window.__pT=setTimeout(()=>{const p=$('#prepPick');if(p)p.innerHTML=prepPickHtml();const n=$('#prepn');if(n)n.textContent=prepLines().length+'/5 phrases'},150)}if(t.id==='ltopic'){LV.topic=t.value;clearTimeout(window.__tT);window.__tT=setTimeout(refreshPrep,200)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}if(e.key==='Enter'&&e.target.id==='pq'){act('pqgo')}});
 
 function act(a,v,el){const d=D();
@@ -1145,6 +1156,8 @@ function act(a,v,el){const d=D();
  case 'dgood':drillNext(true);break;
  case 'dmiss':drillNext(false);break;
  case 'dcard':{const p=PATTERNS.find(x=>x.id===S.focus);const it=drillItems(p)[DR.order[DR.i%DR.order.length]];if(!it)break;addCard(it.en,it.ko,p.name,'pattern','manual');save();toast('Added to your flashcards');break}
+ case 'preptog':{const c=S.cards.find(x=>x.id===v);if(!c)break;const L=prepLines();const i=L.indexOf(c.ko);if(i>=0)L.splice(i,1);else L.push(c.ko);S.prep=L.join('\n');save();refreshPrep();break}
+ case 'prepall':V.prepAll=!V.prepAll;refreshPrep();break;
  case 'ltypesel':LV.type=v;render();break;
  case 'ltopicset':LV.topic=v;render();break;
  case 'lcopy':LV.topic=($('#ltopic')||{}).value||LV.topic;copyText(claudePrompt());break;
