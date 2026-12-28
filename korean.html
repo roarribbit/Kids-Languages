@@ -610,13 +610,15 @@ function prNext(ok){const id=PR.order[PR.i];PR.seen++;if(ok)PR.got++;else{PR.mis
 function deckList(){const f=V.f||'';const q=(V.q||'').trim().toLowerCase();
  let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
  // learned = graduated to day-long reviews (strongest first); learning = seen but still in short steps; not learned = never seen (in the order they'll come)
- const grp=c=>c.st==='review'&&c.reps>0?0:c.st==='new'||!c.reps?2:1;
+ const grp=c=>c.st==='new'?2:(c.st==='review'&&c.reps>0?0:1);
  const ord=c=>c.ord==null?1e9:c.ord;
  xs=xs.slice().sort((a,b)=>grp(a)-grp(b)||(grp(a)===2?(a.added-b.added):(ord(a)-ord(b))||(grp(a)===0?(b.ivl-a.ivl)||(a.due-b.due):(b.reps-a.reps))));
  const canDrag=f!=='leech'&&!q;
  const names=['Learned','Learning','Not learned yet'];
  const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'':c.st==='review'?(c.due<=eod()?'due today':'next in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
- let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){lastG=g;h=`<div class="tiny mute" style="padding:12px 0 4px;font-weight:700;letter-spacing:.04em">${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</div>`}
+ const hdr=g=>`<div class="tiny mute" id="hdrg${g}" style="padding:12px 0 4px;font-weight:700;letter-spacing:.04em">${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</div>`;
+ const emptyLearning=canDrag&&!xs.some(x=>grp(x)===1)&&xs.some(x=>grp(x)===2)?hdr(1)+`<div class="small mute" style="padding:10px 0 12px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)">Nothing here yet. Hold a phrase below and drag it up here to start learning it today.</div>`:'';
+ let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){h=(lastG<1&&g===2?emptyLearning:'')+hdr(g);lastG=g}
   return h+`<div class="it row ${canDrag?'drow':''}" data-id="${c.id}" data-g="${g}" style="gap:10px"><div class="grow" data-a="go" data-v="cardedit" data-id="${c.id}" style="cursor:pointer"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right;flex:none;max-width:76px">${stl(c)}${c.tag?`<br>${esc(c.tag)}`:''}</div><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}" aria-label="Hear it" style="flex:none;width:44px;padding:0">🔊</button></div>`}).join('');
  const hl=t=>{const e=esc(t);if(!q)return e;const k=esc(q);const at=e.toLowerCase().indexOf(k);return at<0?e:e.slice(0,at)+'<mark style="background:#ffe58a;color:inherit;border-radius:3px">'+e.slice(at,at+k.length)+'</mark>'+e.slice(at+k.length)};
  return {n:xs.length,html:rows.replace(/<div class="grow" data-a="go" data-v="cardedit" data-id="([^"]+)" style="cursor:pointer"><div>([\s\S]*?)<\/div><div class="kot ko">([\s\S]*?)<\/div><\/div>/g,(m,id,en,ko)=>q?`<div class="grow" data-a="go" data-v="cardedit" data-id="${id}" style="cursor:pointer"><div>${hlx(en,q)}</div><div class="kot ko">${hlx(ko,q)}</div></div>`:m)||`<div class="mute small" style="padding:8px 0">${q?'No phrases match “'+esc(V.q.trim())+'”.':'No cards.'}</div>`}}
@@ -624,7 +626,7 @@ function deckList(){const f=V.f||'';const q=(V.q||'').trim().toLowerCase();
 function hlx(htmlText,q){const tmp=document.createElement('textarea');tmp.innerHTML=htmlText;const plain=tmp.value;const at=plain.toLowerCase().indexOf(q);if(at<0)return htmlText;
  return esc(plain.slice(0,at))+'<mark style="background:#ffe58a;color:#1c1b19;border-radius:3px;padding:0 1px">'+esc(plain.slice(at,at+q.length))+'</mark>'+esc(plain.slice(at+q.length))}
 function vDeck(){const f=V.f||'';const L=deckList();
- return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Your deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':'<p class="small mute" style="margin-top:0">Learned phrases are at the top. Tap 🔊 to hear a phrase, tap the phrase to edit it, or <b>hold and drag</b> it to reorder. In “Not learned yet”, the order is the order flashcards will teach them.</p>'}
+ return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Your deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':'<p class="small mute" style="margin-top:0">Learned phrases are at the top. Tap 🔊 to hear a phrase, tap it to edit, or <b>hold and drag</b> to reorder. Drag a phrase from “Not learned yet” up into “Learning” to start it today, or down to put it off. In “Not learned yet”, the order is the order flashcards will teach them.</p>'}
  <div class="row" style="position:relative"><input type="search" id="dq" placeholder="Search English, Korean or tag" value="${esc(V.q||'')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-a="noop" style="padding-right:40px"><button class="back" data-a="dqclear" id="dqx" aria-label="Clear search" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 8px;font-size:18px;${V.q?'':'display:none'}">✕</button></div>
  <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right" id="dcount">${L.n} ${(V.q||'').trim()?'match'+(L.n===1?'':'es'):'card'+(L.n===1?'':'s')}</span></div></div>
  <div class="card list" id="decklist">${L.html}</div>`}
@@ -1021,21 +1023,36 @@ window.addEventListener('online',()=>syncNow());
 // ================= hold-and-drag reordering in Browse =================
 let DG=null,NOCLICK=0;
 function dgStart(row,y){if(V.view!=='deck')return;DG={row,y0:y,active:false,timer:setTimeout(dgBegin,380)}}
-function dgBegin(){if(!DG)return;const g=DG.row.dataset.g;DG.sibs=[...document.querySelectorAll(`.drow[data-g="${g}"]`)];if(DG.sibs.length<2){DG=null;return}
- DG.active=true;DG.from=DG.sibs.indexOf(DG.row);DG.to=DG.from;DG.h=DG.row.getBoundingClientRect().height;DG.tops=DG.sibs.map(r=>r.getBoundingClientRect().top+scrollY);DG.hs=DG.sibs.map(r=>r.getBoundingClientRect().height);DG.sy=scrollY;
+function dgBegin(){if(!DG)return;const g=DG.row.dataset.g;const cross=g==='1'||g==='2';
+ DG.sibs=[...document.querySelectorAll(cross?'.drow[data-g="1"],.drow[data-g="2"]':`.drow[data-g="${g}"]`)];
+ if(DG.sibs.length<2&&!(cross&&document.getElementById('hdrg1'))){DG=null;return}
+ DG.cross=cross;DG.g0=+g;DG.active=true;DG.from=DG.sibs.indexOf(DG.row);DG.to=DG.from;DG.tg=+g;DG.h=DG.row.getBoundingClientRect().height;
+ DG.tops=DG.sibs.map(r=>r.getBoundingClientRect().top+scrollY);DG.hs=DG.sibs.map(r=>r.getBoundingClientRect().height);DG.sy=scrollY;
+ const h2=document.getElementById('hdrg2');DG.split=h2?h2.getBoundingClientRect().top+scrollY+h2.getBoundingClientRect().height/2:Infinity;
  DG.row.classList.add('dragging');DG.sibs.forEach(r=>{if(r!==DG.row)r.classList.add('shift')});try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function dgMove(y){if(!DG||!DG.active)return;
  const dir=y-(DG.ly==null?y:DG.ly);DG.ly=y;if(y<90&&dir<0)scrollBy(0,-14);else if(y>innerHeight-150&&dir>0)scrollBy(0,14);
  const dy=(y-DG.y0)+(scrollY-DG.sy);DG.row.style.transform=`translateY(${dy}px)`;
- const mid=DG.tops[DG.from]+dy+DG.h/2;let to=0;DG.sibs.forEach((r,j)=>{if(j!==DG.from&&DG.tops[j]+DG.hs[j]/2<mid)to++});
+ const mid=DG.tops[DG.from]+dy+DG.h/2;
+ // which group are we over? (only Learning / Not learned yet can trade places)
+ DG.tg=DG.cross?(mid<DG.split?1:2):DG.g0;
+ let to=0;DG.sibs.forEach((r,j)=>{if(j!==DG.from&&DG.tops[j]+DG.hs[j]/2<mid)to++});
+ if(DG.cross){const n1=DG.sibs.filter((r,j)=>j!==DG.from&&r.dataset.g==='1').length;if(DG.tg===1)to=Math.min(to,n1);else to=Math.max(to,n1)}
  DG.to=to;
+ const h1=document.getElementById('hdrg1'),h2=document.getElementById('hdrg2');[h1,h2].forEach(h=>h&&(h.style.color=''));if(DG.cross){const th=DG.tg===1?h1:h2;if(th&&DG.tg!==DG.g0)th.style.color='var(--acc)'}
  DG.sibs.forEach((r,j)=>{if(r===DG.row)return;let t=0;if(DG.from<j&&j<=to)t=-DG.h;else if(to<=j&&j<DG.from)t=DG.h;r.style.transform=t?`translateY(${t}px)`:''})}
 function dgEnd(){if(!DG)return;clearTimeout(DG.timer);const d=DG;DG=null;if(!d.active)return;NOCLICK=Date.now()+450;
- const ids=d.sibs.map(r=>r.dataset.id);const [m]=ids.splice(d.from,1);ids.splice(d.to,0,m);const g=+d.row.dataset.g;
- const cards=ids.map(id=>S.cards.find(c=>c.id===id)).filter(Boolean);
- if(g===2){const base=Math.min(...cards.map(c=>c.added));cards.forEach((c,i)=>{c.added=base+i*0.001;c.u=Date.now()})}
- else cards.forEach((c,i)=>{c.ord=i;c.u=Date.now()});
- save();render();if(d.from!==d.to)toast(g===2?'Order saved: the top one is next':'Order saved')}
+ const ids=d.sibs.map(r=>r.dataset.id);const [m]=ids.splice(d.from,1);ids.splice(d.to,0,m);
+ const card=S.cards.find(c=>c.id===m);const now=Date.now();let msg='';
+ if(d.cross&&d.tg!==d.g0&&card){
+  if(d.tg===1){Object.assign(card,{st:'learn',step:0,due:now,u:now});D().newSeen=(D().newSeen||0)+1;msg='Moved to Learning. It’s at the front of today’s flashcards.'}
+  else{Object.assign(card,{st:'new',step:0,reps:0,ivl:0,ease:2.5,due:0,u:now});msg='Moved back to Not learned yet.'}}
+ // write the new order for each group touched
+ const inG=g=>ids.map(id=>S.cards.find(c=>c.id===id)).filter(c=>c&&(g===2?c.st==='new':g===1?(c.st!=='new'&&!(c.st==='review'&&c.reps>0)):(c.st==='review'&&c.reps>0)));
+ if(d.cross){const L=inG(1);L.forEach((c,i)=>{c.ord=i;c.u=now});const N=inG(2);if(N.length){const base=Math.min(...S.cards.filter(c=>c.st==='new').map(c=>c.added));N.forEach((c,i)=>{c.added=base+i*0.001;c.u=now})}}
+ else if(d.g0===2){const N=inG(2);const base=Math.min(...N.map(c=>c.added));N.forEach((c,i)=>{c.added=base+i*0.001;c.u=now})}
+ else inG(d.g0).forEach((c,i)=>{c.ord=i;c.u=now});
+ save();render();if(msg)toast(msg);else if(d.from!==d.to)toast(d.g0===2?'Order saved: the top one is next':'Order saved')}
 document.addEventListener('touchstart',e=>{const row=e.target.closest('.drow');if(!row||e.target.closest('[data-a="say"]')||e.touches.length>1)return;dgStart(row,e.touches[0].clientY);DG.x0=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchmove',e=>{if(!DG)return;const t=e.touches[0];if(!DG.active){if(Math.abs(t.clientY-DG.y0)>10||Math.abs(t.clientX-DG.x0)>10){clearTimeout(DG.timer);DG=null}return}e.preventDefault();dgMove(t.clientY)},{passive:false});
 document.addEventListener('touchend',dgEnd);document.addEventListener('touchcancel',dgEnd);
