@@ -86,7 +86,7 @@ table.t th{color:var(--mute);font-weight:600;font-size:12px}
 .seg button.on{background:var(--acc);color:var(--on)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:20px}
 .ov .box{background:var(--card);border-radius:18px;padding:20px;max-width:420px;width:100%}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
 .back{border:0;background:none;color:var(--acc);font-weight:600;padding:8px 0;font-size:16px}
 .rec{width:84px;height:84px;border-radius:50%;border:0;background:var(--acc2);color:#fff;font-size:30px;display:grid;place-items:center;margin:8px auto}
 .rec.on{animation:pulse 1.2s infinite}
@@ -94,6 +94,9 @@ table.t th{color:var(--mute);font-weight:600;font-size:12px}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
 .check input{width:22px;height:22px;margin-top:1px;flex:none}
 .hr{height:1px;background:var(--line);margin:12px 0}
+.drow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.drow.shift{transition:transform .15s ease}
+.drow.dragging{position:relative;z-index:6;background:var(--card);box-shadow:0 10px 28px rgba(0,0,0,.22);border-radius:12px;transition:none}
 </style>
 </head>
 <body>
@@ -608,12 +611,14 @@ function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
  let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
  // learned = graduated to day-long reviews (strongest first); learning = seen but still in short steps; not learned = never seen (in the order they'll come)
  const grp=c=>c.st==='review'&&c.reps>0?0:c.st==='new'||!c.reps?2:1;
- xs=xs.slice().sort((a,b)=>grp(a)-grp(b)||(grp(a)===0?(b.ivl-a.ivl)||(a.due-b.due):grp(a)===1?(b.reps-a.reps):(a.added-b.added)));
+ const ord=c=>c.ord==null?1e9:c.ord;
+ xs=xs.slice().sort((a,b)=>grp(a)-grp(b)||(grp(a)===2?(a.added-b.added):(ord(a)-ord(b))||(grp(a)===0?(b.ivl-a.ivl)||(a.due-b.due):(b.reps-a.reps))));
+ const canDrag=f!=='leech'&&!q;
  const names=['Learned','Learning','Not learned yet'];
  const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'':c.st==='review'?(c.due<=eod()?'due today':'next in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
  let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){lastG=g;h=`<div class="tiny mute" style="padding:12px 0 4px;font-weight:700;letter-spacing:.04em">${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</div>`}
-  return h+`<div class="it row" style="gap:10px"><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}" aria-label="Hear it" style="flex:none;width:44px;padding:0">🔊</button><div class="grow" data-a="go" data-v="cardedit" data-id="${c.id}" style="cursor:pointer"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right;flex:none;max-width:76px">${stl(c)}${c.tag?`<br>${esc(c.tag)}`:''}</div></div>`}).join('');
- return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Your deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':'<p class="small mute" style="margin-top:0">Learned phrases are at the top. Tap 🔊 to hear any phrase, or tap the phrase to edit it.</p>'}
+  return h+`<div class="it row ${canDrag?'drow':''}" data-id="${c.id}" data-g="${g}" style="gap:10px"><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}" aria-label="Hear it" style="flex:none;width:44px;padding:0">🔊</button><div class="grow" data-a="go" data-v="cardedit" data-id="${c.id}" style="cursor:pointer"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right;flex:none;max-width:76px">${stl(c)}${c.tag?`<br>${esc(c.tag)}`:''}</div></div>`}).join('');
+ return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Your deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':'<p class="small mute" style="margin-top:0">Learned phrases are at the top. Tap 🔊 to hear a phrase, tap the phrase to edit it, or <b>hold and drag</b> it to reorder. In “Not learned yet”, the order is the order flashcards will teach them.</p>'}
  <input type="text" id="dq" placeholder="Search English, Korean or tag" value="${esc(V.q||'')}" data-a="noop">
  <div class="row" style="margin-top:8px"><button class="btn sm" data-a="dsearch">Search</button><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right">${xs.length} cards</span></div></div>
  <div class="card list">${rows||'<div class="mute small">No cards.</div>'}</div>`}
@@ -961,13 +966,39 @@ function syncStatus(){if(!syncOn())return 'Off';if(SYNC.msg)return '⚠️ '+SYN
 setInterval(()=>{if(document.visibilityState==='visible'&&syncOn())syncNow()},30000);
 window.addEventListener('online',()=>syncNow());
 
+// ================= hold-and-drag reordering in Browse =================
+let DG=null,NOCLICK=0;
+function dgStart(row,y){if(V.view!=='deck')return;DG={row,y0:y,active:false,timer:setTimeout(dgBegin,380)}}
+function dgBegin(){if(!DG)return;const g=DG.row.dataset.g;DG.sibs=[...document.querySelectorAll(`.drow[data-g="${g}"]`)];if(DG.sibs.length<2){DG=null;return}
+ DG.active=true;DG.from=DG.sibs.indexOf(DG.row);DG.to=DG.from;DG.h=DG.row.getBoundingClientRect().height;DG.tops=DG.sibs.map(r=>r.getBoundingClientRect().top+scrollY);DG.hs=DG.sibs.map(r=>r.getBoundingClientRect().height);DG.sy=scrollY;
+ DG.row.classList.add('dragging');DG.sibs.forEach(r=>{if(r!==DG.row)r.classList.add('shift')});try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function dgMove(y){if(!DG||!DG.active)return;
+ const dir=y-(DG.ly==null?y:DG.ly);DG.ly=y;if(y<90&&dir<0)scrollBy(0,-14);else if(y>innerHeight-150&&dir>0)scrollBy(0,14);
+ const dy=(y-DG.y0)+(scrollY-DG.sy);DG.row.style.transform=`translateY(${dy}px)`;
+ const mid=DG.tops[DG.from]+dy+DG.h/2;let to=0;DG.sibs.forEach((r,j)=>{if(j!==DG.from&&DG.tops[j]+DG.hs[j]/2<mid)to++});
+ DG.to=to;
+ DG.sibs.forEach((r,j)=>{if(r===DG.row)return;let t=0;if(DG.from<j&&j<=to)t=-DG.h;else if(to<=j&&j<DG.from)t=DG.h;r.style.transform=t?`translateY(${t}px)`:''})}
+function dgEnd(){if(!DG)return;clearTimeout(DG.timer);const d=DG;DG=null;if(!d.active)return;NOCLICK=Date.now()+450;
+ const ids=d.sibs.map(r=>r.dataset.id);const [m]=ids.splice(d.from,1);ids.splice(d.to,0,m);const g=+d.row.dataset.g;
+ const cards=ids.map(id=>S.cards.find(c=>c.id===id)).filter(Boolean);
+ if(g===2){const base=Math.min(...cards.map(c=>c.added));cards.forEach((c,i)=>{c.added=base+i*0.001;c.u=Date.now()})}
+ else cards.forEach((c,i)=>{c.ord=i;c.u=Date.now()});
+ save();render();if(d.from!==d.to)toast(g===2?'Order saved: the top one is next':'Order saved')}
+document.addEventListener('touchstart',e=>{const row=e.target.closest('.drow');if(!row||e.target.closest('[data-a="say"]')||e.touches.length>1)return;dgStart(row,e.touches[0].clientY);DG.x0=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchmove',e=>{if(!DG)return;const t=e.touches[0];if(!DG.active){if(Math.abs(t.clientY-DG.y0)>10||Math.abs(t.clientX-DG.x0)>10){clearTimeout(DG.timer);DG=null}return}e.preventDefault();dgMove(t.clientY)},{passive:false});
+document.addEventListener('touchend',dgEnd);document.addEventListener('touchcancel',dgEnd);
+document.addEventListener('mousedown',e=>{const row=e.target.closest('.drow');if(!row||e.target.closest('[data-a="say"]')||e.button!==0)return;dgStart(row,e.clientY);DG.x0=e.clientX});
+document.addEventListener('mousemove',e=>{if(!DG)return;if(!DG.active){if(Math.abs(e.clientY-DG.y0)>10){clearTimeout(DG.timer);DG=null}return}e.preventDefault();dgMove(e.clientY)});
+document.addEventListener('mouseup',dgEnd);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.drow'))e.preventDefault()});
+
 // ================= view registry =================
 const VIEWS={prpick:vPrPick,practice:vPractice,hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
  'progress-home':()=>{V.view='progress';return vProgress()},
  'log-gap':()=>{V.view='log';V.sub='gap';return vLog()},'log-corr':()=>{V.view='log';V.sub='corr';return vLog()},'log-weekly':()=>{V.view='log';V.sub='weekly';return vLog()}};
 
 // ================= actions =================
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(a==='noop')return;if(el.tagName==='A')e.preventDefault();act(a,v,el)});
+document.addEventListener('click',e=>{if(Date.now()<NOCLICK){e.preventDefault();e.stopPropagation();return}const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;if(a==='noop')return;if(el.tagName==='A')e.preventDefault();act(a,v,el)});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.pr){const set=new Set(mySel());t.checked?set.add(t.dataset.pr):set.delete(t.dataset.pr);S.prSel=[...set];save();const b=$('#prgo');if(b){b.textContent=`Practice ${set.size} selected`;b.disabled=!set.size}return}
  if(t.id==='focussel'){S.focus=t.value;DR=null;save();render()}
