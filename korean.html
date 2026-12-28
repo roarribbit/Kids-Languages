@@ -554,11 +554,6 @@ function vRecallHome(){const qc=queueCounts();const total=qc.l+qc.r+qc.n;const d
  <div class="small mute">${d.rev} cards today · ${Math.round(d.recallMs/MIN)} min${paused()?' · new cards paused':''}</div></div>
  <div class="card"><div class="row between"><div><h2 style="margin:0">Your deck</h2><div class="small mute">${S.cards.length} cards · ${matureCount()} mature · retention ${retention(30)??'–'}%</div></div><button class="btn alt sm" data-a="go" data-v="deck">Browse</button></div>
  <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-a="go" data-v="cardedit">+ Add card</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="cards">Paste many</button>${leech?`<button class="btn red sm" data-a="go" data-v="deck" data-f="leech">Rewrite ${leech}</button>`:''}</div></div>
- ${(()=>{const L=practicePool('');if(!L.length)return `<div class="card"><h2 style="margin:0">Practice</h2><p class="small mute" style="margin-bottom:0">Review cards you’ve already learned, anytime. Once you’ve done a few flashcards, they’ll show up here.</p></div>`;
-  const tags=[...new Set(L.map(c=>c.tag).filter(Boolean))].map(t=>[t,L.filter(c=>c.tag===t).length]).sort((a,b)=>b[1]-a[1]);
-  return `<div class="card"><h2 style="margin:0">Practice</h2><div class="small mute" style="margin-top:2px">Review cards you’ve already learned, anytime. Doesn’t change your schedule or streak.</div>
-  <div class="chips" style="margin-top:10px"><span class="chip on" data-a="prstart" data-v="">All learned · ${L.length}</span>${tags.map(t=>`<span class="chip" data-a="prstart" data-v="${esc(t[0])}">${esc(t[0])} · ${t[1]}</span>`).join('')}${L.some(c=>c.lapses>0)?`<span class="chip" data-a="prstart" data-v="__hard">Ones I’ve missed · ${L.filter(c=>c.lapses>0).length}</span>`:''}</div>
-  <div class="row" style="margin-top:4px">${mySel().length?`<button class="btn sm" data-a="prstart" data-v="__mine">My list · ${mySel().length}</button>`:''}<button class="btn ${mySel().length?'ghost':'alt'} sm" data-a="go" data-v="prpick">${mySel().length?'Edit my list':'Choose phrases…'}</button></div></div>`})()}
  <div class="card small mute">Rules: answer in a full sentence out loud before flipping. Only thought it? Grade it Again. Cards you fail 8 times get pulled for a rewrite.</div>`}
 function vReview(){let c=S.cards.find(x=>x.id===RV.id);if(!c||!active(c)||!RV.id){c=nextCard();RV={id:c?c.id:null,shown:false,t0:Date.now(),check:null}}
  const qc=queueCounts();
@@ -611,12 +606,17 @@ function prNext(ok){const id=PR.order[PR.i];PR.seen++;if(ok)PR.got++;else{PR.mis
 // ---------- deck ----------
 function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
  let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
- xs=xs.slice().sort((a,b)=>b.added-a.added);
- const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'new':c.st==='review'?(c.due<=eod()?'due':'in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
- return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':''}
+ // learned = graduated to day-long reviews (strongest first); learning = seen but still in short steps; not learned = never seen (in the order they'll come)
+ const grp=c=>c.st==='review'&&c.reps>0?0:c.st==='new'||!c.reps?2:1;
+ xs=xs.slice().sort((a,b)=>grp(a)-grp(b)||(grp(a)===0?(b.ivl-a.ivl)||(a.due-b.due):grp(a)===1?(b.reps-a.reps):(a.added-b.added)));
+ const names=['Learned','Learning','Not learned yet'];
+ const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'':c.st==='review'?(c.due<=eod()?'due today':'next in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
+ let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){lastG=g;h=`<div class="tiny mute" style="padding:12px 0 4px;font-weight:700;letter-spacing:.04em">${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</div>`}
+  return h+`<div class="it row" style="gap:10px"><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}" aria-label="Hear it" style="flex:none;width:44px;padding:0">🔊</button><div class="grow" data-a="go" data-v="cardedit" data-id="${c.id}" style="cursor:pointer"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right;flex:none;max-width:76px">${stl(c)}${c.tag?`<br>${esc(c.tag)}`:''}</div></div>`}).join('');
+ return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Your deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':'<p class="small mute" style="margin-top:0">Learned phrases are at the top. Tap 🔊 to hear any phrase, or tap the phrase to edit it.</p>'}
  <input type="text" id="dq" placeholder="Search English, Korean or tag" value="${esc(V.q||'')}" data-a="noop">
  <div class="row" style="margin-top:8px"><button class="btn sm" data-a="dsearch">Search</button><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right">${xs.length} cards</span></div></div>
- <div class="card list">${xs.slice(0,200).map(c=>`<div class="it" data-a="go" data-v="cardedit" data-id="${c.id}"><div class="row between"><div class="grow"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right">${stl(c)}<br>${esc(c.tag||'')}</div></div></div>`).join('')||'<div class="mute small">No cards.</div>'}</div>`}
+ <div class="card list">${rows||'<div class="mute small">No cards.</div>'}</div>`}
 function vCardEdit(){const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[...new Set(S.cards.map(x=>x.tag).filter(Boolean))];
  return `${back(c?'deck':'recall-home')}<div class="card"><h2>${c?'Edit card':'New card'}</h2>
  <label class="f">English (front)</label><input type="text" id="ce" value="${esc(c?c.en:'')}" placeholder="I'm taking the kids to school.">
@@ -629,6 +629,7 @@ function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim()
  // corrections and gap items jump the queue: they are the most useful cards
  if(src==='correction'||src==='gap'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1-Math.random()}
  S.cards.push(c);return c}
+
 
 // ---------- import (cards / corrections / gap translations) ----------
 function vImport(){const m=V.m||'cards';const hint={cards:'One per line: English | Korean | situation (optional)',corr:'One per line: English | natural Korean | error type',gap:'Paste the reply: English | Korean'}[m];
