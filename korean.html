@@ -625,10 +625,10 @@ function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
 function vCardEdit(){AFTER=restoreDraft;const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[...new Set(S.cards.map(x=>x.tag).filter(Boolean))];
  return `${back(c?'deck':'recall-home')}<div class="card"><h2>${c?'Edit card':'New card'}</h2>
  <label class="f">English (front)</label><input type="text" id="ce" value="${esc(c?c.en:'')}" placeholder="I'm taking the kids to school.">
- <label class="f">Korean (back)${c?'':' · fills in automatically'}</label><div class="row"><input type="text" id="ck" value="${esc(c?c.ko:'')}" placeholder="${c?'':'Type the English above…'}" lang="ko"><button class="btn alt sm" data-a="sayck" aria-label="Hear the Korean" style="flex:none;width:46px;padding:0">🔊</button></div>
+ <label class="f">Korean (back)</label><div class="row"><input type="text" id="ck" value="${esc(c?c.ko:'')}" placeholder="${c?'':'Get it from Claude below, or type it'}" lang="ko"><button class="btn alt sm" data-a="sayck" aria-label="Hear the Korean" style="flex:none;width:46px;padding:0">🔊</button></div>
  <div class="tiny" id="ckst" style="margin-top:4px;min-height:16px"></div>
- <div style="margin-top:8px;padding:12px;border:1px dashed var(--line);border-radius:12px"><div class="small" style="font-weight:650">Want Claude’s version too?</div>
- <div class="tiny mute" style="margin:2px 0 8px">Copy, paste into a Claude chat, copy Claude’s whole reply, then paste it back here. Pick whichever sounds better.</div>
+ <div style="margin-top:8px;padding:12px;border:1px dashed var(--line);border-radius:12px"><div class="small" style="font-weight:650">${c?'Check it with Claude':'Get the Korean from Claude'}</div>
+ <div class="tiny mute" style="margin:2px 0 8px">Tap Copy, paste it into a Claude chat, copy Claude’s whole reply, then tap Paste. The Korean fills in above.</div>
  <div class="row wrap"><button class="btn alt sm" data-a="afcopy">📋 Copy for Claude</button><button class="btn sm" data-a="afpaste">Paste Claude’s reply</button></div>
  <div id="clmanual" style="display:none;margin-top:8px"><textarea id="clin" placeholder="Paste Claude’s reply here" style="min-height:70px"></textarea><button class="btn sm" data-a="afparse" style="margin-top:6px">Use this reply</button></div>
  <div id="cmp"></div></div>
@@ -650,35 +650,21 @@ function guessTag(en){const t=en.toLowerCase();let best=null,bs=0;for(const r of
  if(best)return [best[0],best[1]];return ['core',/\?\s*$/.test(en)?'asking a question':'in conversation']}
 let AF={req:0,timer:null,edited:{ko:false,note:false,tag:false},auto:'',cl:'',clnote:''};
 const decodeHtml=t=>{const a=document.createElement('textarea');a.innerHTML=t;return a.value};
-async function translateEnKo(en){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
- try{const r=await fetch('https://api.mymemory.translated.net/get?langpair=en%7Cko&q='+encodeURIComponent(en),{signal:ctl.signal});if(!r.ok)throw new Error('http');const j=await r.json();
-  let t=(j&&j.responseData&&j.responseData.translatedText)||'';t=decodeHtml(t).trim();
-  if(!t||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t)||!hasHangul(t))throw new Error('bad');return t}finally{clearTimeout(to)}}
 function afReset(){AF={req:0,timer:null,edited:{ko:false,note:false,tag:false},auto:'',cl:'',clnote:''}}
-function claudeCardPrompt(){const en=(($('#ce')||{}).value||'').trim(),note=(($('#cn')||{}).value||'').trim(),mm=AF.auto||'';
+function claudeCardPrompt(){const en=(($('#ce')||{}).value||'').trim(),note=(($('#cn')||{}).value||'').trim(),cur=(($('#ck')||{}).value||'').trim();
  return `Translate this into natural, polite spoken Korean (해요체) that a native speaker would actually say:
-"${en}"${note?`\nSituation: ${note}`:''}${mm?`\nA translation app suggested: ${mm}\nIf that's already natural, you can keep it.`:''}
+"${en}"${note?`\nSituation: ${note}`:''}${cur&&V.id?`\nMy current version: ${cur}\nIf that's already natural, you can keep it.`:''}
 Reply in exactly this format and nothing else:
 Korean: <the Korean sentence>
 Note: <one short line on anything to know, or "none">`}
 function parseClaude(t){t=(t||'').trim();if(!t)return null;const m=t.match(/Korean\s*[:：]\s*(.+)/i);let ko=m?m[1].trim():(t.split(/\n/).find(l=>hasHangul(l))||'').trim();
  ko=ko.replace(/^["“'`]+|["”'`]+$/g,'').trim();const n=t.match(/Note\s*[:：]\s*(.+)/i);const note=n?n[1].trim():'';return hasHangul(ko)?{ko,note:/^none\.?$/i.test(note)?'':note}:null}
-function drawCmp(){const el=$('#cmp');if(!el)return;const cur=(($('#ck')||{}).value||'').trim();const rows=[];
- if(AF.auto)rows.push(['mm','MyMemory',AF.auto,'']);if(AF.cl)rows.push(['cl','Claude',AF.cl,AF.clnote]);
- if(!AF.cl){el.innerHTML='';return}
- el.innerHTML=`<div class="tiny mute" style="margin:12px 0 4px;font-weight:700;letter-spacing:.04em">COMPARE</div>`+rows.map(r=>{const on=cur===r[2];return `<div class="row" style="gap:8px;padding:8px;border-radius:10px;margin-top:6px;${on?'background:var(--soft);outline:2px solid var(--acc)':'border:1px solid var(--line)'}"><div class="grow"><div class="tiny mute">${r[1]}${on?' · in use':''}</div><div class="kot ko">${esc(r[2])}</div>${r[3]?`<div class="tiny mute" style="margin-top:2px">${esc(r[3])}</div>`:''}</div><button class="btn alt sm" data-a="cmpsay" data-v="${esc(r[2])}" style="flex:none;width:44px;padding:0">🔊</button>${on?'':`<button class="btn sm" data-a="afuse" data-v="${r[0]}" style="flex:none">Use</button>`}</div>`}).join('')}
+function drawCmp(){const st=$('#ckst');if(!st)return;if(AF.cl&&(($('#ck')||{}).value||'').trim()===AF.cl){st.style.color='var(--ok)';st.textContent='From Claude'+(AF.clnote?' · '+AF.clnote.replace(/[.\s]+$/,''):'')+'. Tap 🔊 to hear it.'}else if(AF.cl){st.style.color='var(--mute)';st.textContent=''}}
 function applyClaude(text){const r=parseClaude(text);if(!r){toast('Couldn’t find Korean in that. Copy Claude’s whole reply and try again.');return false}
  AF.cl=r.ko;AF.clnote=r.note;const m=$('#clmanual');if(m)m.style.display='none';
- if(!(($('#ck')||{}).value||'').trim()){$('#ck').value=r.ko;AF.edited.ko=true}drawCmp();saveDraft();toast('Claude’s version added. Compare below.');return true}
-function afOnEnglish(){if(V.view!=='cardedit'||V.id)return;const en=($('#ce')||{}).value||'';const st=$('#ckst');
- if(!en.trim())AF.auto='';const g=guessTag(en.trim());if(en.trim()){if(!AF.edited.tag)$('#ct').value=g[0];if(!AF.edited.note)$('#cn').value=g[1]}else{if(!AF.edited.tag)$('#ct').value='';if(!AF.edited.note)$('#cn').value=''}
- clearTimeout(AF.timer);
- if(en.trim().length<2){if(!AF.edited.ko){$('#ck').value='';AF.auto=''}if(st)st.textContent='';return}
- if(AF.edited.ko)return;
- if(st){st.style.color='var(--mute)';st.textContent='Translating…'}
- AF.timer=setTimeout(async()=>{const id=++AF.req;try{const ko=await translateEnKo(en.trim());if(id!==AF.req||V.view!=='cardedit'||AF.edited.ko)return;
-   $('#ck').value=ko;AF.auto=ko;saveDraft();const s2=$('#ckst');if(s2){s2.style.color='var(--warn)';s2.textContent='Auto-translated. Tap 🔊 to hear it, and fix anything that looks off.'}}
-  catch(e){if(id!==AF.req)return;const s2=$('#ckst');if(s2){s2.style.color='var(--mute)';s2.textContent=navigator.onLine===false?'Offline, so no auto-translation. Type the Korean, or leave it in your gap log for later.':'Couldn’t auto-translate this one. Type the Korean, or add the English to your gap log and ask Claude later.'}}},700)}
+ $('#ck').value=r.ko;AF.edited.ko=true;drawCmp();saveDraft();toast('Korean filled in from Claude');return true}
+function afOnEnglish(){if(V.view!=='cardedit'||V.id)return;const en=(($('#ce')||{}).value||'').trim();
+ const g=guessTag(en);if(en){if(!AF.edited.tag)$('#ct').value=g[0];if(!AF.edited.note)$('#cn').value=g[1]}else{if(!AF.edited.tag)$('#ct').value='';if(!AF.edited.note)$('#cn').value=''}}
 // ---- card drafts: survive app switching and iPhone reloading the page ----
 const DRAFT_KEY=KEY+'-draft';
 function saveDraft(){if(V.view!=='cardedit')return;const g=i=>(($(i)||{}).value||'');
@@ -689,7 +675,6 @@ function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 function restoreDraft(){const d=loadDraft();if(!d||(d.id||null)!==(V.id||null)||Date.now()-d.t>6*60*MIN)return;
  const set=(i,v)=>{const el=$(i);if(el&&v!=null)el.value=v};set('#ce',d.en);set('#ck',d.ko);set('#cn',d.note);set('#ct',d.tag);
  AF.auto=d.auto||'';AF.cl=d.cl||'';AF.clnote=d.clnote||'';AF.edited=Object.assign({ko:false,note:false,tag:false},d.edited||{});
- const st=$('#ckst');if(st&&d.ko&&d.ko===AF.auto&&!AF.cl){st.style.color='var(--warn)';st.textContent='Auto-translated. Tap 🔊 to hear it, and fix anything that looks off.'}
  drawCmp()}
 function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random(),u:Date.now()};
  // corrections and gap items jump the queue: they are the most useful cards
