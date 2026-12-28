@@ -477,7 +477,7 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.text
 function confirmBox(msg,yes,label='Yes'){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="cno">Cancel</button><button class="btn red sm" id="cyes">${esc(label)}</button></div></div>`;document.body.appendChild(o);o.querySelector('#cno').onclick=()=>o.remove();o.querySelector('#cyes').onclick=()=>{o.remove();yes()}}
 const copyText=t=>{const ok=()=>toast('Copied');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fallbackCopy(t))}else fallbackCopy(t)};
 function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy failed')}a.remove()}
-const go=(view,extra={})=>{stopTimers();V=Object.assign({tab:V.tab},{view},extra);render();window.scrollTo(0,0)};
+const go=(view,extra={})=>{stopTimers();if(view==='cardedit')afReset();V=Object.assign({tab:V.tab},{view},extra);render();window.scrollTo(0,0)};
 const tab=t=>{stopTimers();V={tab:t,view:null};render();window.scrollTo(0,0)};
 function stopTimers(){if(TICK){clearInterval(TICK);TICK=null}if(CAR.on)carStop();if(REC){recStop()}if(stopPlay)stopPlay();releaseWake()}
 const back=(to)=>!V.view?'':`<button class="back" data-a="${to?'go':'home'}" data-v="${to||''}">‹ Back</button>`;
@@ -625,11 +625,40 @@ function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
 function vCardEdit(){const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[...new Set(S.cards.map(x=>x.tag).filter(Boolean))];
  return `${back(c?'deck':'recall-home')}<div class="card"><h2>${c?'Edit card':'New card'}</h2>
  <label class="f">English (front)</label><input type="text" id="ce" value="${esc(c?c.en:'')}" placeholder="I'm taking the kids to school.">
- <label class="f">Korean (back)</label><input type="text" id="ck" value="${esc(c?c.ko:'')}" placeholder="아이들을 학교에 데려다줘요." lang="ko">
+ <label class="f">Korean (back)${c?'':' · fills in automatically'}</label><div class="row"><input type="text" id="ck" value="${esc(c?c.ko:'')}" placeholder="${c?'':'Type the English above…'}" lang="ko"><button class="btn alt sm" data-a="sayck" aria-label="Hear the Korean" style="flex:none;width:46px;padding:0">🔊</button></div>
+ <div class="tiny" id="ckst" style="margin-top:4px;min-height:16px"></div>
  <label class="f">Situation (optional)</label><input type="text" id="cn" value="${esc(c?c.note:'')}" placeholder="to Lily at bedtime">
  <label class="f">Tag</label><input type="text" id="ct" value="${esc(c?c.tag:'')}" list="tags" placeholder="family"><datalist id="tags">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
  <div class="row" style="margin-top:14px"><button class="btn" data-a="csave" style="flex:1">Save</button>${c?`<button class="btn alt" data-a="say" data-v="${esc(c.ko)}">🔊</button>`:''}</div>
  ${c?`<div class="hr"></div><div class="small mute">${c.reps} reviews · ${c.lapses} lapses${c.st==='review'?` · interval ${c.ivl}d`:''}</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="csusp">${c.susp?'Unsuspend':'Suspend'}</button><button class="btn red sm" data-a="cdel">Delete</button></div>`:''}</div>`}
+// ---- auto-fill for new cards: Korean via a free translation service, plus a best-guess situation and tag ----
+const TAGRULES=[
+ ['golf','on the course',/\b(golf|swing|club|iron|driver|putt\w*|green|hole|par|birdie|bogey|fairway|rough|tee|course|sim(ulator)?|shots?|hit|slice|hook|yards?)\b/],
+ ['food','at a meal',/\b(eat|ate|eating|food|hungry|full|restaurant|order|drink|coffee|tea|water|rice|kimchi|delicious|tasty|dinner|lunch|breakfast|menu|spicy|cook\w*|bbq|soup|noodles?)\b/],
+ ['kids','with the kids',/\b(lily|lincoln|kids?|son|daughter|bed|bedtime|teeth|shoes|toys?|school|homework|bath|nap|daycare|swim class)\b/],
+ ['family','talking about family',/\b(wife|jina|mom|dad|parents?|brothers?|sisters?|family|grandma|grandpa|cousins?|in-laws?)\b/],
+ ['work','your workday',/\b(work|working|meeting|boss|coworkers?|doug|email|project|office|job|team|deadline)\b/],
+ ['home','at home',/\b(house|home|dog|sudo|garage|clean\w*|fix\w*|basement|yard|kitchen|laundry)\b/],
+ ['routine','your day',/\b(wake|woke|sleep|slept|tired|gym|workout|morning|tonight|today|tomorrow|yesterday|weekend|every day)\b/],
+ ['social','small talk',/\b(friends?|hello|hi|nice to meet|how are you|thanks?|thank you|see you|party|bye|goodbye|congrat\w*)\b/]];
+function guessTag(en){const t=en.toLowerCase();let best=null,bs=0;for(const r of TAGRULES){const m=t.match(new RegExp(r[2].source,'g'))||[];const sc=m.length*(r[0]==='routine'?0.5:1);if(sc>bs){bs=sc;best=r}}
+ if(best)return [best[0],best[1]];return ['core',/\?\s*$/.test(en)?'asking a question':'in conversation']}
+let AF={req:0,timer:null,edited:{ko:false,note:false,tag:false},auto:''};
+const decodeHtml=t=>{const a=document.createElement('textarea');a.innerHTML=t;return a.value};
+async function translateEnKo(en){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+ try{const r=await fetch('https://api.mymemory.translated.net/get?langpair=en%7Cko&q='+encodeURIComponent(en),{signal:ctl.signal});if(!r.ok)throw new Error('http');const j=await r.json();
+  let t=(j&&j.responseData&&j.responseData.translatedText)||'';t=decodeHtml(t).trim();
+  if(!t||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t)||!hasHangul(t))throw new Error('bad');return t}finally{clearTimeout(to)}}
+function afReset(){AF={req:0,timer:null,edited:{ko:false,note:false,tag:false},auto:''}}
+function afOnEnglish(){if(V.view!=='cardedit'||V.id)return;const en=($('#ce')||{}).value||'';const st=$('#ckst');
+ const g=guessTag(en.trim());if(en.trim()){if(!AF.edited.tag)$('#ct').value=g[0];if(!AF.edited.note)$('#cn').value=g[1]}else{if(!AF.edited.tag)$('#ct').value='';if(!AF.edited.note)$('#cn').value=''}
+ clearTimeout(AF.timer);
+ if(en.trim().length<2){if(!AF.edited.ko){$('#ck').value='';AF.auto=''}if(st)st.textContent='';return}
+ if(AF.edited.ko)return;
+ if(st){st.style.color='var(--mute)';st.textContent='Translating…'}
+ AF.timer=setTimeout(async()=>{const id=++AF.req;try{const ko=await translateEnKo(en.trim());if(id!==AF.req||V.view!=='cardedit'||AF.edited.ko)return;
+   $('#ck').value=ko;AF.auto=ko;const s2=$('#ckst');if(s2){s2.style.color='var(--warn)';s2.textContent='Auto-translated. Tap 🔊 to hear it, and fix anything that looks off.'}}
+  catch(e){if(id!==AF.req)return;const s2=$('#ckst');if(s2){s2.style.color='var(--mute)';s2.textContent=navigator.onLine===false?'Offline, so no auto-translation. Type the Korean, or leave it in your gap log for later.':'Couldn’t auto-translate this one. Type the Korean, or add the English to your gap log and ask Claude later.'}}},700)}
 function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random(),u:Date.now()};
  // corrections and gap items jump the queue: they are the most useful cards
  if(src==='correction'||src==='gap'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1-Math.random()}
@@ -1003,12 +1032,14 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.pr){const set=new Set(mySel());t.checked?set.add(t.dataset.pr):set.delete(t.dataset.pr);S.prSel=[...set];save();const b=$('#prgo');if(b){b.textContent=`Practice ${set.size} selected`;b.disabled=!set.size}return}
  if(t.id==='focussel'){S.focus=t.value;DR=null;save();render()}
  if(t.id==='sfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.v||!j.cards)throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(fresh(),j);save();toast('Restored ✓');tab('today')},'Restore')}catch(err){toast('That file isn’t a 말하기 backup')}};r.readAsText(t.files[0])}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
+document.addEventListener('input',e=>{const t=e.target;
+ if(V.view==='cardedit'&&!V.id){if(t.id==='ce'){afOnEnglish();return}if(t.id==='ck'){AF.edited.ko=t.value.trim()!==''&&t.value!==AF.auto;const st=$('#ckst');if(st&&AF.edited.ko)st.textContent='';}if(t.id==='cn')AF.edited.note=true;if(t.id==='ct')AF.edited.tag=true}if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}if(e.key==='Enter'&&e.target.id==='pq'){act('pqgo')}});
 
 function act(a,v,el){const d=D();
  switch(a){
  case 'tab':tab(v);break;
+ case 'sayck':{const k=(($('#ck')||{}).value||'').trim();if(k)say(k,el);else toast('Type the English first');break}
  case 'prstart':startPractice(v);{if(PR.mode==='listen'){const c=S.cards.find(x=>x.id===PR.order[0]);if(c)say(c.ko)}}break;
  case 'pqgo':V.pq=($('#pq')||{}).value||'';render();break;
  case 'ptag':V.pt=v;render();break;
