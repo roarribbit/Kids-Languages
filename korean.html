@@ -557,6 +557,7 @@ function vRecallHome(){const qc=queueCounts();const total=qc.l+qc.r+qc.n;const d
  <div class="small mute">${d.rev} cards today · ${Math.round(d.recallMs/MIN)} min${paused()?' · new cards paused':''}</div></div>
  <div class="card"><div class="row between"><div><h2 style="margin:0">Your deck</h2><div class="small mute">${S.cards.length} cards · ${matureCount()} mature · retention ${retention(30)??'–'}%</div></div><button class="btn alt sm" data-a="go" data-v="deck">Browse</button></div>
  <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-a="go" data-v="cardedit">+ Add card</button><button class="btn ghost sm" data-a="go" data-v="import" data-m="cards">Paste many</button>${leech?`<button class="btn red sm" data-a="go" data-v="deck" data-f="leech">Rewrite ${leech}</button>`:''}</div></div>
+ <div class="card"><div class="row between"><div><h2 style="margin:0">Hangul review</h2><div class="small mute">Letter charts and quizzes, any time</div></div><button class="btn alt sm" data-a="go" data-v="hreview">ㄱ Review</button></div></div>
  <div class="card small mute">Rules: answer in a full sentence out loud before flipping. Only thought it? Grade it Again. Cards you fail 8 times get pulled for a rewrite.</div>`}
 function vReview(){let c=S.cards.find(x=>x.id===RV.id);if(!c||!active(c)||!RV.id){c=nextCard();RV={id:c?c.id:null,shown:false,t0:Date.now(),check:null}}
  const qc=queueCounts();
@@ -937,7 +938,7 @@ function hGenQ(L){
 let HQ=null;
 function hStartQuiz(lid){const mix=lid==='mix';const pool=mix?HLESSONS.filter(L=>HS().passed[L.id]):[HLESSONS.find(L=>L.id===lid)];
  const n=(!mix&&pool[0].mode==='words')?HW_N:HQ_N;const qs=[];for(let i=0;i<n;i++)qs.push(hGenQ(rnd(pool)));
- HQ={lid,qs,i:0,right:0,picked:null};HS().seen[lid]=true;save();go('hquiz');hAutoPlay()}
+ HQ={lid,qs,i:0,right:0,picked:null,wasDone:HS().done};HS().seen[lid]=true;save();go('hquiz');hAutoPlay()}
 function hAutoPlay(){if(!HQ)return;const q=HQ.qs[HQ.i];if(q&&q.type==='listen'&&HQ.picked==null)say(q.ch)}
 
 function vHangul(){const hs=HS();const done=HLESSONS.filter(L=>hs.passed[L.id]).length;const cur=hCurrent();const d=D();
@@ -950,6 +951,13 @@ function vHangul(){const hs=HS();const done=HLESSONS.filter(L=>hs.passed[L.id]).
  ${done?`<div class="card"><div class="row between"><div><h2 style="margin:0">Practice mix</h2><div class="small mute">A quiz from everything you’ve passed. Counts toward today.</div></div><button class="btn alt sm" data-a="hquiz" data-v="mix">Practice</button></div></div>`:''}
  ${hs.done?`<button class="btn wide" data-a="hcards">Go to flashcards</button>`:`<div style="text-align:center"><button class="back small" data-a="hskip">I can already read Hangul</button></div>`}`}
 
+let HRET=false;
+const hBack=()=>HS().done?`data-a="go" data-v="hreview"`:`data-a="tab" data-v="recall"`;
+function vHReview(){HRET=true;const t=x=>`<button class="chip" data-a="say" data-v="${esc(x[3])}" style="display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;min-height:66px;justify-content:center"><span class="ko" style="font-size:${x[0].length>1?22:30}px;font-weight:700;color:var(--ink)">${esc(x[0])}</span><span class="tiny mute">${esc(x[1])}</span></button>`;
+ return `<div class="row between">${back()}<span></span></div><header><div><h1>Hangul review</h1><div class="sub">Tap a letter to hear it, and say it along with the voice</div></div></header>
+ <div class="card"><div class="row between"><div><h2 style="margin:0">Mixed quiz</h2><div class="small mute">${HQ_N} questions from all the lessons</div></div><button class="btn sm" data-a="hquiz" data-v="mix">Start</button></div></div>
+ ${HLESSONS.map((L,i)=>`<div class="card"><div class="row between"><h2 style="margin:0;font-size:16px">${i+1}. ${esc(L.title)}</h2><div class="row" style="gap:6px"><button class="btn ghost sm" data-a="hlearn" data-v="${L.id}">Lesson</button><button class="btn alt sm" data-a="hquiz" data-v="${L.id}">Quiz</button></div></div>
+  <div style="display:grid;grid-template-columns:repeat(${L.mode==='words'?3:4},1fr);gap:6px;margin-top:10px">${(L.mode==='words'?HWORDS.map(w=>[w[0],w[2],'',w[0]]):L.letters).map(t).join('')}</div></div>`).join('')}`}
 function vHLesson(){const L=HLESSONS.find(x=>x.id===V.lid);if(!L)return back();
  const items=L.mode==='words'?HWORDS.slice(0,8).map(w=>[w[0],w[1],w[2],w[0]]):L.letters;
  return `${back()}<div class="card"><div class="tiny mute">LESSON ${HLESSONS.indexOf(L)+1} OF ${HLESSONS.length}</div><h2>${esc(L.title)}</h2><p class="small" style="margin-bottom:0">${esc(L.intro)}</p></div>
@@ -958,12 +966,12 @@ function vHLesson(){const L=HLESSONS.find(x=>x.id===V.lid);if(!L)return back();
  <button class="btn wide" data-a="hquiz" data-v="${L.id}">I’ve practiced these — start the quiz</button>`}
 
 function vHQuiz(){if(!HQ)return back();const L=HQ.lid==='mix'?{title:'Practice mix',mode:'mix'}:HLESSONS.find(x=>x.id===HQ.lid);const n=HQ.qs.length;
- if(HQ.i>=n){const need=L.mode==='words'?HW_PASS:HQ_PASS;const pass=HQ.lid==='mix'||HQ.right>=need;const last=HQ.lid==='h8'&&pass;const idx=HLESSONS.findIndex(x=>x.id===HQ.lid);
+ if(HQ.i>=n){const need=L.mode==='words'?HW_PASS:HQ_PASS;const pass=HQ.lid==='mix'||HQ.right>=need;const last=HQ.lid==='h8'&&pass&&!HQ.wasDone;const idx=HLESSONS.findIndex(x=>x.id===HQ.lid);
   return `<div class="card" style="text-align:center"><div class="tiny mute">${esc(L.title)}</div><div class="timer">${HQ.right}/${n}</div>
   ${last?`<h2>You can read Korean 🎉</h2><p class="small">Hangul is done. Flashcards are unlocked, set to 7 new cards a day to start.</p><button class="btn wide" data-a="hcards">Go to flashcards</button>`
-  :HQ.lid==='mix'?`<p class="small mute">Practice done.</p><button class="btn wide" data-a="tab" data-v="recall">Back to Hangul</button>`
-  :pass?`<h2>Passed ✓</h2><p class="small mute">Next: ${esc((HLESSONS[idx+1]||{}).title||'')}</p><div class="row"><button class="btn ghost" style="flex:1" data-a="tab" data-v="recall">Lessons</button><button class="btn" style="flex:1.4" data-a="hlearn" data-v="${HLESSONS[idx+1].id}">Next lesson</button></div>`
-  :`<h2>Not yet</h2><p class="small mute">You need ${need}. Review the letters and try again. Missing a few is normal on the first try.</p><div class="row"><button class="btn ghost" style="flex:1" data-a="hlearn" data-v="${HQ.lid}">Review</button><button class="btn" style="flex:1.4" data-a="hquiz" data-v="${HQ.lid}">Try again</button></div>`}</div>`}
+  :HQ.lid==='mix'?`<p class="small mute">Practice done.</p><button class="btn wide" ${hBack()}>Back to Hangul${HS().done?' review':''}</button>`
+  :pass?`<h2>Passed ✓</h2><p class="small mute">${HQ.wasDone?'Still solid.':'Next: '+esc((HLESSONS[idx+1]||{}).title||'')}</p><div class="row"><button class="btn ghost" style="flex:1" ${hBack()}>${HS().done?'Review':'Lessons'}</button>${HLESSONS[idx+1]&&!HQ.wasDone?`<button class="btn" style="flex:1.4" data-a="hlearn" data-v="${HLESSONS[idx+1].id}">Next lesson</button>`:''}</div>`
+  :`<h2>${HQ.wasDone?'Worth another look':'Not yet'}</h2><p class="small mute">${HQ.wasDone?'Tap through the chart again, then retry.':'You need '+need+'. Review the letters and try again. Missing a few is normal on the first try.'}</p><div class="row"><button class="btn ghost" style="flex:1" data-a="hlearn" data-v="${HQ.lid}">Review</button><button class="btn" style="flex:1.4" data-a="hquiz" data-v="${HQ.lid}">Try again</button></div>`}</div>`}
  const q=HQ.qs[HQ.i];const pk=HQ.picked;const showCh=q.type==='read'||pk!=null;
  return `<div class="row between">${back()}<span class="small mute">${HQ.i+1}/${n} · ${HQ.right} right</span></div>
  <div class="card"><div class="flash"><div class="tiny mute">${q.type==='read'?'Say it out loud, then pick how it sounds':'Listen, then pick what you heard'}</div>
@@ -1075,7 +1083,7 @@ document.addEventListener('mouseup',dgEnd);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.drow'))e.preventDefault()});
 
 // ================= view registry =================
-const VIEWS={prpick:vPrPick,practice:vPractice,hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
+const VIEWS={hreview:vHReview,prpick:vPrPick,practice:vPractice,hlesson:vHLesson,hquiz:vHQuiz,sentence:vSentence,review:vReview,deck:vDeck,cardedit:vCardEdit,import:vImport,weekly:vWeekly,bench:vBench,settings:vSettings,progress:vProgress,log:vLog,
  'progress-home':()=>{V.view='progress';return vProgress()},
  'log-gap':()=>{V.view='log';V.sub='gap';return vLog()},'log-corr':()=>{V.view='log';V.sub='corr';return vLog()},'log-weekly':()=>{V.view='log';V.sub='weekly';return vLog()}};
 
@@ -1120,7 +1128,7 @@ function act(a,v,el){const d=D();
  case 'hnext':hNext();break;
  case 'hcards':hDone();tab('recall');break;
  case 'hskip':confirmBox('Skip the Hangul lessons and unlock flashcards? Only do this if you can already read Korean words out loud.',()=>{hDone();tab('recall')},'Skip');break;
- case 'home':{if(V.view==='cardedit')clearDraft();const map={prpick:'recall',practice:'recall',review:'recall',deck:'recall',cardedit:'recall',hlesson:'recall',hquiz:'recall'};stopTimers();V={tab:map[V.view]||'today',view:null};render();window.scrollTo(0,0);break}
+ case 'home':{if(V.view==='cardedit')clearDraft();if(HRET&&(V.view==='hlesson'||V.view==='hquiz')){go('hreview');window.scrollTo(0,0);break}if(V.view==='hreview')HRET=false;const map={hreview:'recall',prpick:'recall',practice:'recall',review:'recall',deck:'recall',cardedit:'recall',hlesson:'recall',hquiz:'recall'};stopTimers();V={tab:map[V.view]||'today',view:null};render();window.scrollTo(0,0);break}
  case 'go':{const extra={};if(el.dataset.id)extra.id=el.dataset.id;if(el.dataset.f)extra.f=el.dataset.f;if(el.dataset.m)extra.m=el.dataset.m;if(el.dataset.ret)extra.ret=el.dataset.ret;
   if(v==='live'&&el.dataset.ret!=='keep'&&LV.step!=='capture')LV.step='setup';if(v==='review'||v==='recall')RV={id:null};if(v==='weekly')extra.wk=null;if(v==='bench'){extra.bd=null;BN.rec=-1}
   if(v==='import'&&V.tab==='live'&&!V.view)extra.ret='live';
