@@ -50,7 +50,7 @@ header .sub{color:var(--mute);font-size:13px}
 .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
 .bar.ok i{background:var(--ok)}
-input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
+input[type=text],input[type=search],input[type=number],textarea,select{-webkit-appearance:none;appearance:none;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
 textarea{min-height:90px;resize:vertical}
 label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -607,6 +607,7 @@ function prNext(ok){const id=PR.order[PR.i];PR.seen++;if(ok)PR.got++;else{PR.mis
  if(PR.mode==='listen'&&PR.i<PR.order.length){const c=S.cards.find(x=>x.id===PR.order[PR.i]);if(c)say(c.ko)}}
 
 // ---------- deck ----------
+const secFolded=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-folded'))||[]}catch(e){return []}};
 function deckList(){const f=V.f||'';const q=(V.q||'').trim().toLowerCase();
  let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
  // learned = graduated to day-long reviews (strongest first); learning = seen but still in short steps; not learned = never seen (in the order they'll come)
@@ -616,9 +617,10 @@ function deckList(){const f=V.f||'';const q=(V.q||'').trim().toLowerCase();
  const canDrag=f!=='leech'&&!q;
  const names=['Learned','Learning','Not learned yet'];
  const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'':c.st==='review'?(c.due<=eod()?'due today':'next in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
- const hdr=g=>`<div class="tiny mute" id="hdrg${g}" style="padding:12px 0 4px;font-weight:700;letter-spacing:.04em">${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</div>`;
- const emptyLearning=canDrag&&!xs.some(x=>grp(x)===1)&&xs.some(x=>grp(x)===2)?hdr(1)+`<div class="small mute" style="padding:10px 0 12px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)">Nothing here yet. Hold a phrase below and drag it up here to start learning it today.</div>`:'';
- let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){h=(lastG<1&&g===2?emptyLearning:'')+hdr(g);lastG=g}
+ const folded=g=>!q&&f!=='leech'&&secFolded().includes(g);
+ const hdr=g=>`<div class="tiny mute row between" id="hdrg${g}" data-a="dsec" data-v="${g}" role="button" aria-expanded="${!folded(g)}" style="padding:12px 0 6px;font-weight:700;letter-spacing:.04em;cursor:pointer;-webkit-user-select:none;user-select:none"><span>${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</span><span style="font-size:15px;line-height:1;transition:transform .15s;display:inline-block;transform:rotate(${folded(g)?-90:0}deg)">▾</span></div>`;
+ const emptyLearning=canDrag&&!xs.some(x=>grp(x)===1)&&xs.some(x=>grp(x)===2)?hdr(1)+(folded(1)?'':`<div class="small mute" style="padding:10px 0 12px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)">Nothing here yet. Hold a phrase below and drag it up here to start learning it today.</div>`):'';
+ let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){h=(lastG<1&&g===2?emptyLearning:'')+hdr(g);lastG=g}if(folded(g))return h;
   return h+`<div class="it row ${canDrag?'drow':''}" data-id="${c.id}" data-g="${g}" style="gap:10px"><div class="grow" data-a="go" data-v="cardedit" data-id="${c.id}" style="cursor:pointer"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right;flex:none;max-width:76px">${stl(c)}${c.tag?`<br>${esc(c.tag)}`:''}</div><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}" aria-label="Hear it" style="flex:none;width:44px;padding:0">🔊</button></div>`}).join('');
  const hl=t=>{const e=esc(t);if(!q)return e;const k=esc(q);const at=e.toLowerCase().indexOf(k);return at<0?e:e.slice(0,at)+'<mark style="background:#ffe58a;color:inherit;border-radius:3px">'+e.slice(at,at+k.length)+'</mark>'+e.slice(at+k.length)};
  return {n:xs.length,html:rows.replace(/<div class="grow" data-a="go" data-v="cardedit" data-id="([^"]+)" style="cursor:pointer"><div>([\s\S]*?)<\/div><div class="kot ko">([\s\S]*?)<\/div><\/div>/g,(m,id,en,ko)=>q?`<div class="grow" data-a="go" data-v="cardedit" data-id="${id}" style="cursor:pointer"><div>${hlx(en,q)}</div><div class="kot ko">${hlx(ko,q)}</div></div>`:m)||`<div class="mute small" style="padding:8px 0">${q?'No phrases match “'+esc(V.q.trim())+'”.':'No cards.'}</div>`}}
@@ -685,8 +687,8 @@ function restoreDraft(){const d=loadDraft();if(!d||(d.id||null)!==(V.id||null)||
  AF.auto=d.auto||'';AF.cl=d.cl||'';AF.clnote=d.clnote||'';AF.edited=Object.assign({ko:false,note:false,tag:false},d.edited||{});
  drawCmp()}
 function addCard(en,ko,note,tag,src){const c={id:uid(),en:en.trim(),ko:ko.trim(),note:(note||'').trim(),tag:(tag||'').trim(),src:src||'manual',st:'new',due:0,ivl:0,ease:2.5,step:0,reps:0,lapses:0,leech:false,added:Date.now()+Math.random(),u:Date.now()};
- // corrections and gap items jump the queue: they are the most useful cards
- if(src==='correction'||src==='gap'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1-Math.random()}
+ // anything you add yourself goes to the top of Not learned yet: you added it because you want it next
+ if(c.src!=='starter'){const firstNew=S.cards.filter(x=>x.st==='new').reduce((m,x)=>Math.min(m,x.added),Infinity);if(isFinite(firstNew))c.added=firstNew-1}
  S.cards.push(c);return c}
 
 
@@ -698,9 +700,9 @@ function parseLines(t){return t.split(/\n+/).map(l=>l.replace(/^[\s\-*•\d.)]+/
 const matchType=x=>ERR_TYPES.find(t=>t.toLowerCase()===x.toLowerCase())||ERR_TYPES.find(t=>x&&t.toLowerCase().startsWith(x.toLowerCase().slice(0,5)))||'Other';
 function addCorrection(en,ko,type,said){const c=addCard(en,ko,'from a correction','correction','correction');S.corr.push({id:uid(),t:Date.now(),en,ko,type,said:said||'',cardId:c.id})}
 function doImport(m){const xs=parseLines($('#imp').value);if(!xs.length){toast('Nothing found. Use “English | Korean”.');return}
- if(m==='cards'){xs.forEach(x=>addCard(x.en,x.ko,x.x,'mine','manual'));toast(`Added ${xs.length} card${xs.length>1?'s':''}`)}
- else if(m==='corr'){xs.forEach(x=>addCorrection(x.en,x.ko,matchType(x.x)));if(V.ret==='live')LV.added+=xs.length;toast(`Added ${xs.length} correction${xs.length>1?'s':''} as cards`)}
- else{let n=0;xs.forEach(x=>{addCard(x.en,x.ko,'from your gap log','gap','gap');n++;const i=S.gap.findIndex(g=>g.en.trim().toLowerCase()===x.en.trim().toLowerCase());if(i>=0){tomb('gap',S.gap[i].id);S.gap.splice(i,1)}});toast(`Added ${n} cards`)}
+ if(m==='cards'){xs.slice().reverse().forEach(x=>addCard(x.en,x.ko,x.x,'mine','manual'));toast(`Added ${xs.length} card${xs.length>1?'s':''}`)}
+ else if(m==='corr'){xs.slice().reverse().forEach(x=>addCorrection(x.en,x.ko,matchType(x.x)));if(V.ret==='live')LV.added+=xs.length;toast(`Added ${xs.length} correction${xs.length>1?'s':''} as cards`)}
+ else{let n=0;xs.slice().reverse().forEach(x=>{addCard(x.en,x.ko,'from your gap log','gap','gap');n++;const i=S.gap.findIndex(g=>g.en.trim().toLowerCase()===x.en.trim().toLowerCase());if(i>=0){tomb('gap',S.gap[i].id);S.gap.splice(i,1)}});toast(`Added ${n} cards`)}
  save();if(V.ret==='live'){tab('live')}else go(m==='cards'?'deck':m==='corr'?'log-corr':'log-gap')}
 
 // ---------- Speak hub ----------
@@ -1121,6 +1123,8 @@ function act(a,v,el){const d=D();
  case 'srcheck':{const c=S.cards.find(x=>x.id===RV.id);if(!c)break;el.textContent='🎤 Listening…';el.disabled=true;srCheck(c.ko,(r,err)=>{RV.check=r||{err};if(r){RV.shown=true;render();say(c.ko)}else render()});break}
  case 'grade':grade(+v);break;
  case 'dsearch':V.q=($('#dq')||{}).value||'';render();break;
+ case 'dsec':{const g=+v;const cur=secFolded();const nx=cur.includes(g)?cur.filter(x=>x!==g):cur.concat(g);try{localStorage.setItem(KEY+'-folded',JSON.stringify(nx))}catch(e){}
+  const L=deckList();const box=$('#decklist');if(box)box.innerHTML=L.html;break}
  case 'dqclear':{V.q='';const d=$('#dq');if(d){d.value='';d.dispatchEvent(new Event('input',{bubbles:true}));d.focus()}break}
  case 'csave':{const en=$('#ce').value.trim(),ko=$('#ck').value.trim();if(!en||!ko){toast('Fill in English and Korean');break}
   if(V.id){const c=S.cards.find(x=>x.id===V.id);const wasLeech=c.leech;Object.assign(c,{en,ko,note:$('#cn').value.trim(),tag:$('#ct').value.trim(),u:Date.now()});if(wasLeech){Object.assign(c,{leech:false,lapses:0,st:'new',step:0,ivl:0,ease:2.5,due:0})}}
@@ -1172,6 +1176,10 @@ function exportData(){const blob=new Blob([JSON.stringify(S)],{type:'application
 
 // ================= start =================
 load();
+if(!S.mig_ownTop){const own=S.cards.filter(c=>c.st==='new'&&c.src!=='starter').sort((a,b)=>b.added-a.added);
+ if(own.length){const firstStarter=S.cards.filter(c=>c.st==='new'&&c.src==='starter').reduce((m,c)=>Math.min(m,c.added),Infinity);
+  const base=(isFinite(firstStarter)?firstStarter:Date.now())-own.length-1;own.forEach((c,i)=>{c.added=base+i;c.u=Date.now()})}
+ S.mig_ownTop=true}
 checkPause();save();
 {const d=loadDraft();if(d&&Date.now()-d.t<60*MIN&&(d.en||d.ko)){V={tab:'recall',view:'cardedit'};if(d.id&&S.cards.some(c=>c.id===d.id))V.id=d.id;else if(d.id)clearDraft()}}
 render();
