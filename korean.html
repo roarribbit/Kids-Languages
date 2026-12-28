@@ -477,7 +477,7 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.text
 function confirmBox(msg,yes,label='Yes'){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" id="cno">Cancel</button><button class="btn red sm" id="cyes">${esc(label)}</button></div></div>`;document.body.appendChild(o);o.querySelector('#cno').onclick=()=>o.remove();o.querySelector('#cyes').onclick=()=>{o.remove();yes()}}
 const copyText=t=>{const ok=()=>toast('Copied');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fallbackCopy(t))}else fallbackCopy(t)};
 function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy failed')}a.remove()}
-const go=(view,extra={})=>{stopTimers();if(V.view==='cardedit')clearDraft();if(view==='cardedit')afReset();V=Object.assign({tab:V.tab},{view},extra);render();window.scrollTo(0,0)};
+let LASTQ='';const go=(view,extra={})=>{stopTimers();if(V.view==='deck')LASTQ=V.q||'';if(view==='deck'&&V.view==='cardedit'&&extra.q==null)extra.q=LASTQ;else if(view==='deck'&&V.view!=='deck')LASTQ='';if(V.view==='cardedit')clearDraft();if(view==='cardedit')afReset();V=Object.assign({tab:V.tab},{view},extra);render();window.scrollTo(0,0)};
 const tab=t=>{stopTimers();if(V.view==='cardedit')clearDraft();V={tab:t,view:null};render();window.scrollTo(0,0)};
 function stopTimers(){if(TICK){clearInterval(TICK);TICK=null}if(CAR.on)carStop();if(REC){recStop()}if(stopPlay)stopPlay();releaseWake()}
 const back=(to)=>!V.view?'':`<button class="back" data-a="${to?'go':'home'}" data-v="${to||''}">‹ Back</button>`;
@@ -607,7 +607,7 @@ function prNext(ok){const id=PR.order[PR.i];PR.seen++;if(ok)PR.got++;else{PR.mis
  if(PR.mode==='listen'&&PR.i<PR.order.length){const c=S.cards.find(x=>x.id===PR.order[PR.i]);if(c)say(c.ko)}}
 
 // ---------- deck ----------
-function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
+function deckList(){const f=V.f||'';const q=(V.q||'').trim().toLowerCase();
  let xs=S.cards.filter(c=>f==='leech'?c.leech:true).filter(c=>!q||c.en.toLowerCase().includes(q)||c.ko.includes(q)||(c.tag||'').includes(q));
  // learned = graduated to day-long reviews (strongest first); learning = seen but still in short steps; not learned = never seen (in the order they'll come)
  const grp=c=>c.st==='review'&&c.reps>0?0:c.st==='new'||!c.reps?2:1;
@@ -618,10 +618,16 @@ function vDeck(){const f=V.f||'';const q=(V.q||'').toLowerCase();
  const stl=c=>c.leech?'<span class="bad">rewrite</span>':c.susp?'suspended':c.st==='new'?'':c.st==='review'?(c.due<=eod()?'due today':'next in '+Math.max(1,Math.round((c.due-Date.now())/DAY))+'d'):'learning';
  let lastG=-1;const rows=xs.slice(0,400).map(c=>{const g=grp(c);let h='';if(g!==lastG&&f!=='leech'){lastG=g;h=`<div class="tiny mute" style="padding:12px 0 4px;font-weight:700;letter-spacing:.04em">${names[g].toUpperCase()} · ${xs.filter(x=>grp(x)===g).length}</div>`}
   return h+`<div class="it row ${canDrag?'drow':''}" data-id="${c.id}" data-g="${g}" style="gap:10px"><div class="grow" data-a="go" data-v="cardedit" data-id="${c.id}" style="cursor:pointer"><div>${esc(c.en)}</div><div class="kot ko">${esc(c.ko)}</div></div><div class="tiny mute" style="text-align:right;flex:none;max-width:76px">${stl(c)}${c.tag?`<br>${esc(c.tag)}`:''}</div><button class="btn alt sm" data-a="say" data-v="${esc(c.ko)}" aria-label="Hear it" style="flex:none;width:44px;padding:0">🔊</button></div>`}).join('');
+ const hl=t=>{const e=esc(t);if(!q)return e;const k=esc(q);const at=e.toLowerCase().indexOf(k);return at<0?e:e.slice(0,at)+'<mark style="background:#ffe58a;color:inherit;border-radius:3px">'+e.slice(at,at+k.length)+'</mark>'+e.slice(at+k.length)};
+ return {n:xs.length,html:rows.replace(/<div class="grow" data-a="go" data-v="cardedit" data-id="([^"]+)" style="cursor:pointer"><div>([\s\S]*?)<\/div><div class="kot ko">([\s\S]*?)<\/div><\/div>/g,(m,id,en,ko)=>q?`<div class="grow" data-a="go" data-v="cardedit" data-id="${id}" style="cursor:pointer"><div>${hlx(en,q)}</div><div class="kot ko">${hlx(ko,q)}</div></div>`:m)||`<div class="mute small" style="padding:8px 0">${q?'No phrases match “'+esc(V.q.trim())+'”.':'No cards.'}</div>`}}
+// highlight the matching part of already-escaped text
+function hlx(htmlText,q){const tmp=document.createElement('textarea');tmp.innerHTML=htmlText;const plain=tmp.value;const at=plain.toLowerCase().indexOf(q);if(at<0)return htmlText;
+ return esc(plain.slice(0,at))+'<mark style="background:#ffe58a;color:#1c1b19;border-radius:3px;padding:0 1px">'+esc(plain.slice(at,at+q.length))+'</mark>'+esc(plain.slice(at+q.length))}
+function vDeck(){const f=V.f||'';const L=deckList();
  return `${back('recall-home')}<div class="card"><h2>${f==='leech'?'Cards to rewrite':'Your deck'}</h2>${f==='leech'?'<p class="small mute">Make each one shorter or split it in two. Saving puts it back in as a new card.</p>':'<p class="small mute" style="margin-top:0">Learned phrases are at the top. Tap 🔊 to hear a phrase, tap the phrase to edit it, or <b>hold and drag</b> it to reorder. In “Not learned yet”, the order is the order flashcards will teach them.</p>'}
- <input type="text" id="dq" placeholder="Search English, Korean or tag" value="${esc(V.q||'')}" data-a="noop">
- <div class="row" style="margin-top:8px"><button class="btn sm" data-a="dsearch">Search</button><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right">${xs.length} cards</span></div></div>
- <div class="card list">${rows||'<div class="mute small">No cards.</div>'}</div>`}
+ <div class="row" style="position:relative"><input type="search" id="dq" placeholder="Search English, Korean or tag" value="${esc(V.q||'')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-a="noop" style="padding-right:40px"><button class="back" data-a="dqclear" id="dqx" aria-label="Clear search" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 8px;font-size:18px;${V.q?'':'display:none'}">✕</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="go" data-v="cardedit">+ Add</button><span class="small mute grow" style="text-align:right" id="dcount">${L.n} ${(V.q||'').trim()?'match'+(L.n===1?'':'es'):'card'+(L.n===1?'':'s')}</span></div></div>
+ <div class="card list" id="decklist">${L.html}</div>`}
 function vCardEdit(){AFTER=restoreDraft;const c=V.id?S.cards.find(x=>x.id===V.id):null;const tags=[...new Set(S.cards.map(x=>x.tag).filter(Boolean))];
  return `${back(c?'deck':'recall-home')}<div class="card"><h2>${c?'Edit card':'New card'}</h2>
  <label class="f">English (front)</label><input type="text" id="ce" value="${esc(c?c.en:'')}" placeholder="I'm taking the kids to school.">
@@ -1049,7 +1055,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.pr){const set=new Set(mySel());t.checked?set.add(t.dataset.pr):set.delete(t.dataset.pr);S.prSel=[...set];save();const b=$('#prgo');if(b){b.textContent=`Practice ${set.size} selected`;b.disabled=!set.size}return}
  if(t.id==='focussel'){S.focus=t.value;DR=null;save();render()}
  if(t.id==='sfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.v||!j.cards)throw 0;confirmBox('Replace everything on this phone with this backup?',()=>{S=Object.assign(fresh(),j);save();toast('Restored ✓');tab('today')},'Restore')}catch(err){toast('That file isn’t a 말하기 backup')}};r.readAsText(t.files[0])}});
-document.addEventListener('input',e=>{const t=e.target;if(V.view==='cardedit'&&['ce','ck','cn','ct'].includes(t.id))setTimeout(saveDraft,0);
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='dq'&&V.view==='deck'){V.q=t.value;clearTimeout(window.__dqT);window.__dqT=setTimeout(()=>{const L=deckList();const box=$('#decklist');if(box)box.innerHTML=L.html;const c=$('#dcount');if(c)c.textContent=`${L.n} ${V.q.trim()?'match'+(L.n===1?'':'es'):'card'+(L.n===1?'':'s')}`;const x=$('#dqx');if(x)x.style.display=V.q?'':'none'},60);return}if(V.view==='cardedit'&&['ce','ck','cn','ct'].includes(t.id))setTimeout(saveDraft,0);
  if(V.view==='cardedit'&&!V.id){if(t.id==='ce'){afOnEnglish();return}if(t.id==='ck'){drawCmp();AF.edited.ko=t.value.trim()!==''&&t.value!==AF.auto;const st=$('#ckst');if(st&&AF.edited.ko)st.textContent='';}if(t.id==='cn')AF.edited.note=true;if(t.id==='ct')AF.edited.tag=true}if(t.id==='srate')$('#srv').textContent=t.value;if(t.id==='bc'){$('#bcv').textContent=t.value+'%';V.bd.comp=+t.value}if(t.id==='lprep')S.prep=t.value;if(t.id==='ltopic')LV.topic=t.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='gapq'||e.target.id==='gapq2')){act('gapadd',e.target.id)}if(e.key==='Enter'&&e.target.id==='dq'){act('dsearch')}if(e.key==='Enter'&&e.target.id==='pq'){act('pqgo')}});
 
@@ -1097,6 +1104,7 @@ function act(a,v,el){const d=D();
  case 'srcheck':{const c=S.cards.find(x=>x.id===RV.id);if(!c)break;el.textContent='🎤 Listening…';el.disabled=true;srCheck(c.ko,(r,err)=>{RV.check=r||{err};if(r){RV.shown=true;render();say(c.ko)}else render()});break}
  case 'grade':grade(+v);break;
  case 'dsearch':V.q=($('#dq')||{}).value||'';render();break;
+ case 'dqclear':{V.q='';const d=$('#dq');if(d){d.value='';d.dispatchEvent(new Event('input',{bubbles:true}));d.focus()}break}
  case 'csave':{const en=$('#ce').value.trim(),ko=$('#ck').value.trim();if(!en||!ko){toast('Fill in English and Korean');break}
   if(V.id){const c=S.cards.find(x=>x.id===V.id);const wasLeech=c.leech;Object.assign(c,{en,ko,note:$('#cn').value.trim(),tag:$('#ct').value.trim(),u:Date.now()});if(wasLeech){Object.assign(c,{leech:false,lapses:0,st:'new',step:0,ivl:0,ease:2.5,due:0})}}
   else addCard(en,ko,$('#cn').value,$('#ct').value,'manual');save();toast('Saved ✓');go(V.id?'deck':'cardedit',V.id?{f:V.f}:{});break}
